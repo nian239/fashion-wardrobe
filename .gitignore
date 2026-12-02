@@ -1,0 +1,42 @@
+# ---- 构建产物 ----
+target/
+*.class
+*.jar
+!maven-wrapper.jar
+
+# ---- 本地数据与上传图片 ----
+data/
+*.log
+logs/
+
+# ---- 环境与密钥（只提交 .env.example） ----
+.env
+.env.local
+*.local
+
+# ---- IDE ----
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+
+# ---- 系统文件 ----
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---- 截图临时目录 ----
+docs/screenshots/*.tmp.png
+
+# ---- 工具数据目录 ----
+.workbuddy/
+
+# ---- 开发调试快照 / 工具缓存 ----
+.snapshot/
+.slidep/
+**/.slidep/
+**/.cache/
+src/main/resources/static/images/products/tmp.jpg
+

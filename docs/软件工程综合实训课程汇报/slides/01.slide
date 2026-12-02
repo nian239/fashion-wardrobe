@@ -1,0 +1,17 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF', padding: 0 }}>
+  <Box style={{ position: 'absolute', top: 0, left: 0, width: 1280, height: 10, background: '#1E4FA8' }} />
+  <Box style={{ position: 'absolute', bottom: 0, left: 0, width: 1280, height: 10, background: '#1E4FA8' }} />
+  <Box style={{ width: 1280, height: 720, flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 28 }}>
+    <Text style={{ fontSize: 22, color: '#4A5568', letterSpacing: 4 }}>《软件工程综合实训》课程项目汇报</Text>
+    <Text style={{ fontSize: 56, fontWeight: 'bold', color: '#1A2230', letterSpacing: 2 }}>
+      女性服饰电商与<span style={{ color: '#1E4FA8' }}>智能穿搭衣帽间</span>系统
+    </Text>
+    <Text style={{ fontSize: 18, color: '#8B97A8', letterSpacing: 1 }}>Spring Boot 3.2.5 · MyBatis · MySQL 8.0 · 原生 HTML/CSS/JS 多页前端</Text>
+    <Box style={{ width: 520, height: 1, background: '#D6DCE5', marginTop: 16, marginBottom: 16 }} />
+    <Box style={{ flexDirection: 'row', gap: 48, alignItems: 'center' }}>
+      <Text style={{ fontSize: 16, color: '#4A5568' }}>汇报人：____________</Text>
+      <Text style={{ fontSize: 16, color: '#4A5568' }}>学号：____________</Text>
+      <Text style={{ fontSize: 16, color: '#4A5568' }}>2026 年 11 月</Text>
+    </Box>
+  </Box>
+</Slide>

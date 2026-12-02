@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>商家入驻 · 衣橱 CLOSET</title>
+  <link rel="stylesheet" href="/assets/css/app.css">
+  <link rel="stylesheet" href="/assets/css/inner-skin.css">
+  <style>
+    .apply-hero {
+      background: linear-gradient(150deg, #c87061 0%, #b05a4d 48%, #9c483d 100%);
+      color: #fff; border-radius: var(--r-lg); padding: 34px 36px; margin-bottom: 22px;
+      position: relative; overflow: hidden;
+    }
+    .apply-hero::before { content: ""; position: absolute; right: -70px; top: -70px; width: 260px; height: 260px; border-radius: 50%; background: rgba(255,255,255,.09); }
+    .apply-hero .eyebrow { font-size: 11px; letter-spacing: .28em; opacity: .9; margin-bottom: 12px; }
+    .apply-hero h1 { font-family: var(--serif); font-size: clamp(30px, 4vw, 42px); font-weight: 700; margin: 0 0 10px; line-height: 1.2; }
+    .apply-hero p { font-size: 14px; line-height: 1.8; margin: 0; opacity: .95; max-width: 560px; }
+    .apply-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 22px; }
+    .apply-step { border: 1px solid var(--line-soft); border-radius: var(--r-md); background: var(--paper); box-shadow: var(--shadow-sm); padding: 18px; }
+    .apply-step .no { font-family: var(--serif); font-size: 13px; font-weight: 700; color: var(--rose-deep); letter-spacing: .1em; }
+    .apply-step b { display: block; font-size: 14px; margin: 8px 0 4px; }
+    .apply-step small { font-size: 12px; color: var(--muted); line-height: 1.6; }
+    .apply-card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; flex-wrap: wrap; }
+    @media (max-width: 720px) { .apply-steps { grid-template-columns: 1fr; } }
+  </style>
+  <link rel="stylesheet" href="/assets/css/pages.css">
+</head>
+<body>
+<div id="nav"></div>
+<main class="wrap wrap-narrow">
+  <div class="apply-hero">
+    <div class="eyebrow">MERCHANT ONBOARDING</div>
+    <h1>在 CLOSET 开店</h1>
+    <p>把你的设计卖给懂得欣赏的人。提交入驻申请，平台审核通过后即可发布商品、处理订单。</p>
+  </div>
+
+  <div class="apply-steps">
+    <div class="apply-step"><span class="no">STEP 01</span><b>填写店铺信息</b><small>店铺名称、主营类目、营业执照等基础资料。</small></div>
+    <div class="apply-step"><span class="no">STEP 02</span><b>平台审核</b><small>运营团队在 1–3 个工作日内完成资质审核。</small></div>
+    <div class="apply-step"><span class="no">STEP 03</span><b>开店经营</b><small>审核通过后账号升级为商家，进入商家中心经营。</small></div>
+  </div>
+
+  <section class="card card-pad">
+    <div class="apply-card-head">
+      <h3 style="font-size:16px;margin:0">入驻申请</h3>
+      <span id="applyStatusTag" class="status-pill">加载中…</span>
+    </div>
+    <div id="applyBody"><div class="empty">正在查询入驻状态…</div></div>
+  </section>
+</main>
+
+<script src="/assets/js/api.js"></script>
+<script src="/assets/js/ui.js"></script>
+<script>
+(async function () {
+  await UI.renderNav();
+  const session = await UI.guard(['USER', 'MERCHANT']);
+  if (!session) return;
+
+  const MAIN_CATEGORY_OPTIONS = () =>
+    UI.categoryList().map((c) => [c.code, c.name]).concat([['MULTI', '多品类']]);
+
+  async function loadApply() {
+    const tag = document.getElementById('applyStatusTag');
+    const body = document.getElementById('applyBody');
+    let status;
+    try {
+      status = await API.applyStatus();
+    } catch (e) {
+      UI.handleApiError(e);
+      body.innerHTML = UI.error(e.message || '入驻状态加载失败', loadApply);
+      UI.bindErrorRetry(body, loadApply);
+      return;
+    }
+    tag.className = 'status-pill ' + ((UI.APPLY_STATUS[status.status] || [])[1] || '');
+    tag.textContent = (UI.APPLY_STATUS[status.status] || [status.status || '未申请'])[0];
+
+    if (status.status === 'APPROVED') {
+      body.innerHTML = `
+        <dl class="kv">
+          <dt>店铺名称</dt><dd>${UI.esc(status.shopName || '-')}</dd>
+          <dt>商家名称</dt><dd>${UI.esc(status.merchantName || '-')}</dd>
+          <dt>审核通过</dt><dd>${UI.esc(String(status.auditedAt || '').replace('T', ' ').slice(0, 16) || '-')}</dd>
+        </dl>
+        <p style="font-size:12px;color:var(--muted);margin:12px 0 0">
+          账号已升级为商家身份，请重新登录后在顶部导航进入「商家中心」。
+        </p>
+        <a class="btn btn-rose btn-sm" href="/merchant.html" style="margin-top:12px;display:inline-block">去商家中心</a>`;
+      return;
+    }
+
+    if (status.status === 'DISABLED') {
+      body.innerHTML = '<div class="empty">该商家账号已被平台禁用，如有疑问请联系平台运营</div>';
+      return;
+    }
+
+    if (status.status === 'PENDING') {
+      body.innerHTML = `
+        <dl class="kv">
+          <dt>店铺名称</dt><dd>${UI.esc(status.shopName || '-')}</dd>
+          <dt>商家名称</dt><dd>${UI.esc(status.merchantName || '-')}</dd>
+          <dt>主营类目</dt><dd>${UI.esc(status.mainCategory ? UI.categoryName(status.mainCategory) : '-')}</dd>
+          <dt>营业执照</dt><dd>${UI.esc(status.businessLicense || '-')}</dd>
+          <dt>提交时间</dt><dd>${UI.esc(String(status.appliedAt || '').replace('T', ' ').slice(0, 16) || '-')}</dd>
+        </dl>
+        <p style="font-size:12px;color:var(--muted);margin:12px 0 0">
+          申请已提交，等待平台审核。审核期间账号仍可正常购物。
+        </p>`;
+      return;
+    }
+
+    // NONE（从未申请）或 REJECTED（可修改后重提）
+    const reject = status.status === 'REJECTED'
+      ? `<div class="buy-disabled" style="margin:0 0 14px;border-style:solid;border-color:var(--rose-soft);background:var(--rose-soft);color:var(--rose-deep)">
+           上次申请被驳回：${UI.esc(status.rejectReason || '未填写原因')}，请修改后重新提交。
+         </div>`
+      : `<p style="font-size:12px;color:var(--muted);margin:0 0 14px">
+           提交入驻申请后由平台审核；通过后账号升级为商家，可发布商品与处理订单。
+         </p>`;
+
+    body.innerHTML = `
+      ${reject}
+      <div class="grid-2">
+        <div class="field"><label>店铺名称 *</label><input class="input" id="apShopName" value="${UI.esc(status.shopName || '')}" placeholder="如：苏禾手作"></div>
+        <div class="field"><label>商家名称 *</label><input class="input" id="apMerchantName" value="${UI.esc(status.merchantName || '')}" placeholder="如：苏禾服饰有限公司"></div>
+        <div class="field"><label>主营类目 *</label>
+          <select class="input" id="apCategory">
+            ${MAIN_CATEGORY_OPTIONS().map(([v, l]) =>
+              `<option value="${v}" ${status.mainCategory === v ? 'selected' : ''}>${UI.esc(l)}</option>`).join('')}
+          </select>
+        </div>
+        <div class="field"><label>联系人（可选）</label><input class="input" id="apContact" value="${UI.esc(status.contact || '')}" placeholder="张三"></div>
+        <div class="field"><label>联系电话（可选）</label><input class="input" id="apPhone" value="${UI.esc(status.contactPhone || '')}" placeholder="13800000000"></div>
+        <div class="field"><label>营业执照号 *</label><input class="input" id="apLicense" value="${UI.esc(status.businessLicense || '')}" placeholder="统一社会信用代码"></div>
+      </div>
+      <div class="field"><label>店铺简介（可选）</label>
+        <textarea class="input" id="apDesc" placeholder="一句话介绍你的店" style="min-height:64px"></textarea>
+      </div>
+      <button class="btn btn-rose" id="btnApply">${status.status === 'REJECTED' ? '重新提交申请' : '提交入驻申请'}</button>`;
+
+    document.getElementById('btnApply').onclick = async () => {
+      const payload = {
+        shopName: document.getElementById('apShopName').value.trim(),
+        merchantName: document.getElementById('apMerchantName').value.trim(),
+        mainCategory: document.getElementById('apCategory').value,
+        contact: document.getElementById('apContact').value.trim() || null,
+        contactPhone: document.getElementById('apPhone').value.trim() || null,
+        businessLicense: document.getElementById('apLicense').value.trim(),
+        description: document.getElementById('apDesc').value.trim() || null
+      };
+      if (!payload.shopName || !payload.merchantName || !payload.businessLicense) {
+        UI.toast('请填写店铺名称、商家名称与营业执照号', 'error');
+        return;
+      }
+      const btn = document.getElementById('btnApply');
+      btn.disabled = true;
+      btn.textContent = '提交中…';
+      try {
+        await API.applyMerchant(payload);
+        UI.toast('申请已提交，等待平台审核');
+        await loadApply();
+      } catch (e) {
+        UI.handleApiError(e);
+        btn.disabled = false;
+        btn.textContent = '提交入驻申请';
+      }
+    };
+  }
+
+  await loadApply();
+})();
+</script>
+</body>
+</html>

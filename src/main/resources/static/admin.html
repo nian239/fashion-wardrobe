@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>管理后台 · 衣橱 CLOSET</title>
+  <link rel="stylesheet" href="/assets/css/app.css">
+  <link rel="stylesheet" href="/assets/css/inner-skin.css">
+  <style>
+    .row-act { display: flex; gap: 8px; flex-wrap: wrap; }
+    .pill-btn { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 5px 12px; font-size: 12px; cursor: pointer; }
+    .pill-btn:hover { border-color: var(--rose); color: var(--rose); }
+    .pill-btn.danger:hover { border-color: var(--rose-deep); color: var(--rose-deep); }
+    .thumb-xs { width: 44px; height: 56px; border-radius: var(--r-sm); object-fit: cover; background: #f1e9e0; }
+    .inline-form { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; margin-bottom: 18px; }
+    .inline-form .field { margin: 0; }
+    .inline-form .input { width: auto; min-width: 120px; }
+    .side-nav-extra { border-top: 1px solid var(--line); padding-top: 14px; }
+    .side-nav-label { font-size: 11px; letter-spacing: .08em; color: var(--muted); padding: 0 12px 8px; }
+
+    /* 后台布局：侧栏容器（包住两组导航）+ 内容区 */
+    .admin-side {
+      position: sticky; top: calc(var(--nav-h) + 20px);
+      display: flex; flex-direction: column; gap: 20px;
+      border-right: 1px solid var(--line); padding-right: 18px;
+    }
+    .admin-side .side-nav { position: static; border-right: 0; padding-right: 0; }
+    .admin-main { min-width: 0; }
+
+    /* 概览 8 卡固定 4 列，避免 auto-fill 出现 5+3 不齐 */
+    .stat-grid--admin { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+    @media (max-width: 1180px) { .stat-grid--admin { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 640px) { .stat-grid--admin { grid-template-columns: 1fr; } }
+
+    @media (max-width: 960px) {
+      .admin-side {
+        position: static; border-right: 0; border-bottom: 1px solid var(--line);
+        padding: 0 0 10px; flex-direction: row; flex-wrap: wrap; gap: 6px 14px;
+      }
+      .admin-side .side-nav {
+        flex-direction: row; flex-wrap: wrap; flex: 0 1 auto;
+        border-bottom: 0; padding: 0;
+      }
+      .admin-side .side-nav button { padding: 8px 12px; }
+      /* 窄屏两组导航换行排布，不再加竖线：换行后竖线会落在行首变成孤立短线 */
+      .admin-side .side-nav-extra { border-top: 0; padding-top: 0; }
+      .admin-side .side-nav-label { display: none; }
+    }
+  </style>
+  <link rel="stylesheet" href="/assets/css/pages.css">
+</head>
+<body>
+<div id="nav"></div>
+<main class="wrap">
+  <div class="page-head">
+    <div>
+      <div class="eyebrow">ADMIN</div>
+      <h1>管理后台</h1>
+      <p>商品审核 · 用户启停 · 商家管理与入驻审核 · 标签字典 · 颜色协调矩阵 · 推荐容差参数</p>
+    </div>
+  </div>
+
+  <div class="admin-layout">
+    <aside class="admin-side">
+      <nav class="side-nav" id="sideNav" aria-label="工作台">
+        <button class="on" data-panel="overview">概览</button>
+        <button data-panel="products">商品审核</button>
+        <button data-panel="users">用户管理</button>
+        <button data-panel="tags">标签字典</button>
+        <button data-panel="colors">颜色协调矩阵</button>
+        <button data-panel="params">推荐参数</button>
+        <button data-panel="merchant">商家管理</button>
+      </nav>
+      <nav class="side-nav side-nav-extra" id="sideNavExtra" aria-label="运营治理">
+        <div class="side-nav-label">运营治理</div>
+        <button data-panel="communityAudit">社区审核</button>
+        <button data-panel="communityReports">举报处理</button>
+        <button data-panel="challengeAdmin">挑战管理</button>
+      </nav>
+    </aside>
+
+    <section class="admin-main">
+      <div class="panel on" id="panel-overview"><div class="skeleton" style="height:180px"></div></div>
+      <div class="panel" id="panel-products"></div>
+      <div class="panel" id="panel-users"></div>
+      <div class="panel" id="panel-tags"></div>
+      <div class="panel" id="panel-colors"></div>
+      <div class="panel" id="panel-params"></div>
+      <div class="panel" id="panel-merchant"></div>
+      <div class="panel" id="panel-communityAudit"></div>
+      <div class="panel" id="panel-communityReports"></div>
+      <div class="panel" id="panel-challengeAdmin"></div>
+    </section>
+  </div>
+</main>
+
+<script src="/assets/js/api.js"></script>
+<script src="/assets/js/ui.js"></script>
+<script>
+(async function () {
+  await UI.renderWorkbenchNav('管理后台');
+  const session = await UI.guard(['ADMIN']);
+  if (!session) return;
+
+  const COLORS = [
+    ['black', '黑色'], ['white', '白色'], ['beige', '米色'], ['navy', '藏蓝'], ['gray', '灰色'],
+    ['brown', '棕色'], ['khaki', '卡其'], ['red', '红色'], ['pink', '粉色'], ['blue', '蓝色'], ['green', '绿色']
+  ];
+  const colorName = (c) => (COLORS.find((x) => x[0] === c) || [c, c])[1];
+
+  document.querySelectorAll('#sideNav button, #sideNavExtra button').forEach((btn) => {
+    btn.onclick = () => {
+      document.querySelectorAll('#sideNav button, #sideNavExtra button').forEach((b) => b.classList.toggle('on', b === btn));
+      document.querySelectorAll('.panel').forEach((p) => p.classList.toggle('on', p.id === 'panel-' + btn.dataset.panel));
+      loadPanel(btn.dataset.panel);
+    };
+  });
+
+  function loadPanel(name) {
+    if (name === 'overview') loadOverview();
+    if (name === 'products') loadProducts('PENDING');
+    if (name === 'users') loadUsers();
+    if (name === 'tags') loadTags();
+    if (name === 'colors') loadColors();
+    if (name === 'params') loadParams();
+    if (name === 'merchant') loadMerchantPanel();
+    if (name === 'communityAudit') loadCommunityAudit('PENDING');
+    if (name === 'communityReports') loadCommunityReports('PENDING');
+    if (name === 'challengeAdmin') loadChallengeAdmin();
+  }
+
+  /* ---------- 概览 ---------- */
+  async function loadOverview() {
+    const box = document.getElementById('panel-overview');
+    try {
+      const s = await API.get('/api/admin/stats');
+      box.innerHTML = `
+        <div class="stat-grid stat-grid--admin">
+          ${stat('用户数', s.users)}${stat('商家数', s.merchants)}${stat('待审商家', s.pendingMerchants)}
+          ${stat('订单数', s.orders)}${stat('在售商品', s.onSaleProducts)}${stat('待审核', s.pendingProducts)}
+          ${stat('颜色组合', s.colorHarmony)}${stat('尺码规格', s.sizeSpecs)}
+        </div>
+        <div class="card card-pad" style="margin-top:18px">
+          <h3 style="font-size:15px;margin-bottom:10px">运营提示</h3>
+          <p style="font-size:13px;color:var(--ink-soft);margin:0;line-height:1.9">
+            · 新商品由商家发布后进入「待审核」，审核通过才会出现在商品列表；<br>
+            · 颜色协调矩阵决定滑卡候选的排序，缺省组合按 50 分处理；<br>
+            · 推荐容差参数改动后 30 秒内生效，无需重启服务。
+          </p>
+        </div>`;
+    } catch (e) { box.innerHTML = `<div class="empty">${UI.esc(e.message)}</div>`; }
+  }
+
+  const stat = (label, value) => `<div class="stat-box"><b>${value == null ? '-' : value}</b><small>${label}</small></div>`;
+
+  /* ---------- 商品审核 ---------- */
+  async function loadProducts(status) {
+    const box = document.getElementById('panel-products');
+    box.innerHTML = `
+      <div class="card card-pad">
+        <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap">
+          ${['PENDING', 'ON_SALE', 'OFF_SALE', 'REJECTED', ''].map((s) =>
+            `<button class="chip ${s === status ? 'on' : ''}" data-status="${s}">${s ? labelOf(s) : '全部'}</button>`).join('')}
+        </div>
+        <div id="productTable"><div class="skeleton" style="height:160px"></div></div>
+      </div>`;
+    box.querySelectorAll('[data-status]').forEach((btn) => {
+      btn.onclick = () => loadProducts(btn.dataset.status);
+    });
+    try {
+      const data = await API.get('/api/admin/products?status=' + status + '&size=30');
+      const rows = data.list.map((p) => `
+        <tr>
+          <td><img class="thumb-xs" src="${UI.esc(p.coverUrl)}" alt=""></td>
+          <td class="ellip">${UI.esc(p.name)}<br><small>${UI.esc(p.subtitle || '')}</small></td>
+          <td>${UI.money(p.price)}</td>
+          <td>${UI.categoryName(p.category)}</td>
+          <td>${colorName(p.colorCode)}</td>
+          <td>${statusPillOf(p.status)}</td>
+          <td class="op">
+            ${p.status !== 'ON_SALE' ? `<button class="pill-btn" data-approve="${p.id}">通过上架</button>` : ''}
+            ${p.status !== 'REJECTED' ? `<button class="pill-btn danger" data-reject="${p.id}">驳回</button>` : ''}
+            ${p.status === 'ON_SALE' ? `<button class="pill-btn danger" data-offline="${p.id}">下架</button>` : ''}
+          </td>
+        </tr>`).join('');
+      document.getElementById('productTable').innerHTML = rows
+        ? `<div class="table-wrap"><table class="table"><thead><tr><th>图</th><th>商品</th><th>价格</th><th>分类</th><th>主色</th><th>状态</th><th class="op">操作</th></tr></thead><tbody>${rows}</tbody></table></div>`
+        : '<div class="empty">该状态下暂无商品</div>';
+
+      box.querySelectorAll('[data-approve]').forEach((b) => {
+        b.onclick = () => audit(Number(b.dataset.approve), true, '审核通过', status);
+      });
+      box.querySelectorAll('[data-reject]').forEach((b) => {
+        b.onclick = () => {
+          UI.modal(`
+            <h3>驳回商品</h3>
+            <p class="sub">请填写驳回原因，商家会看到该说明</p>
+            <div class="field"><label>驳回原因</label><input class="input" id="remark" placeholder="例如：图片不清晰 / 尺码表缺失"></div>
+            <div class="modal-foot"><button class="btn btn-ghost" id="mc">取消</button><button class="btn btn-rose" id="mo">确认驳回</button></div>`,
+            (mask) => {
+              mask.querySelector('#mc').onclick = UI.close;
+              mask.querySelector('#mo').onclick = () => {
+                const remark = mask.querySelector('#remark').value.trim();
+                if (!remark) { UI.toast('请填写驳回原因', 'error'); return; }
+                UI.close();
+                audit(Number(b.dataset.reject), false, remark, status);
+              };
+            });
+        };
+      });
+      box.querySelectorAll('[data-offline]').forEach((b) => {
+        b.onclick = () => audit(Number(b.dataset.offline), false, '管理员强制下架', status);
+      });
+    } catch (e) {
+      document.getElementById('productTable').innerHTML = `<div class="empty">${UI.esc(e.message)}</div>`;
+    }
+  }
+
+  async function audit(id, approve, remark, status) {
+    try {
+      await API.post('/api/admin/products/' + id + '/audit', { approve, remark });
+      UI.toast(approve ? '已通过并上架' : '已驳回');
+      loadProducts(status);
+    } catch (e) { UI.toast(e.message, 'error'); }
+  }
+
+  function labelOf(s) {
+    return { PENDING: '待审核', ON_SALE: '在售', OFF_SALE: '已下架', REJECTED: '已驳回' }[s] || s;
+  }
+
+  function statusPillOf(s) {
+    const map = { PENDING: 'warn', ON_SALE: 'ok', OFF_SALE: '', REJECTED: 'danger' };
+    return `<span class="status-pill ${map[s] || ''}">${UI.esc(labelOf(s))}</span>`;
+  }
+
+  /* ---------- 用户 ---------- */
+  async function loadUsers() {
+    const box = document.getElementById('panel-users');
+    box.innerHTML = '<div class="card card-pad"><div class="skeleton" style="height:160px"></div></div>';
+    try {
+      const data = await API.get('/api/admin/users?size=50');
+      const rows = data.list.map((u) => `
+        <tr>
+          <td>${u.id}</td>
+          <td class="ellip">${UI.esc(u.username)}</td>
+          <td>${UI.esc(u.nickname || '')}</td>
+          <td>${UI.esc(u.role)}
+            <br><small>${UI.esc(UI.ROLE_LABEL[u.role] || u.role)}</small></td>
+          <td>${u.status === 'ENABLED' ? '<span class="status-pill ok">启用</span>' : '<span class="status-pill danger">已禁用</span>'}</td>
+          <td class="op">
+            <button class="pill-btn ${u.status === 'ENABLED' ? 'danger' : ''}" data-toggle="${u.id}" data-status="${u.status}">
+              ${u.status === 'ENABLED' ? '禁用' : '启用'}
+            </button>
+          </td>
+        </tr>`).join('');
+      box.innerHTML = `<div class="card card-pad">
+        <div class="table-wrap"><table class="table"><thead><tr><th>ID</th><th>用户名</th><th>昵称</th><th>角色</th><th>状态</th><th class="op">操作</th></tr></thead>
+        <tbody>${rows}</tbody></table></div></div>`;
+      box.querySelectorAll('[data-toggle]').forEach((b) => {
+        b.onclick = async () => {
+          const next = b.dataset.status === 'ENABLED' ? 'DISABLED' : 'ENABLED';
+          try {
+            await API.post('/api/admin/users/' + b.dataset.toggle + '/status', { status: next });
+            UI.toast('状态已更新');
+            loadUsers();
+          } catch (e) { UI.toast(e.message, 'error'); }
+        };
+      });
+    } catch (e) { box.innerHTML = `<div class="empty">${UI.esc(e.message)}</div>`; }
+  }
+
+  /* ---------- 标签 ---------- */
+  async function loadTags() {
+    const box = document.getElementById('panel-tags');
+    try {
+      const tags = await API.get('/api/admin/tags');
+      const groups = { STYLE: '风格', SEASON: '季节', COLOR: '颜色' };
+      box.innerHTML = `<div class="card card-pad">
+        <div class="inline-form">
+          <div class="field"><label>类型</label>
+            <select class="input" id="tagType"><option value="STYLE">风格</option><option value="SEASON">季节</option><option value="COLOR">颜色</option></select>
+          </div>
+          <div class="field"><label>名称</label><input class="input" id="tagName" placeholder="例如：法式"></div>
+          <div class="field"><label>编码</label><input class="input" id="tagCode" placeholder="例如：french"></div>
+          <button class="btn btn-sm" id="tagAdd">新增标签</button>
+        </div>
+        <div class="table-wrap"><table class="table"><thead><tr><th>类型</th><th>名称</th><th>编码</th><th>排序</th><th class="op">操作</th></tr></thead>
+        <tbody>${tags.map((t) => `<tr>
+          <td>${UI.esc(groups[t.type] || t.type)}</td><td>${UI.esc(t.name)}</td><td>${UI.esc(t.code)}</td><td>${t.sortNo}</td>
+          <td class="op"><button class="pill-btn danger" data-del="${t.id}">删除</button></td>
+        </tr>`).join('')}</tbody></table></div>
+      </div>`;
+      document.getElementById('tagAdd').onclick = async () => {
+        const payload = {
+          type: document.getElementById('tagType').value,
+          name: document.getElementById('tagName').value.trim(),
+          code: document.getElementById('tagCode').value.trim() || null,
+          sortNo: 0
+        };
+        if (!payload.name) { UI.toast('请填写标签名称', 'error'); return; }
+        try {
+          await API.post('/api/admin/tags', payload);
+          UI.toast('标签已新增');
+          loadTags();
+        } catch (e) { UI.toast(e.message, 'error'); }
+      };
+      box.querySelectorAll('[data-del]').forEach((b) => {
+        b.onclick = async () => {
+          const ok = await UI.confirm('删除标签会同时解除商品关联，确定吗？');
+          if (!ok) return;
+          try {
+            await API.del('/api/admin/tags/' + b.dataset.del);
+            UI.toast('已删除');
+            loadTags();
+          } catch (e) { UI.toast(e.message, 'error'); }
+        };
+      });
+    } catch (e) { box.innerHTML = `<div class="empty">${UI.esc(e.message)}</div>`; }
+  }
+
+  /* ---------- 颜色矩阵 ---------- */
+  async function loadColors() {
+    const box = document.getElementById('panel-colors');
+    try {
+      const list = await API.get('/api/admin/color-harmony');
+      const options = COLORS.map(([code, name]) => `<option value="${code}">${name}</option>`).join('');
+      box.innerHTML = `<div class="card card-pad">
+        <div class="inline-form">
+          <div class="field"><label>颜色 A</label><select class="input" id="cA">${options}</select></div>
+          <div class="field"><label>颜色 B</label><select class="input" id="cB">${options}</select></div>
+          <div class="field"><label>协调分 0-100</label><input class="input" id="cScore" type="number" min="0" max="100" value="85" style="width:110px"></div>
+          <div class="field"><label>备注</label><input class="input" id="cRemark" placeholder="例如：经典黑白"></div>
+          <button class="btn btn-sm" id="cAdd">新增组合</button>
+        </div>
+        <div class="table-wrap"><table class="table"><thead><tr><th>颜色 A</th><th>颜色 B</th><th>协调分</th><th>备注</th><th class="op">操作</th></tr></thead>
+        <tbody>${list.map((h) => `<tr>
+          <td>${colorName(h.colorA)}</td><td>${colorName(h.colorB)}</td>
+          <td><input class="input" style="width:80px;padding:5px 8px" type="number" min="0" max="100" value="${h.harmonyScore}" data-score="${h.id}"></td>
+          <td style="color:var(--muted)">${UI.esc(h.remark || '')}</td>
+          <td class="op"><button class="pill-btn danger" data-del="${h.id}">删除</button></td>
+        </tr>`).join('')}</tbody></table></div>
+        <p style="font-size:12px;color:var(--muted);margin-top:12px">共 ${list.length} 组配色，双向生效（A-B 与 B-A 视为同一组）。修改分值后失焦即保存。</p>
+      </div>`;
+      document.getElementById('cAdd').onclick = async () => {
+        const payload = {
+          colorA: document.getElementById('cA').value,
+          colorB: document.getElementById('cB').value,
+          harmonyScore: Number(document.getElementById('cScore').value),
+          remark: document.getElementById('cRemark').value.trim() || null
+        };
+        if (payload.colorA === payload.colorB) { UI.toast('请选择两种不同颜色', 'error'); return; }
+        try {
+          await API.post('/api/admin/color-harmony', payload);
+          UI.toast('配色已新增');
+          loadColors();
+        } catch (e) { UI.toast(e.message, 'error'); }
+      };
+      box.querySelectorAll('[data-score]').forEach((input) => {
+        input.onchange = async () => {
+          const row = list.find((h) => h.id === Number(input.dataset.score));
+          try {
+            await API.put('/api/admin/color-harmony/' + row.id, { ...row, harmonyScore: Number(input.value) });
+            UI.toast('协调分已更新');
+          } catch (e) { UI.toast(e.message, 'error'); loadColors(); }
+        };
+      });
+      box.querySelectorAll('[data-del]').forEach((b) => {
+        b.onclick = async () => {
+          try {
+            await API.del('/api/admin/color-harmony/' + b.dataset.del);
+            UI.toast('已删除');
+            loadColors();
+          } catch (e) { UI.toast(e.message, 'error'); }
+        };
+      });
+    } catch (e) { box.innerHTML = `<div class="empty">${UI.esc(e.message)}</div>`; }
+  }
+
+  /* ---------- 推荐参数 ---------- */
+  async function loadParams() {
+    const box = document.getElementById('panel-params');
+    try {
+      const p = await API.get('/api/admin/recommend-params');
+      box.innerHTML = `<div class="card card-pad">
+        <h3 style="font-size:15px;margin-bottom:6px">尺码推荐容差参数</h3>
+        <p style="font-size:12px;color:var(--muted);margin:0 0 18px">影响「合身 / 偏紧 / 偏松 / 不可穿」的判定边界与加权方式</p>
+        <div class="grid-2">
+          <div class="field"><label>偏紧容差（cm）</label><input class="input" id="p_tight" type="number" step="0.5" value="${p.tightTolerance}"></div>
+          <div class="field"><label>偏松容差（cm）</label><input class="input" id="p_loose" type="number" step="0.5" value="${p.looseTolerance}"></div>
+          <div class="field"><label>胸围权重</label><input class="input" id="p_chest" type="number" step="0.05" value="${p.weightChest}"></div>
+          <div class="field"><label>腰围权重</label><input class="input" id="p_waist" type="number" step="0.05" value="${p.weightWaist}"></div>
+          <div class="field"><label>臀围权重</label><input class="input" id="p_hip" type="number" step="0.05" value="${p.weightHip}"></div>
+          <div class="field"><label>肩宽权重</label><input class="input" id="p_shoulder" type="number" step="0.05" value="${p.weightShoulder}"></div>
+          <div class="field"><label>偏好加权上限</label><input class="input" id="p_bonus" type="number" step="1" value="${p.preferenceBonus}"></div>
+        </div>
+        <button class="btn btn-rose" id="pSave" style="margin-top:8px">保存参数</button>
+      </div>`;
+      document.getElementById('pSave').onclick = async () => {
+        const values = {
+          tightTolerance: Number(document.getElementById('p_tight').value),
+          looseTolerance: Number(document.getElementById('p_loose').value),
+          weightChest: Number(document.getElementById('p_chest').value),
+          weightWaist: Number(document.getElementById('p_waist').value),
+          weightHip: Number(document.getElementById('p_hip').value),
+          weightShoulder: Number(document.getElementById('p_shoulder').value),
+          preferenceBonus: Number(document.getElementById('p_bonus').value)
+        };
+        try {
+          await API.put('/api/admin/recommend-params', { values });
+          UI.toast('参数已保存，30 秒内生效');
+        } catch (e) { UI.toast(e.message, 'error'); }
+      };
+    } catch (e) { box.innerHTML = `<div class="empty">${UI.esc(e.message)}</div>`; }
+  }
+
+  /* ---------- 商家管理 + 入驻审核 ---------- */
+  const MERCHANT_STATUS = {
+    PENDING: ['待审核', 'warn'],
+    APPROVED: ['已通过', 'ok'],
+    REJECTED: ['已驳回', 'danger'],
+    DISABLED: ['已禁用', 'danger']
+  };
+
+  async function loadMerchantPanel() {
+    const box = document.getElementById('panel-merchant');
+    box.innerHTML = `<div class="card card-pad"><div class="skeleton" style="height:140px"></div></div>
+      <div class="card card-pad" style="margin-top:18px"><div class="skeleton" style="height:140px"></div></div>`;
+
+    let pending;
+    let all;
+    try {
+      pending = await API.merchantApplications({ status: 'PENDING', size: 20 });
+      all = await API.merchantApplications({ size: 50 });
+    } catch (e) {
+      if (!UI.handleApiError(e)) box.innerHTML = `<div class="empty">${UI.esc(e.message)}</div>`;
+      return;
+    }
+
+    const pendingRows = (pending.list || []).map((m) => `
+      <tr>
+        <td>${UI.esc(m.merchantName)}<br><small>店铺：${UI.esc(m.shopName || '未填写')}</small></td>
+        <td>${UI.esc(m.mainCategory ? UI.categoryName(m.mainCategory) : '-')}</td>
+        <td>${UI.esc(m.contact || '-')}<br><small>${UI.esc(m.contactPhone || '')}</small></td>
+        <td class="ellip">${UI.esc(m.businessLicense || '-')}</td>
+        <td>${UI.esc(String(m.appliedAt || '').replace('T', ' ').slice(0, 16) || '-')}</td>
+        <td class="op">
+          <button class="pill-btn" data-pass="${m.merchantId}">通过</button>
+          <button class="pill-btn danger" data-reject="${m.merchantId}">驳回</button>
+        </td>
+      </tr>`).join('');
+
+    const allRows = (all.list || []).map((m) => {
+      const [text, cls] = MERCHANT_STATUS[m.status] || [m.status, ''];
+      return `<tr>
+        <td>${m.merchantId}</td>
+        <td>${UI.esc(m.merchantName)}<br><small>账号 ID ${m.userId}</small></td>
+        <td>${UI.esc(m.mainCategory ? UI.categoryName(m.mainCategory) : '-')}</td>
+        <td><span class="status-pill ${cls}">${text}</span></td>
+        <td class="ellip">${UI.esc(m.shopName || '-')}<br>
+          <small>${UI.esc((m.shopDescription || '').slice(0, 26))}${m.shopStatus ? ' · ' + UI.esc(m.shopStatus) : ''}</small></td>
+        <td>${UI.esc(String(m.appliedAt || '').replace('T', ' ').slice(0, 16) || '-')}</td>
+        <td class="op">
+          ${m.status === 'APPROVED' ? `<button class="pill-btn danger" data-disable="${m.userId}">禁用账号</button>` : ''}
+          ${m.status === 'REJECTED' ? `<small style="color:var(--rose-deep)">${UI.esc(m.rejectReason || '')}</small>` : ''}
+        </td>
+      </tr>`;
+    }).join('');
+
+    box.innerHTML = `
+      <div class="card card-pad">
+        <h3 style="font-size:15px;margin-bottom:6px">入驻审核（待处理 ${pending.total || 0} 条）</h3>
+        <p style="font-size:12px;color:var(--muted);margin:0 0 14px">
+          通过后同一事务内把账号角色升级为 MERCHANT 并开店，申请人需重新登录生效；驳回必须填写原因。
+        </p>
+        ${(pending.list || []).length ? `<div class="table-wrap"><table class="table">
+          <thead><tr><th>商家 / 店铺</th><th>主营类目</th><th>联系人</th><th>营业执照</th><th>提交时间</th><th class="op">操作</th></tr></thead>
+          <tbody>${pendingRows}</tbody></table></div>` : '<div class="empty">暂无待审核的入驻申请</div>'}
+      </div>
+      <div class="card card-pad" style="margin-top:18px">
+        <h3 style="font-size:15px;margin-bottom:6px">商家列表</h3>
+        <p style="font-size:12px;color:var(--muted);margin:0 0 14px">
+          店铺资料为只读视图；禁用会停掉该商家的登录账号（user.status=DISABLED）。
+        </p>
+        ${(all.list || []).length ? `<div class="table-wrap"><table class="table">
+          <thead><tr><th>ID</th><th>商家</th><th>主营类目</th><th>状态</th><th>店铺资料</th><th>提交时间</th><th class="op">操作</th></tr></thead>
+          <tbody>${allRows}</tbody></table></div>` : '<div class="empty">暂无商家</div>'}
+      </div>`;
+
+    box.querySelectorAll('[data-pass]').forEach((btn) => {
+      btn.onclick = async () => {
+        const ok = await UI.confirm('通过后该账号角色将升级为商家，确定通过吗？', '通过审核');
+        if (!ok) return;
+        await auditMerchant(Number(btn.dataset.pass), true, null);
+      };
+    });
+
+    box.querySelectorAll('[data-reject]').forEach((btn) => {
+      btn.onclick = () => {
+        UI.modal(`
+          <h3>驳回入驻申请</h3>
+          <p class="sub">驳回原因会展示给申请人，申请人可修改后重新提交</p>
+          <div class="field"><label>驳回原因 *</label>
+            <input class="input" id="mrReason" placeholder="例如：营业执照信息不清晰"></div>
+          <div class="modal-foot">
+            <button class="btn btn-ghost" id="mrCancel">取消</button>
+            <button class="btn btn-rose" id="mrOk">确认驳回</button>
+          </div>`, (mask) => {
+          mask.querySelector('#mrCancel').onclick = UI.close;
+          mask.querySelector('#mrOk').onclick = async () => {
+            const remark = mask.querySelector('#mrReason').value.trim();
+            if (!remark) { UI.toast('请填写驳回原因', 'error'); return; }
+            UI.close();
+            await auditMerchant(Number(btn.dataset.reject), false, remark);
+          };
+        });
+      };
+    });
+
+    box.querySelectorAll('[data-disable]').forEach((btn) => {
+      btn.onclick = async () => {
+        const ok = await UI.confirm('禁用后该商家将无法登录，确定禁用吗？');
+        if (!ok) return;
+        try {
+          await API.adminUserStatus(Number(btn.dataset.disable), 'DISABLED');
+          UI.toast('商家账号已禁用');
+          await loadMerchantPanel();
+        } catch (e) { UI.handleApiError(e); }
+      };
+    });
+  }
+
+  async function auditMerchant(merchantId, approve, remark) {
+    try {
+      const res = await API.auditMerchant(merchantId, approve, remark);
+      UI.toast(approve ? '已通过，商家需重新登录生效' : '已驳回');
+      if (res && res.needRelogin === false) UI.toast('提示：申请人需重新登录');
+      await loadMerchantPanel();
+    } catch (e) { UI.handleApiError(e); }
+  }
+
+  /* ---------- 社区审核队列（新增方向） ---------- */
+  async function loadCommunityAudit(status) {
+    const box = document.getElementById('panel-communityAudit');
+    box.innerHTML = '<div class="card card-pad"><div class="skeleton" style="height:160px"></div></div>';
+    try {
+      const data = await API.adminCommunityAudit({ status, size: 30 });
+      const rows = (data.list || []).map((p) => `
+        <tr>
+          <td class="ellip">${UI.esc(p.title || '未命名帖子')}<br><small>${UI.esc(p.content || '').slice(0, 40)}</small></td>
+          <td>${UI.esc(p.nicknameMasked || '用户***')}</td>
+          <td>${UI.esc(p.zoneName || '未分区')}</td>
+          <td>♥ ${p.likeCount || 0}</td>
+          <td>${UI.esc(p.auditStatus || '')}</td>
+          <td>${UI.esc(String(p.createdAt || '').replace('T', ' ').slice(0, 16))}</td>
+          <td class="op">
+            ${status !== 'APPROVED' ? `<button class="pill-btn" data-community-approve="${p.id}">通过</button>` : ''}
+            ${status !== 'REJECTED' ? `<button class="pill-btn danger" data-community-reject="${p.id}">拒绝</button>` : ''}
+          </td>
+        </tr>`).join('');
+      box.innerHTML = `<div class="card card-pad">
+        <h3 style="font-size:15px;margin-bottom:6px">社区内容审核（待处理 ${data.total || 0} 条）</h3>
+        <p style="font-size:12px;color:var(--muted);margin:0 0 14px">拒绝必须填写理由，结果会通过通知中心告知作者。</p>
+        <div class="inline-form">
+          ${['PENDING', 'APPROVED', 'REJECTED'].map((s) =>
+            `<button class="chip ${s === status ? 'on' : ''}" data-audit-status="${s}">${s}</button>`).join('')}
+        </div>
+        ${rows ? `<div class="table-wrap"><table class="table"><thead><tr><th>帖子</th><th>作者</th><th>分区</th><th>获赞</th><th>状态</th><th>提交</th><th class="op">操作</th></tr></thead><tbody>${rows}</tbody></table></div>`
+          : '<div class="empty">该状态下暂无帖子</div>'}
+      </div>`;
+      box.querySelectorAll('[data-audit-status]').forEach((b) => { b.onclick = () => loadCommunityAudit(b.dataset.auditStatus); });
+      box.querySelectorAll('[data-community-approve]').forEach((b) => {
+        b.onclick = () => auditCommunityPost(Number(b.dataset.communityApprove), true, '审核通过', status);
+      });
+      box.querySelectorAll('[data-community-reject]').forEach((b) => {
+        b.onclick = () => UI.modal(`
+          <h3>拒绝帖子</h3>
+          <p class="sub">理由会展示给作者，请填写真实原因</p>
+          <div class="field"><label>拒绝理由 *</label><input class="input" id="caReason" placeholder="例如：内容与分区不符"></div>
+          <div class="modal-foot"><button class="btn btn-ghost" id="caCancel">取消</button><button class="btn btn-rose" id="caOk">确认拒绝</button></div>`,
+          (mask) => {
+            mask.querySelector('#caCancel').onclick = UI.close;
+            mask.querySelector('#caOk').onclick = () => {
+              const remark = mask.querySelector('#caReason').value.trim();
+              if (!remark) { UI.toast('请填写拒绝理由', 'error'); return; }
+              UI.close();
+              auditCommunityPost(Number(b.dataset.communityReject), false, remark, status);
+            };
+          });
+      });
+    } catch (e) {
+      if (!UI.handleApiError(e)) box.innerHTML = `<div class="empty">${UI.esc(e.message)}</div>`;
+    }
+  }
+
+  async function auditCommunityPost(id, approve, remark, status) {
+    try {
+      await API.adminAuditPost(id, { approve, remark });
+      UI.toast(approve ? '帖子已通过' : '帖子已拒绝');
+      await loadCommunityAudit(status);
+    } catch (e) { UI.handleApiError(e); }
+  }
+
+  /* ---------- 举报处理（新增方向） ---------- */
+  async function loadCommunityReports(status) {
+    const box = document.getElementById('panel-communityReports');
+    box.innerHTML = '<div class="card card-pad"><div class="skeleton" style="height:160px"></div></div>';
+    try {
+      const data = await API.adminCommunityReports({ status, size: 30 });
+      const rows = (data.list || []).map((r) => `
+        <tr>
+          <td class="ellip">${UI.esc(r.targetTitle || (r.postId ? '帖子 ' + r.postId : '评论 ' + r.commentId))}</td>
+          <td>${UI.esc(r.reporterMasked || '用户***')}</td>
+          <td class="ellip">${UI.esc(r.reason || '')}</td>
+          <td>${UI.esc(r.status || '')} ${r.result ? '<br><small>' + UI.esc(r.result) + '</small>' : ''}</td>
+          <td>${UI.esc(String(r.createdAt || '').replace('T', ' ').slice(0, 16))}</td>
+          <td class="op">
+            ${r.status === 'PENDING' ? `<button class="pill-btn danger" data-report-remove="${r.id}">下架</button>
+              <button class="pill-btn" data-report-reject="${r.id}">驳回</button>` : '<small>已处理</small>'}
+          </td>
+        </tr>`).join('');
+      box.innerHTML = `<div class="card card-pad">
+        <h3 style="font-size:15px;margin-bottom:6px">举报处理（待处理 ${data.total || 0} 条）</h3>
+        <p style="font-size:12px;color:var(--muted);margin:0 0 14px">下架会移除被举报内容；驳回保留内容并通知举报人。</p>
+        <div class="inline-form">
+          ${['PENDING', 'RESOLVED', 'REJECTED'].map((s) =>
+            `<button class="chip ${s === status ? 'on' : ''}" data-report-status="${s}">${s}</button>`).join('')}
+        </div>
+        ${rows ? `<div class="table-wrap"><table class="table"><thead><tr><th>目标内容</th><th>举报人</th><th>理由</th><th>状态</th><th>举报时间</th><th class="op">操作</th></tr></thead><tbody>${rows}</tbody></table></div>`
+          : '<div class="empty">该状态下暂无举报</div>'}
+      </div>`;
+      box.querySelectorAll('[data-report-status]').forEach((b) => { b.onclick = () => loadCommunityReports(b.dataset.reportStatus); });
+      box.querySelectorAll('[data-report-remove]').forEach((b) => {
+        b.onclick = () => handleCommunityReport(Number(b.dataset.reportRemove), 'REMOVE', status);
+      });
+      box.querySelectorAll('[data-report-reject]').forEach((b) => {
+        b.onclick = () => UI.modal(`
+          <h3>驳回举报</h3>
+          <p class="sub">驳回后内容保留，请填写处理说明</p>
+          <div class="field"><label>处理说明</label><input class="input" id="crRemark" placeholder="例如：内容合规，举报不成立"></div>
+          <div class="modal-foot"><button class="btn btn-ghost" id="crCancel">取消</button><button class="btn btn-rose" id="crOk">确认驳回</button></div>`,
+          (mask) => {
+            mask.querySelector('#crCancel').onclick = UI.close;
+            mask.querySelector('#crOk').onclick = () => {
+              const remark = mask.querySelector('#crRemark').value.trim();
+              UI.close();
+              handleCommunityReport(Number(b.dataset.reportReject), 'REJECT', status, remark);
+            };
+          });
+      });
+    } catch (e) {
+      if (!UI.handleApiError(e)) box.innerHTML = `<div class="empty">${UI.esc(e.message)}</div>`;
+    }
+  }
+
+  async function handleCommunityReport(id, action, status, remark) {
+    try {
+      await API.adminHandleReport(id, { action, remark: remark || null });
+      UI.toast(action === 'REMOVE' ? '内容已下架' : '举报已驳回');
+      await loadCommunityReports(status);
+    } catch (e) { UI.handleApiError(e); }
+  }
+
+  /* ---------- 挑战管理（新增方向） ---------- */
+  async function loadChallengeAdmin() {
+    const box = document.getElementById('panel-challengeAdmin');
+    box.innerHTML = '<div class="card card-pad"><div class="skeleton" style="height:160px"></div></div>';
+    try {
+      const list = await API.adminChallenges();
+      const nextStatus = { DRAFT: 'ONGOING', ONGOING: 'ENDED', ENDED: 'DRAFT' };
+      const rows = (list || []).map((c) => `
+        <tr>
+          <td class="ellip">${UI.esc(c.title)}</td>
+          <td>${UI.esc(c.difficulty || '')}</td>
+          <td>${UI.esc(c.status || '')}</td>
+          <td class="ellip">${UI.esc(c.badgeCode || '-')}</td>
+          <td class="op">
+            <button class="pill-btn" data-ch-status="${c.id}" data-next="${nextStatus[c.status] || 'DRAFT'}">流转到 ${nextStatus[c.status] || 'DRAFT'}</button>
+            <button class="pill-btn danger" data-ch-delete="${c.id}">删除</button>
+          </td>
+        </tr>`).join('');
+      box.innerHTML = `<div class="card card-pad">
+        <h3 style="font-size:15px;margin-bottom:6px">新建挑战</h3>
+        <div class="inline-form">
+          <div class="field"><label>标题 *</label><input class="input" id="chTitle" placeholder="例如：秋日通勤搭配赛"></div>
+          <div class="field"><label>规则</label><input class="input" id="chRule" placeholder="一句话说明玩法"></div>
+          <div class="field"><label>达标分</label><input class="input" id="chThreshold" type="number" min="1" max="100" value="70"></div>
+          <div class="field"><label>徽章码</label><input class="input" id="chBadge" placeholder="CHALLENGE_MINIMAL"></div>
+          <div class="field"><label>难度</label><select class="input" id="chDifficulty"><option value="EASY">EASY</option><option value="NORMAL" selected>NORMAL</option><option value="HARD">HARD</option></select></div>
+          <button class="btn btn-rose btn-sm" id="chCreate">创建</button>
+        </div>
+        <h3 style="font-size:15px;margin:18px 0 10px">挑战列表（${(list || []).length}）</h3>
+        ${rows ? `<div class="table-wrap"><table class="table"><thead><tr><th>标题</th><th>难度</th><th>状态</th><th>徽章</th><th class="op">操作</th></tr></thead><tbody>${rows}</tbody></table></div>`
+          : '<div class="empty">暂无挑战</div>'}
+      </div>`;
+      document.getElementById('chCreate').onclick = async () => {
+        const title = document.getElementById('chTitle').value.trim();
+        if (!title) { UI.toast('请填写挑战标题', 'error'); return; }
+        const payload = {
+          title,
+          rule: document.getElementById('chRule').value.trim() || '规则引擎客观分达标即可',
+          description: '',
+          attrRequirements: JSON.stringify({ threshold: Number(document.getElementById('chThreshold').value) || 70 }),
+          badgeCode: document.getElementById('chBadge').value.trim() || null,
+          difficulty: document.getElementById('chDifficulty').value,
+          status: 'DRAFT'
+        };
+        try {
+          await API.adminCreateChallenge(payload);
+          UI.toast('挑战已创建');
+          await loadChallengeAdmin();
+        } catch (e) { UI.handleApiError(e); }
+      };
+      box.querySelectorAll('[data-ch-status]').forEach((b) => {
+        b.onclick = async () => {
+          try {
+            await API.adminChallengeStatus(Number(b.dataset.chStatus), b.dataset.next);
+            UI.toast('状态已流转');
+            await loadChallengeAdmin();
+          } catch (e) { UI.handleApiError(e); }
+        };
+      });
+      box.querySelectorAll('[data-ch-delete]').forEach((b) => {
+        b.onclick = async () => {
+          const ok = await UI.confirm('删除挑战会移除其尝试记录，确定吗？', '删除');
+          if (!ok) return;
+          try {
+            await API.adminDeleteChallenge(Number(b.dataset.chDelete));
+            UI.toast('挑战已删除');
+            await loadChallengeAdmin();
+          } catch (e) { UI.handleApiError(e); }
+        };
+      });
+    } catch (e) {
+      if (!UI.handleApiError(e)) box.innerHTML = `<div class="empty">${UI.esc(e.message)}</div>`;
+    }
+  }
+
+  loadOverview();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,70 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF', padding: 0 }}>
+  <Box style={{ width: 1280, height: 64, background: '#1E4FA8', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingLeft: 60, paddingRight: 60 }}>
+    <Text style={{ fontSize: 30, fontWeight: 'bold', color: '#FFFFFF' }}>系统测试：三层验证</Text>
+    <Text style={{ fontSize: 16, color: 'rgba(255,255,255,0.82)' }}>04 · 系统测试</Text>
+  </Box>
+  <Box style={{ width: 1280, height: 576, padding: '20px 60px 0', flexDirection: 'column' }}>
+    <Box style={{ width: 1160, background: '#E8EFF8', padding: '12px 20px', flexDirection: 'row', alignItems: 'center', gap: 18 }}>
+      <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#1E4FA8' }}>测试结论</Text>
+      <Text style={{ fontSize: 19, color: '#1A2230' }}>单元、端到端、页面渲染三层验证全部通过，越权与并发场景有针对性用例</Text>
+    </Box>
+    <Box style={{ width: 1160, flexDirection: 'row', gap: 16, marginTop: 10, height: 120 }}>
+      <Box style={{ flex: 1, background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 4, padding: '12px 0', alignItems: 'center', justifyContent: 'center' }}>
+        <Text style={{ fontSize: 48, fontWeight: 'bold', color: '#1E4FA8' }}>8</Text>
+        <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#1A2230', marginTop: 2 }}>单元测试用例</Text>
+        <Text style={{ fontSize: 14, color: '#8B97A8' }}>全部通过</Text>
+      </Box>
+      <Box style={{ flex: 1, background: '#1E4FA8', borderRadius: 4, padding: '12px 0', alignItems: 'center', justifyContent: 'center' }}>
+        <Text style={{ fontSize: 48, fontWeight: 'bold', color: '#FFFFFF' }}>26</Text>
+        <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#FFFFFF', marginTop: 2 }}>端到端冒烟断言</Text>
+        <Text style={{ fontSize: 14, color: '#E8EFF8' }}>全部通过</Text>
+      </Box>
+      <Box style={{ flex: 1, background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 4, padding: '12px 0', alignItems: 'center', justifyContent: 'center' }}>
+        <Text style={{ fontSize: 48, fontWeight: 'bold', color: '#1E4FA8' }}>14</Text>
+        <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#1A2230', marginTop: 2 }}>页面渲染检查项</Text>
+        <Text style={{ fontSize: 14, color: '#8B97A8' }}>全部通过</Text>
+      </Box>
+    </Box>
+    <Table
+      style={{ width: 1160, height: 136, marginTop: 12 }}
+      defaultTextStyle={{ fontSize: 16, color: '#1A2230' }}
+      defaultCellStyle={{ border: { left: { width: 1, color: '#D6DCE5' }, right: { width: 1, color: '#D6DCE5' }, top: { width: 1, color: '#D6DCE5' }, bottom: { width: 1, color: '#D6DCE5' } } }}
+      cells={[
+        [
+          { text: '层次', textStyle: { bold: true }, cellStyle: { background: { color: '#F7F9FC' } } },
+          { text: '手段', textStyle: { bold: true }, cellStyle: { background: { color: '#F7F9FC' } } },
+          { text: '覆盖', textStyle: { bold: true }, cellStyle: { background: { color: '#F7F9FC' } } },
+        ],
+        ['单元测试', 'JUnit 5 + Mockito（不连库）', '尺码策略等价类 / 边界值 / 偏好方向'],
+        ['端到端冒烟', 'curl + Cookie Jar 冒烟脚本', '游客 → 合并 → 推荐 → 交易 → 越权 → 搭配保存'],
+        ['页面渲染', 'jsdom 执行页面脚本', '五个页面的 DOM 与运行时错误检查'],
+      ]}
+    />
+    <Table
+      style={{ width: 1160, height: 168, marginTop: 12 }}
+      defaultTextStyle={{ fontSize: 16, color: '#1A2230' }}
+      defaultCellStyle={{ border: { left: { width: 1, color: '#D6DCE5' }, right: { width: 1, color: '#D6DCE5' }, top: { width: 1, color: '#D6DCE5' }, bottom: { width: 1, color: '#D6DCE5' } } }}
+      cells={[
+        [
+          { text: '编号', textStyle: { bold: true }, cellStyle: { background: { color: '#F7F9FC' } } },
+          { text: '场景', textStyle: { bold: true }, cellStyle: { background: { color: '#F7F9FC' } } },
+          { text: '预期', textStyle: { bold: true }, cellStyle: { background: { color: '#F7F9FC' } } },
+          { text: '结果', textStyle: { bold: true }, cellStyle: { background: { color: '#F7F9FC' } } },
+        ],
+        ['T2', '胸围超上界 +2cm（容差 3）', '判「偏紧」', { text: '通过', textStyle: { bold: true, color: '#1E4FA8' } }],
+        ['S8', '游客登录数据合并', 'merged.rooms = 1', { text: '通过', textStyle: { bold: true, color: '#1E4FA8' } }],
+        ['S11', '未填档案请求推荐', '降级 degrade = true', { text: '通过', textStyle: { bold: true, color: '#1E4FA8' } }],
+        ['S15', '访问他人订单', '40300 无权限', { text: '通过', textStyle: { bold: true, color: '#1E4FA8' } }],
+      ]}
+    />
+    <Box style={{ width: 1160, background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 4, padding: '8px 20px', marginTop: 8 }}>
+      <Text style={{ fontSize: 17, color: '#1A2230' }}>
+        <span style={{ fontWeight: 'bold', color: '#D9534F' }}>已知限制</span>：并发压测未覆盖（乐观锁有单测与代码级保障，建议补 200 并发下单压测）；退款 / 评价 / 社区为预留设计，未纳入本轮测试
+      </Text>
+    </Box>
+  </Box>
+  <Box style={{ position: 'absolute', top: 670, left: 60, width: 1160, flexDirection: 'row', justifyContent: 'space-between' }}>
+    <Text style={{ fontSize: 14, color: '#8B97A8' }}>女性服饰电商与智能穿搭衣帽间系统 · 课程汇报</Text>
+    <Text style={{ fontSize: 14, color: '#8B97A8' }}>13 / 16</Text>
+  </Box>
+</Slide>

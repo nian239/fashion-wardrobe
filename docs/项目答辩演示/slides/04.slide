@@ -1,0 +1,62 @@
+<Slide style={{ width: '1280px', height: '720px', padding: '60px', background: '#FAF6F1', fontFamily: 'Microsoft YaHei', display: 'flex', flexDirection: 'column' }}>
+
+    {/* 页眉 */}
+    <Box style={{ flexDirection: 'row', alignItems: 'center', height: 64, gap: 18 }}>
+        <Box style={{ width: 4, height: 44, borderRadius: 2, background: '#B05F5C' }} />
+        <Text style={{ fontFamily: 'SimSun', fontSize: 36, fontWeight: 'bold', color: '#2E2A27', flex: 1 }}>四类身份，权限只在一处收口</Text>
+        <Text style={{ fontSize: 14, color: '#8A8078' }}>01 · 项目定位与需求边界　04 / 16</Text>
+    </Box>
+    <Box style={{ height: 1, background: '#E6DAD2', marginTop: 20 }} />
+
+    {/* 主体 */}
+    <Box style={{ flexDirection: 'row', gap: 36, flex: 1, marginTop: 32 }}>
+
+        {/* 左侧色块 */}
+        <Box style={{ width: 300, background: '#B05F5C', borderRadius: 8, padding: 30, flexDirection: 'column', justifyContent: 'space-between' }}>
+            <Box style={{ flexDirection: 'column' }}>
+                <Text style={{ fontFamily: 'SimSun', fontSize: 88, fontWeight: 'bold', lineHeight: 1, color: '#FFFFFF' }}>4</Text>
+                <Text style={{ fontSize: 20, color: '#F6E4DE', marginTop: 12 }}>类身份，一套鉴权</Text>
+            </Box>
+            <Box style={{ flexDirection: 'column', gap: 14 }}>
+                <Box style={{ height: 1, background: '#C97B77' }} />
+                <Text style={{ fontSize: 15, lineHeight: 1.7, color: '#F6E4DE' }}>
+                    判定集中在拦截器，业务代码里不重复写 if 判断
+                </Text>
+            </Box>
+        </Box>
+
+        {/* 右侧权限行 */}
+        <Box style={{ flex: 1, flexDirection: 'column' }}>
+            <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 24, height: 118, borderBottom: '1px solid #E6DAD2' }}>
+                <Text style={{ fontFamily: 'SimSun', fontSize: 22, fontWeight: 'bold', color: '#2E2A27', width: 96 }}>游客</Text>
+                <Text style={{ fontSize: 18, lineHeight: 1.6, color: '#5A524C', flex: 1 }}>不注册也能建房间、玩滑卡搭配、加收藏，靠 Cookie 里的 guestId 认人</Text>
+                <Box style={{ padding: '6px 12px', borderRadius: 6, background: '#F2E7E0' }}>
+                    <Text style={{ fontSize: 14, color: '#7A3B39' }}>180 天</Text>
+                </Box>
+            </Box>
+            <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 24, height: 118, borderBottom: '1px solid #E6DAD2' }}>
+                <Text style={{ fontFamily: 'SimSun', fontSize: 22, fontWeight: 'bold', color: '#2E2A27', width: 96 }}>普通用户</Text>
+                <Text style={{ fontSize: 18, lineHeight: 1.6, color: '#5A524C', flex: 1 }}>登录即把游客的房间、单品、搭配、收藏整体迁到自己名下，不丢数据</Text>
+                <Box style={{ padding: '6px 12px', borderRadius: 6, background: '#F2E7E0' }}>
+                    <Text style={{ fontSize: 14, color: '#7A3B39' }}>JWT</Text>
+                </Box>
+            </Box>
+            <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 24, height: 118, borderBottom: '1px solid #E6DAD2' }}>
+                <Text style={{ fontFamily: 'SimSun', fontSize: 22, fontWeight: 'bold', color: '#2E2A27', width: 96 }}>商家</Text>
+                <Text style={{ fontSize: 18, lineHeight: 1.6, color: '#5A524C', flex: 1 }}>发品、看订单、发货；新商品一律落 PENDING，管理员审核通过才对外</Text>
+                <Box style={{ padding: '6px 12px', borderRadius: 6, background: '#F2E7E0' }}>
+                    <Text style={{ fontSize: 14, color: '#7A3B39' }}>审核前置</Text>
+                </Box>
+            </Box>
+            <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 24, height: 118 }}>
+                <Text style={{ fontFamily: 'SimSun', fontSize: 22, fontWeight: 'bold', color: '#2E2A27', width: 96 }}>管理员</Text>
+                <Text style={{ fontSize: 18, lineHeight: 1.6, color: '#5A524C', flex: 1 }}>审核商品、维护标签与 30 组色相矩阵、调推荐容差参数、开商家账号</Text>
+                <Box style={{ padding: '6px 12px', borderRadius: 6, background: '#F2E7E0' }}>
+                    <Text style={{ fontSize: 14, color: '#7A3B39' }}>参数化</Text>
+                </Box>
+            </Box>
+        </Box>
+
+    </Box>
+
+</Slide>

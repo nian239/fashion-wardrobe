@@ -1,0 +1,49 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF', padding: 0 }}>
+  <Box style={{ width: 1280, height: 720, padding: '70px 100px', flexDirection: 'column', justifyContent: 'center' }}>
+    <Box style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 18 }}>
+      <Text style={{ fontSize: 40, fontWeight: 'bold', color: '#1A2230', letterSpacing: 8 }}>目录</Text>
+      <Text style={{ fontSize: 16, color: '#8B97A8', letterSpacing: 6, paddingBottom: 6 }}>CONTENTS</Text>
+    </Box>
+    <Box style={{ width: 1080, marginTop: 40, flexDirection: 'column' }}>
+      <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 32, padding: '18px 8px' }}>
+        <Text style={{ fontSize: 28, fontWeight: 'bold', color: '#1E4FA8', width: 64 }}>01</Text>
+        <Box style={{ flexDirection: 'column' }}>
+          <Text style={{ fontSize: 24, fontWeight: 'bold', color: '#1A2230' }}>项目概述与需求分析</Text>
+          <Text style={{ fontSize: 14, color: '#8B97A8', marginTop: 4 }}>Project Overview &amp; Requirements</Text>
+        </Box>
+      </Box>
+      <Box style={{ width: 1080, height: 1, background: '#E5E7EB' }} />
+      <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 32, padding: '18px 8px' }}>
+        <Text style={{ fontSize: 28, fontWeight: 'bold', color: '#1E4FA8', width: 64 }}>02</Text>
+        <Box style={{ flexDirection: 'column' }}>
+          <Text style={{ fontSize: 24, fontWeight: 'bold', color: '#1A2230' }}>概要设计与数据库设计</Text>
+          <Text style={{ fontSize: 14, color: '#8B97A8', marginTop: 4 }}>System Design &amp; Data Model</Text>
+        </Box>
+      </Box>
+      <Box style={{ width: 1080, height: 1, background: '#E5E7EB' }} />
+      <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 32, padding: '18px 8px' }}>
+        <Text style={{ fontSize: 28, fontWeight: 'bold', color: '#1E4FA8', width: 64 }}>03</Text>
+        <Box style={{ flexDirection: 'column' }}>
+          <Text style={{ fontSize: 24, fontWeight: 'bold', color: '#1A2230' }}>详细设计与关键实现</Text>
+          <Text style={{ fontSize: 14, color: '#8B97A8', marginTop: 4 }}>Detailed Design &amp; Key Implementation</Text>
+        </Box>
+      </Box>
+      <Box style={{ width: 1080, height: 1, background: '#E5E7EB' }} />
+      <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 32, padding: '18px 8px' }}>
+        <Text style={{ fontSize: 28, fontWeight: 'bold', color: '#1E4FA8', width: 64 }}>04</Text>
+        <Box style={{ flexDirection: 'column' }}>
+          <Text style={{ fontSize: 24, fontWeight: 'bold', color: '#1A2230' }}>系统测试</Text>
+          <Text style={{ fontSize: 14, color: '#8B97A8', marginTop: 4 }}>System Testing</Text>
+        </Box>
+      </Box>
+      <Box style={{ width: 1080, height: 1, background: '#E5E7EB' }} />
+      <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 32, padding: '18px 8px' }}>
+        <Text style={{ fontSize: 28, fontWeight: 'bold', color: '#1E4FA8', width: 64 }}>05</Text>
+        <Box style={{ flexDirection: 'column' }}>
+          <Text style={{ fontSize: 24, fontWeight: 'bold', color: '#1A2230' }}>总结与展望</Text>
+          <Text style={{ fontSize: 14, color: '#8B97A8', marginTop: 4 }}>Conclusion &amp; Future Work</Text>
+        </Box>
+      </Box>
+    </Box>
+  </Box>
+</Slide>

@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>场景化挑战 · 衣橱 CLOSET</title>
+  <link rel="stylesheet" href="/assets/css/app.css">
+  <link rel="stylesheet" href="/assets/css/inner-skin.css">
+  <link rel="stylesheet" href="/assets/css/pages.css">
+  <style>
+    .ch-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 16px; }
+    .ch-card { border: 1px solid var(--line-soft); border-radius: var(--r-lg); box-shadow: var(--shadow-sm); padding: 18px; color: inherit; text-decoration: none; }
+    .ch-card h3 { font-size: 16px; margin: 8px 0; }
+    .ch-card p { font-size: 12px; color: var(--ink-soft); line-height: 1.7; margin: 0; }
+    .ch-item { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); border-radius: 999px; padding: 6px 10px; margin: 0 8px 8px 0; font-size: 12px; }
+    .ch-row { display: flex; gap: 14px; align-items: center; border-bottom: 1px solid var(--line-soft); padding: 12px 0; font-size: 13px; }
+    @media (max-width: 980px) { .ch-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+<div id="nav"></div>
+<main class="wrap" id="root"><div class="skeleton" style="height:180px"></div></main>
+<div id="toast"></div>
+<script src="/assets/js/api.js"></script>
+<script src="/assets/js/ui.js"></script>
+<script>
+(async function () {
+  const session = await UI.renderNav();
+  const isUser = !!(session && session.user && session.user.role === 'USER');
+  const id = new URLSearchParams(location.search).get('id');
+  const root = document.getElementById('root');
+
+  if (!id) {
+    root.innerHTML = `
+      <div class="page-head"><div><div class="en">CHALLENGE · 场景化挑战</div>
+      <h1>玩法挑战</h1><p>从自己的衣橱选衣物闯关，分数只由规则引擎给出。</p></div></div>
+      <div id="challengeFilters" style="display:flex;gap:10px;margin-bottom:16px">
+        <button class="chip on" data-status="">全部</button>
+        <button class="chip" data-status="ONGOING">进行中</button>
+        <button class="chip" data-status="ENDED">已结束</button>
+      </div>
+      <div id="challengeList" class="ch-grid"><div class="skeleton" style="height:140px"></div></div>`;
+    async function load(status) {
+      try {
+        const list = await API.challenges(status);
+        document.getElementById('challengeList').innerHTML = list.map((c) => `
+          <a class="ch-card" href="/challenge.html?id=${c.id}" data-challenge-id="${c.id}">
+            <span class="status-pill">${UI.esc(c.status)} · ${UI.esc(c.difficulty || 'NORMAL')}</span>
+            <h3>${UI.esc(c.title)}</h3>
+            <p>${UI.esc(c.description || c.rule || '')}</p>
+            <p style="margin-top:10px">徽章：${UI.esc(c.badgeCode || '无')}</p>
+          </a>`).join('') || '<div class="empty">暂无挑战</div>';
+      } catch (e) {
+        document.getElementById('challengeList').innerHTML = `<div class="empty">加载失败：${UI.esc(e.message)}</div>`;
+      }
+    }
+    root.querySelectorAll('#challengeFilters button').forEach((b) => {
+      b.onclick = () => {
+        root.querySelectorAll('#challengeFilters button').forEach((x) => x.classList.toggle('on', x === b));
+        load(b.dataset.status);
+      };
+    });
+    await load('');
+    return;
+  }
+
+  let c;
+  try { c = await API.challenge(id); }
+  catch (e) { root.innerHTML = `<div class="empty">${UI.esc(e.message)}</div>`; return; }
+  const req = c.attrRequirements || {};
+  root.innerHTML = `
+    <div class="breadcrumb"><a href="/challenge.html">玩法挑战</a> / ${UI.esc(c.title)}</div>
+    <h1 id="challengeTitle">${UI.esc(c.title)}</h1>
+    <p class="vote-question">${UI.esc(c.rule || '')}</p>
+    <p class="vote-question">${UI.esc(c.description || '')}</p>
+    <div id="challengeMeta">达标线 ${req.threshold || 70} · 风格 ${UI.esc(req.requiredStyle || '不限')} · 场合 ${UI.esc(req.requiredOccasion || '不限')} · 徽章 ${UI.esc(c.badgeCode || '无')}</div>
+    ${isUser && c.status === 'ONGOING' ? `
+      <section class="card card-pad" style="margin-top:18px">
+        <h3>我的尝试</h3>
+        <p style="font-size:12px;color:var(--muted)">选择自己的衣橱衣物（2 件以上），服务端按主题规则打分。</p>
+        <div id="challengeItems">加载中…</div>
+        <button type="button" class="btn btn-rose" id="btnSubmitAttempt">提交闯关</button>
+        <div id="attemptResult"></div>
+      </section>` : '<div id="attemptResult"></div>'}
+    <section class="card card-pad" style="margin-top:18px">
+      <h3>${c.status === 'ENDED' ? '社区赛事榜（客观分）' : '我的进度'}</h3>
+      <div id="challengeProgress">${c.attempts != null ? `已尝试 ${c.attempts} 次 · 最高 ${c.myBestScore || 0} 分 · ${c.passed ? '已达标' : '未达标'}` : '登录后查看我的尝试'}</div>
+      <div id="leaderboard"></div>
+    </section>`;
+
+  if (isUser && c.status === 'ONGOING') {
+    try {
+      const items = await API.items({});
+      document.getElementById('challengeItems').innerHTML = items.map((i) =>
+        `<label class="ch-item"><input type="checkbox" class="chPick" value="${i.id}"> ${UI.esc(i.name)}</label>`).join('') || '<div class="empty">衣橱还是空的</div>';
+    } catch (e) {
+      document.getElementById('challengeItems').textContent = e.message;
+    }
+    document.getElementById('btnSubmitAttempt').onclick = async () => {
+      const ids = Array.from(root.querySelectorAll('.chPick:checked')).map((x) => Number(x.value));
+      if (ids.length < 2) { UI.toast('至少选择 2 件衣物', 'error'); return; }
+      try {
+        const r = await API.challengeAttempt(id, ids);
+        document.getElementById('attemptResult').innerHTML =
+          `本次 ${r.totalScore} 分 · 最高 ${r.bestScore} 分 · ${r.passed ? '达标' : '未达标'}${r.badgeGranted ? ' · 徽章已解锁' : ''}`;
+        UI.toast(r.passed ? '挑战达标' : '已记录本次得分');
+        const fresh = await API.challenge(id);
+        document.getElementById('challengeProgress').textContent = `已尝试 ${fresh.attempts} 次 · 最高 ${fresh.myBestScore} 分`;
+      } catch (e) { UI.handleApiError(e); }
+    };
+  }
+
+  if (c.status === 'ENDED') {
+    try {
+      const rows = await API.challengeLeaderboard(id);
+      document.getElementById('leaderboard').innerHTML = rows.map((r, i) => `
+        <div class="ch-row" data-user-id="${r.userId}">
+          <b>${i + 1}. ${UI.esc(r.author)}</b><span>${r.bestScore} 分</span>
+          <span>获赞 ${r.likeCount}（仅展示）</span>
+          <span>${(r.look || []).map((x) => UI.esc(x.name)).join(' + ')}</span>
+        </div>`).join('') || '<div class="empty">还没有参赛记录</div>';
+    } catch (e) {
+      document.getElementById('leaderboard').innerHTML = `<div class="empty">加载失败：${UI.esc(e.message)}</div>`;
+    }
+  }
+})();
+</script>
+</body>
+</html>

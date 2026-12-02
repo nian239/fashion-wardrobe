@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>帮我选 · 衣橱 CLOSET</title>
+  <link rel="stylesheet" href="/assets/css/app.css">
+  <link rel="stylesheet" href="/assets/css/inner-skin.css">
+  <link rel="stylesheet" href="/assets/css/pages.css">
+  <style>
+    .vote-title { font-size: 24px; margin: 8px 0; }
+    .vote-question { color: var(--ink-soft); font-size: 13px; line-height: 1.8; margin: 0 0 20px; }
+    .vote-option { display: flex; gap: 12px; align-items: center; border: 1px solid var(--line); padding: 12px 16px; margin-bottom: 10px; cursor: pointer; }
+    .vote-option b { font-size: 14px; }
+    .vote-count { margin-left: auto; color: var(--rose-deep); font-size: 13px; }
+    .vote-ballot { border-bottom: 1px solid var(--line-soft); padding: 12px 0; font-size: 13px; line-height: 1.7; }
+    .vote-ballot small { color: var(--muted); display: block; margin-top: 4px; }
+  </style>
+</head>
+<body>
+<div id="nav"></div>
+<main class="wrap" id="root"><div class="skeleton" style="height:200px"></div></main>
+<div id="toast"></div>
+<script src="/assets/js/api.js"></script>
+<script src="/assets/js/ui.js"></script>
+<script>
+(async function () {
+  await UI.renderNav();
+  const session = await UI.guard(['USER']);
+  if (!session) return;
+  const id = new URLSearchParams(location.search).get('id');
+  const root = document.getElementById('root');
+  if (!id) { root.innerHTML = '<div class="empty">缺少投票参数</div>'; return; }
+
+  let selected = null;
+
+  async function load() {
+    let vote;
+    try {
+      vote = await API.vote(id);
+    } catch (e) {
+      root.innerHTML = `<div class="empty">${UI.esc(e.message)}</div>`;
+      return;
+    }
+    selected = vote.myOptionId || selected;
+    root.innerHTML = `
+      <div class="en">HELP ME CHOOSE</div>
+      <h1 class="vote-title" id="voteTitle">${UI.esc(vote.title)}</h1>
+      <p class="vote-question">${UI.esc(vote.question)}</p>
+      <div id="voteStatus" data-status="${UI.esc(vote.status)}">${vote.status === 'OPEN' ? '投票进行中' : '投票已关闭'}</div>
+      <div id="voteOptions" style="margin-top:18px">
+        ${(vote.options || []).map((o) => `
+          <div class="vote-option" data-option-id="${o.id}" data-selected="${selected === o.id ? '1' : '0'}">
+            <b>${UI.esc(o.optionLabel)}</b>
+            <span class="vote-count" data-count="${o.voteCount}">${o.voteCount} 票</span>
+          </div>`).join('')}
+      </div>
+      <textarea class="input" id="ballotComment" maxlength="500" placeholder="附一句建议（可选）"></textarea>
+      <div style="display:flex;gap:10px;margin-top:12px">
+        <button type="button" class="btn btn-rose" id="btnSubmitBallot" ${vote.canBallot ? '' : 'disabled'}>投票并提交建议</button>
+        ${vote.mine && vote.status === 'OPEN' ? '<button type="button" class="btn btn-ghost" id="btnCloseVote">关闭投票</button>' : ''}
+      </div>
+      <h3 style="margin-top:30px;font-size:17px">建议流 <span id="ballotTotal">${vote.totalBallots}</span></h3>
+      <div id="ballotList">
+        ${(vote.ballots || []).map((b) => `
+          <div class="vote-ballot">${UI.esc(b.voterName)}：${UI.esc(b.comment || '投了一票')}
+            <small>${UI.esc(b.createdAt || '')}</small>
+          </div>`).join('') || '<div class="empty">还没有建议</div>'}
+      </div>`;
+
+    root.querySelectorAll('#voteOptions .vote-option').forEach((el) => {
+      el.onclick = () => {
+        if (!vote.canBallot) return;
+        selected = Number(el.dataset.optionId);
+        root.querySelectorAll('#voteOptions .vote-option').forEach((x) => {
+          x.dataset.selected = x === el ? '1' : '0';
+        });
+      };
+    });
+    const submit = document.getElementById('btnSubmitBallot');
+    if (submit) submit.onclick = async () => {
+      if (!selected) { UI.toast('请先选择一个选项', 'error'); return; }
+      try {
+        await API.ballot(id, selected, (document.getElementById('ballotComment').value || '').trim());
+        UI.toast('投票成功');
+        selected = null;
+        await load();
+      } catch (e) { UI.handleApiError(e); }
+    };
+    const closeBtn = document.getElementById('btnCloseVote');
+    if (closeBtn) closeBtn.onclick = async () => {
+      try {
+        await API.closeVote(id);
+        UI.toast('投票已关闭');
+        await load();
+      } catch (e) { UI.handleApiError(e); }
+    };
+  }
+
+  await load();
+})();
+</script>
+</body>
+</html>

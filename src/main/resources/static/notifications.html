@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>消息通知 · 衣橱 CLOSET</title>
+  <link rel="stylesheet" href="/assets/css/app.css">
+  <link rel="stylesheet" href="/assets/css/inner-skin.css">
+  <link rel="stylesheet" href="/assets/css/pages.css">
+</head>
+<body>
+<div id="nav"></div>
+<main class="wrap wrap-narrow">
+  <div class="page-head">
+    <div>
+      <div class="eyebrow">NOTIFICATIONS</div>
+      <h1>消息通知</h1>
+      <p id="notifMeta">订单、审核等重要动态会出现在这里</p>
+    </div>
+    <button class="btn btn-ghost" id="btnReadAll">全部标为已读</button>
+  </div>
+
+  <div class="notif-tabs" id="notifTabs"></div>
+
+  <section id="notifList" class="notif-list">
+    <div class="skeleton" style="height:76px"></div>
+    <div class="skeleton" style="height:76px"></div>
+    <div class="skeleton" style="height:76px"></div>
+  </section>
+
+  <div class="notif-more">
+    <button class="btn btn-ghost" id="btnMore" hidden>加载更多</button>
+  </div>
+</main>
+
+<script src="/assets/js/api.js"></script>
+<script src="/assets/js/ui.js"></script>
+<script>
+(async function () {
+  await UI.renderNav();
+  const session = await UI.guard(['USER', 'MERCHANT', 'ADMIN']);
+  if (!session) return;
+
+  const listEl = document.getElementById('notifList');
+  const tabsEl = document.getElementById('notifTabs');
+  const metaEl = document.getElementById('notifMeta');
+  const moreBtn = document.getElementById('btnMore');
+
+  const TABS = [
+    { key: '', label: '全部' },
+    { key: 'TRADE', label: '交易物流' },
+    { key: 'AUDIT', label: '审核通知' },
+    { key: 'SYSTEM', label: '系统消息' }
+  ];
+  const ICONS = { TRADE: '📦', AUDIT: '🖋', SYSTEM: '🔔' };
+
+  const state = { category: '', page: 1, size: 20, total: 0, loaded: 0, unread: {} };
+
+  function unreadOf(key) {
+    if (!key) {
+      return (state.unread.TRADE || 0) + (state.unread.AUDIT || 0) + (state.unread.SYSTEM || 0);
+    }
+    return state.unread[key] || 0;
+  }
+
+  function paintTabs() {
+    tabsEl.innerHTML = TABS.map((t) => {
+      const n = unreadOf(t.key);
+      return `<button class="chip ${state.category === t.key ? 'on' : ''}" data-cat="${t.key}">
+          ${UI.esc(t.label)}
+          <span class="notif-dot" ${n > 0 ? '' : 'hidden'}>${n > 99 ? '99+' : n}</span>
+        </button>`;
+    }).join('');
+    tabsEl.querySelectorAll('.chip').forEach((chip) => {
+      chip.onclick = () => {
+        state.category = chip.dataset.cat;
+        state.page = 1;
+        state.loaded = 0;
+        paintTabs();
+        load(true);
+      };
+    });
+  }
+
+  async function loadUnread() {
+    try {
+      const data = await API.notifUnreadCount();
+      state.unread = data.byCategory || {};
+      state.totalUnread = data.total || 0;
+    } catch (e) { /* 忽略 */ }
+    paintTabs();
+    UI.loadNotifBadge();
+  }
+
+  function itemHtml(n) {
+    const icon = ICONS[n.category] || '🔔';
+    const CAT_LABEL = { TRADE: '交易物流', AUDIT: '审核通知', SYSTEM: '系统消息' };
+    return `<article class="notif-item ${n.isRead ? '' : 'unread'}" data-id="${n.id}" data-link="${UI.esc(n.linkUrl || '')}">
+        <div class="notif-icon" aria-hidden="true">${icon}</div>
+        <div class="ni-main">
+          <div class="ni-top"><span class="ni-cat">${CAT_LABEL[n.category] || '通知'}</span><span class="notif-time">${UI.esc(n.timeText || '')}</span></div>
+          <div class="notif-title">${UI.esc(n.title || '')}</div>
+          <div class="notif-body">${UI.esc(n.content || '')}</div>
+        </div>
+        ${n.isRead ? '' : '<span class="ni-unread" aria-label="未读"></span>'}
+      </article>`;
+  }
+
+  function bindItems() {
+    listEl.querySelectorAll('.notif-item').forEach((el) => {
+      el.onclick = async () => {
+        const id = Number(el.dataset.id);
+        try {
+          await API.markNotifRead(id);
+        } catch (e) { /* 已读失败不阻断跳转 */ }
+        const link = UI.safeUrl(el.dataset.link);
+        if (link) location.href = link;
+        else { el.classList.remove('unread'); loadUnread(); }
+      };
+    });
+  }
+
+  async function load(reset) {
+    if (reset) {
+      listEl.innerHTML = '<div class="skeleton" style="height:76px"></div><div class="skeleton" style="height:76px"></div><div class="skeleton" style="height:76px"></div>';
+    }
+    try {
+      const data = await API.notifications({
+        category: state.category || undefined,
+        page: state.page,
+        size: state.size
+      });
+      state.total = data.total || 0;
+      const rows = data.list || [];
+      state.loaded += rows.length;
+      if (reset) listEl.innerHTML = '';
+      if (!rows.length && state.loaded === 0) {
+        listEl.innerHTML = UI.empty(
+          '暂无消息通知',
+          '订单、审核等重要动态会出现在这里',
+          '<a class="btn btn-rose" href="/index.html">去逛逛 →</a>'
+        );
+        moreBtn.hidden = true;
+        metaEl.textContent = '还没有消息，重要动态会第一时间通知你';
+        return;
+      }
+      listEl.insertAdjacentHTML('beforeend', rows.map(itemHtml).join(''));
+      bindItems();
+      moreBtn.hidden = state.loaded >= state.total;
+      metaEl.textContent = state.total
+        ? `共 ${state.total} 条消息${unreadOf('') ? '，其中 ' + unreadOf('') + ' 条未读' : ''}`
+        : '还没有消息，重要动态会第一时间通知你';
+    } catch (e) {
+      listEl.innerHTML = UI.error(e.message || '消息加载失败', () => load(reset));
+      UI.bindErrorRetry(listEl, () => load(reset));
+    }
+  }
+
+  moreBtn.onclick = () => { state.page += 1; load(false); };
+
+  document.getElementById('btnReadAll').onclick = async () => {
+    const ok = await UI.confirm('把所有消息都标为已读？', '全部已读');
+    if (!ok) return;
+    try {
+      await API.markAllNotifsRead(state.category || undefined);
+      UI.toast('已全部标为已读');
+      state.page = 1;
+      state.loaded = 0;
+      await load(true);
+      await loadUnread();
+    } catch (e) {
+      UI.toast(e.message, 'error');
+    }
+  };
+
+  await loadUnread();
+  await load(true);
+})();
+</script>
+</body>
+</html>

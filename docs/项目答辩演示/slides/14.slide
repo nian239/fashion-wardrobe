@@ -1,0 +1,54 @@
+<Slide style={{ width: '1280px', height: '720px', padding: '60px', background: '#FAF6F1', fontFamily: 'Microsoft YaHei', display: 'flex', flexDirection: 'column' }}>
+
+    {/* 页眉 */}
+    <Box style={{ flexDirection: 'row', alignItems: 'center', height: 64, gap: 18 }}>
+        <Box style={{ width: 4, height: 44, borderRadius: 2, background: '#B05F5C' }} />
+        <Text style={{ fontFamily: 'SimSun', fontSize: 36, fontWeight: 'bold', color: '#2E2A27', flex: 1 }}>四十八项检查，零失败</Text>
+        <Text style={{ fontSize: 14, color: '#8A8078' }}>04 · 验证与交付　14 / 16</Text>
+    </Box>
+    <Box style={{ height: 1, background: '#E6DAD2', marginTop: 20 }} />
+
+    {/* 主体 */}
+    <Box style={{ flexDirection: 'row', gap: 44, flex: 1, marginTop: 30 }}>
+
+        {/* 左：总数 */}
+        <Box style={{ width: 400, flexDirection: 'column', justifyContent: 'center' }}>
+            <Text style={{ fontSize: 15, letterSpacing: 3, color: '#B05F5C' }}>PASSED</Text>
+            <Text style={{ fontFamily: 'SimSun', fontSize: 126, fontWeight: 'bold', lineHeight: 1.1, color: '#7A3B39' }}>48</Text>
+            <Text style={{ fontSize: 20, color: '#2E2A27', marginTop: 4 }}>项检查，零失败</Text>
+            <Box style={{ height: 1, background: '#E6DAD2', marginTop: 28, marginBottom: 22 }} />
+            <Text style={{ fontSize: 15, lineHeight: 1.8, color: '#8A8078' }}>接口、单元、页面三层各跑一遍，才敢说"能跑通"</Text>
+        </Box>
+
+        {/* 右：分项 */}
+        <Box style={{ flex: 1, flexDirection: 'column', justifyContent: 'space-between' }}>
+
+            <Box style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 20, height: 150, borderBottom: '1px solid #E6DAD2', paddingTop: 6 }}>
+                <Text style={{ fontFamily: 'SimSun', fontSize: 48, fontWeight: 'bold', lineHeight: 1.1, color: '#B05F5C', width: 96 }}>26</Text>
+                <Box style={{ flex: 1, flexDirection: 'column', gap: 8 }}>
+                    <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#2E2A27' }}>接口冒烟 · 链路能不能跑通</Text>
+                    <Text style={{ fontSize: 16, lineHeight: 1.7, color: '#5A524C' }}>健康检查、游客会话、衣帽间增删、登录合并、尺码推荐与无档案降级、下单支付、越权拦截、管理端、商家端、搭配保存</Text>
+                </Box>
+            </Box>
+
+            <Box style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 20, height: 150, borderBottom: '1px solid #E6DAD2', paddingTop: 6 }}>
+                <Text style={{ fontFamily: 'SimSun', fontSize: 48, fontWeight: 'bold', lineHeight: 1.1, color: '#B05F5C', width: 96 }}>8</Text>
+                <Box style={{ flex: 1, flexDirection: 'column', gap: 8 }}>
+                    <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#2E2A27' }}>策略单测 · 边界判得对不对</Text>
+                    <Text style={{ fontSize: 16, lineHeight: 1.7, color: '#5A524C' }}>恰好在上界、略超上界、远超上界、低于下界、偏好加权偏向宽松、偏好无法推翻硬过滤</Text>
+                </Box>
+            </Box>
+
+            <Box style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 20, height: 150, paddingTop: 6 }}>
+                <Text style={{ fontFamily: 'SimSun', fontSize: 48, fontWeight: 'bold', lineHeight: 1.1, color: '#B05F5C', width: 96 }}>14</Text>
+                <Box style={{ flex: 1, flexDirection: 'column', gap: 8 }}>
+                    <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#2E2A27' }}>页面检查 · 渲染有没有报错</Text>
+                    <Text style={{ fontSize: 16, lineHeight: 1.7, color: '#5A524C' }}>九个页面逐个执行脚本，核对导航、角标、降级文案与数据渲染，控制台零报错</Text>
+                </Box>
+            </Box>
+
+        </Box>
+
+    </Box>
+
+</Slide>

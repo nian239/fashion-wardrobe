@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>我的衣帽间 · 衣橱 CLOSET</title>
+  <link rel="stylesheet" href="/assets/css/app.css">
+  <link rel="stylesheet" href="/assets/css/inner-skin.css">
+  <link rel="stylesheet" href="/assets/css/wardrobe.css">
+  <style>
+    .wb-counter { font-size: 12px; color: var(--muted); }
+  </style>
+</head>
+<body>
+<div id="nav"></div>
+<main class="wrap closet-wrap">
+
+  <!-- ============ MASTHEAD ============ -->
+  <header class="mh">
+    <div class="mh-copy">
+      <div class="eyebrow">WARDROBE · 我的衣橱</div>
+      <h1>我的衣帽间</h1>
+      <p class="mh-sub">把喜欢的衣服，搭成每天都想穿的样子。<span class="mh-inline-meta" id="wbMeta"></span></p>
+    </div>
+    <div class="mh-right">
+      <!-- 一级 CTA：今天穿什么；画布开关退为次级，默认展开 -->
+      <button class="btn btn-rose btn-today" id="btnToday">今天穿什么 <span aria-hidden="true">↗</span></button>
+      <button type="button" class="btn btn-ghost btn-today alt active" id="btnStudioToggle" aria-label="收起或展开 LOOK 画布">
+        <span class="studio-label-hide">收起画布</span><span class="studio-label-show">展开画布</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ============ 双栏首屏：左衣墙 + 右 LOOK 画布 ============ -->
+  <div class="closet-stage">
+  <!-- ============ 今日穿搭（点「今天穿什么」展开，默认收起；结果紧邻画布） ============ -->
+  <section class="ootd" id="ootdPanel" hidden>
+    <div class="ootd-head">
+      <span class="ootd-mark">OOTD</span>
+      <span class="ootd-title">今日穿搭</span>
+      <span class="ootd-desc">选好条件，让衣橱替你搭一套</span>
+      <button type="button" class="ootd-close" id="btnOtdClose" aria-label="收起">×</button>
+    </div>
+    <div class="ootd-body">
+      <div class="ootd-fields">
+        <label class="of"><span>场合</span>
+          <select id="otdOccasion"><option value="">不限</option><option value="COMMUTE">通勤</option><option value="CASUAL">休闲</option><option value="DATE">约会</option><option value="SPORT">运动</option><option value="FORMAL">正装</option></select>
+        </label>
+        <label class="of"><span>季节</span>
+          <select id="otdSeason"><option value="">不限</option><option value="SPRING">春</option><option value="SUMMER">夏</option><option value="AUTUMN">秋</option><option value="WINTER">冬</option><option value="ALL">四季</option></select>
+        </label>
+        <label class="of"><span>厚薄</span>
+          <select id="otdThickness"><option value="">不限</option><option value="THIN">薄</option><option value="MEDIUM">适中</option><option value="THICK">厚</option></select>
+        </label>
+      </div>
+      <div class="ootd-actions">
+        <button type="button" id="btnOtd" class="btn btn-rose btn-sm">给我一套</button>
+        <button type="button" id="btnOtdNext" class="btn btn-ghost btn-sm">换一套</button>
+        <button type="button" id="btnTodayLook" class="btn btn-ghost btn-sm">从我的搭配抽一套</button>
+      </div>
+    </div>
+    <div id="otdResult"></div>
+  </section>
+
+    <!-- 左栏：衣墙 / 更多功能面板 -->
+    <div class="stage-main">
+
+      <!-- ① 我的衣物 -->
+      <section data-panel="items">
+        <!-- 品类胶囊常驻 + 其余筛选收进抽屉 -->
+        <div class="filter-bar">
+          <div class="wb-chips cat-chips" id="fCategory"></div>
+          <button type="button" class="filter-btn" id="btnMoreFilter" aria-expanded="false">
+            <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M3 5h18M6 12h12M10 19h4" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>
+            <span>筛选</span>
+            <span class="mf-badge" id="mfBadge"></span>
+          </button>
+        </div>
+        <div class="filter-drawer" id="mfPanel" hidden>
+          <div class="cf-row"><span class="cf-label">季节</span><div class="wb-chips" id="fSeason"></div></div>
+          <div class="cf-row"><span class="cf-label">场合</span><div class="wb-chips" id="fOccasion"></div></div>
+          <div class="cf-row"><span class="cf-label">状态</span><div class="wb-chips" id="fStatus"></div></div>
+        </div>
+        <div class="closet-toolbar">
+          <span class="wb-counter" id="itemCounter"></span>
+          <div class="ct-actions">
+            <details class="more-menu">
+              <summary>更多<span class="caret">⌄</span></summary>
+              <div class="mm-panel">
+                <button type="button" id="btnImportWizard">批量导入衣物</button>
+                <button type="button" id="btnNewRoom">新建场景分组</button>
+                <button type="button" id="btnManageItems">批量管理</button>
+              </div>
+            </details>
+            <button type="button" id="btnAddItem" class="btn btn-rose btn-sm">＋ 录入</button>
+          </div>
+        </div>
+        <div id="bulkBar" hidden>
+          <button type="button" id="btnBulkAll">全选</button>
+          <button type="button" id="btnBulkMove">移动到分组</button>
+          <button type="button" id="btnBulkRetire">标记淘汰</button>
+          <button type="button" id="btnBulkDelete">删除</button>
+        </div>
+        <div id="itemGrid" class="wb-grid"><div class="skeleton" style="height:180px"></div></div>
+      </section>
+
+      <!-- ② 我的搭配 -->
+      <section data-panel="outfits" hidden>
+        <div class="panel-plain">
+          <div class="side-subhead"><h3 style="font-size:15px">已保存搭配</h3><span class="wb-counter" id="outfitCounter"></span></div>
+          <div class="card card-pad">
+            <div id="outfitList"><div class="empty">加载中…</div></div>
+            <div id="outfitSocial"></div>
+            <div id="missingHint"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ③ 缺件补齐 -->
+      <section data-panel="fill" hidden>
+        <div class="card card-pad panel-plain">
+          <h3 style="font-size:15px;margin-bottom:6px">缺件补齐</h3>
+          <p style="font-size:12px;color:var(--muted);margin:0 0 14px" id="fillHint">
+            基于当前画布的锚色，从商城在售商品里找同品类单品；点击卡片去商品详情下单。
+          </p>
+          <div class="wb-chips" id="fillCats"></div>
+          <div id="fillList" class="picker-grid" style="margin-top:16px"></div>
+        </div>
+      </section>
+
+      <!-- ④ 衣橱洞察 -->
+      <section data-panel="insights" hidden>
+        <div class="card card-pad panel-plain">
+          <h3>衣橱洞察</h3>
+          <div id="insightSummary"></div>
+          <div id="insightIdle"></div>
+          <div id="insightColors"></div>
+          <div id="insightCost"></div>
+          <button type="button" id="btnFillHint">关闭缺件提示</button>
+          <div id="styleDnaBox"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- 侧区：首屏常驻的实时 LOOK 搭配工作台 -->
+    <div class="studio-scrim" id="studioScrim" hidden></div>
+    <aside class="stage-side open" id="studioDrawer">
+      <div class="studio">
+        <div class="studio-head">
+          <div>
+            <div class="studio-kicker">STYLING STUDIO</div>
+            <h3>搭配工作台</h3>
+          </div>
+          <button type="button" class="studio-close" id="btnStudioClose" aria-label="关闭">×</button>
+        </div>
+        <div class="studio-hint-line"><span class="status-pill" id="canvasHint">选一件上装开始</span></div>
+
+        <button type="button" class="btn btn-rose btn-block studio-cta" id="btnRecommend">✦　给我搭一套</button>
+        <p class="studio-cta-sub">按颜色协调度自动成套，不满意可单件替换</p>
+
+        <!-- 实时 LOOK 海报 -->
+        <div class="look-poster" id="lookPreview">
+          <div class="lp-head"><span>MY LOOK</span><span id="lpCount">0 / 4</span></div>
+          <div class="lp-body">
+            <div class="lp-main">
+              <div class="lp-piece lp-top" data-lp="TOP"><span>上装</span></div>
+              <div class="lp-piece lp-bottom" data-lp="BOTTOM"><span>下装</span></div>
+            </div>
+            <div class="lp-side">
+              <div class="lp-piece lp-bag" data-lp="BAG"><span>包袋</span></div>
+              <div class="lp-piece lp-acc" data-lp="ACCESSORY"><span>配饰</span></div>
+            </div>
+          </div>
+          <div class="lp-foot" id="lpFoot">从下方选单品，实时预览整套效果</div>
+        </div>
+
+        <!-- 四个可替换槽位（保留 #canvasGrid .zone-card 钩子） -->
+        <div class="slot-caption"><span>单品槽位</span><span>点击替换</span></div>
+        <div class="wb-canvas-grid slot-grid" id="canvasGrid"></div>
+
+        <div class="studio-fields">
+          <div class="field"><label>场景分组（可选）</label><select class="input" id="outfitRoom"></select></div>
+          <div class="field"><label>搭配名称（可选）</label><input class="input" id="outfitName" placeholder="如：周一通勤"></div>
+        </div>
+        <div class="side-actions">
+          <button class="btn btn-rose" id="btnSaveOutfit">保存这套搭配</button>
+          <button class="btn btn-ghost" id="btnClearCanvas">清空画布</button>
+        </div>
+        <p class="side-tip">搭配只从「我的衣物」里挑，不会推荐商库里的商品；缺的那一件请到「缺件补齐」去商城下单。</p>
+      </div>
+    </aside>
+  </div>
+
+  <!-- 画布收起后贴在右缘的竖向把手：一键唤回搭配工作台 -->
+  <button type="button" class="studio-pulltab" id="studioPullTab" aria-label="展开搭配工作台">
+    <span class="pt-mark" aria-hidden="true">✦</span><span>搭配工作台</span>
+  </button>
+
+  <!-- ============ 更多功能入口：Tab 下移到双栏下方 ============ -->
+  <div class="wb-tabs" id="wbTabs">
+    <button class="on" data-tab="items">我的衣物</button>
+    <button data-tab="outfits">我的搭配</button>
+    <button data-tab="fill">缺件补齐</button>
+    <button data-tab="insights">衣橱洞察</button>
+  </div>
+</main>
+
+<script src="/assets/js/api.js"></script>
+<script src="/assets/js/ui.js"></script>
+<script src="/assets/js/vote-launcher.js"></script>
+<script src="/assets/js/canvas.js"></script>
+<script src="/assets/js/wardrobe-picker.js"></script>
+<script>
+(async function () {
+  await UI.renderNav();
+  const session = await UI.guard(['USER']);
+  if (!session) return;
+
+  /** 页面状态：全部数据一次拉全，筛选在内存里做，切换 chip 无需再请求 */
+  const state = {
+    items: [],
+    outfits: [],
+    rooms: [],
+    filters: { category: '', season: '', occasion: '', status: 'ACTIVE' },
+    canvas: { TOP: null, BOTTOM: null, BAG: null, ACCESSORY: null },
+    roomId: null,
+    fillCategory: ''
+  };
+
+  const ZONE_LIST = [
+    { key: 'TOP', label: '上装 / 连衣裙' },
+    { key: 'BOTTOM', label: '下装' },
+    { key: 'BAG', label: '包袋' },
+    { key: 'ACCESSORY', label: '配饰' }
+  ];
+
+  /* ---------------- 通用小工具 ---------------- */
+
+  function options(map, current) {
+    return Object.keys(map).map((k) =>
+      `<option value="${k}" ${String(current || '') === k ? 'selected' : ''}>${UI.esc(map[k])}</option>`).join('');
+  }
+
+  /** 品类下拉：走后端字典（TR-2） */
+  function categoryOptions(current) {
+    return UI.categoryList().map((c) =>
+      `<option value="${c.code}" ${String(current || '') === c.code ? 'selected' : ''}>${UI.esc(c.name)}</option>`).join('');
+  }
+
+  /** 候选/接口对象 → 画布使用的统一衣物视图 */
+  function normalize(x) {
+    if (!x) return null;
+    return {
+      id: x.id != null ? x.id : x.itemId,
+      name: x.name,
+      category: x.category,
+      colorCode: x.colorCode,
+      season: x.season,
+      imageUrl: x.imageUrl,
+      sizeLabel: x.sizeLabel,
+      status: x.status
+    };
+  }
+
+  function isDressOnTop() {
+    return !!(state.canvas.TOP && state.canvas.TOP.category === 'DRESS');
+  }
+
+  function firstMissingZone() {
+    const c = state.canvas;
+    if (!c.TOP) return 'TOP';
+    if (!c.BOTTOM && !isDressOnTop()) return 'BOTTOM';
+    if (!c.BAG) return 'BAG';
+    return 'ACCESSORY';
+  }
+
+  /* ---------------- ① 我的衣物 ---------------- */
+
+  const ITEM_FILTERS = {
+    fCategory: { key: 'category', map: { '': '全部' } },
+    fSeason: { key: 'season', map: { '': '全部', SPRING: '春季', SUMMER: '夏季', AUTUMN: '秋季', WINTER: '冬季', ALL: '四季' } },
+    fOccasion: { key: 'occasion', map: { '': '全部', COMMUTE: '通勤', CASUAL: '休闲', DATE: '约会', SPORT: '运动', FORMAL: '正装' } },
+    fStatus: { key: 'status', map: { '': '全部', ACTIVE: '在穿', RETIRED: '已淘汰' } }
+  };
+
+  function paintFilters() {
+    // TR-2：品类筛选 chip 走后端字典（UI.categoryList），回退兜底表
+    const categoryMap = { '': '全部' };
+    UI.categoryList().forEach((c) => { categoryMap[c.code] = c.name; });
+    ITEM_FILTERS.fCategory.map = categoryMap;
+    Object.keys(ITEM_FILTERS).forEach((hostId) => {
+      const conf = ITEM_FILTERS[hostId];
+      const host = document.getElementById(hostId);
+      host.innerHTML = Object.keys(conf.map).map((value) =>
+        `<button class="chip ${String(state.filters[conf.key] || '') === value ? 'on' : ''}" data-key="${conf.key}" data-value="${value}">${UI.esc(conf.map[value])}</button>`).join('');
+      host.querySelectorAll('.chip').forEach((chip) => {
+        chip.onclick = () => {
+          state.filters[conf.key] = chip.dataset.value;
+          paintFilters();
+          paintItems();
+        };
+      });
+    });
+    if (typeof paintMoreBadge === 'function') paintMoreBadge();
+  }
+
+  function matchesFilters(item) {
+    const f = state.filters;
+    if (f.category && item.category !== f.category) return false;
+    if (f.season && item.season !== f.season) return false;
+    if (f.occasion && item.occasion !== f.occasion) return false;
+    if (f.status && item.status !== f.status) return false;
+    return true;
+  }
+
+  function itemCardHtml(item) {
+    const flag = item.category === 'DRESS' ? '<span class="wc-flag dress">连衣裙</span>'
+      : item.source === 'ORDER' ? '<span class="wc-flag">订单入库</span>' : '';
+    const meta = [UI.categoryLabel(item.category), UI.colorLabel(item.colorCode),
+      UI.SEASON[item.season] || item.season, UI.OCCASION[item.occasion] || item.occasion].join(' · ');
+    return `
+      <article class="wb-card ${item.status === 'RETIRED' ? 'retired' : ''}" data-id="${item.id}">
+        ${flag}
+        ${UI.itemMedia(item, item.name)}
+        <div class="wc-body">
+          <div class="wc-name" title="${UI.esc(item.name)}">${UI.esc(item.name)}</div>
+          <div class="wc-meta">${UI.esc(meta)}</div>
+          <div class="wc-ops">
+            <button data-op="edit">编辑</button>
+            ${item.status === 'ACTIVE' ? '<button data-op="retire">淘汰</button>' : ''}
+            <button data-op="vote">帮我选</button>
+            <button data-op="del">删除</button>
+          </div>
+        </div>
+      </article>`;
+  }
+
+  function paintItems() {
+    const grid = document.getElementById('itemGrid');
+    const list = state.items.filter(matchesFilters);
+    const activeCount = state.items.filter((i) => i.status === 'ACTIVE').length;
+    document.getElementById('wbMeta').innerHTML =
+      `<span class="mh-inline-num">${state.items.length}</span> 件衣物 · <span class="mh-inline-num">${activeCount}</span> 在穿 · <span class="mh-inline-num">${state.outfits.length}</span> 套搭配`;
+    document.getElementById('itemCounter').textContent = `当前筛选 ${list.length} 件`;
+
+    if (!list.length) {
+      grid.innerHTML = `<div class="empty" style="grid-column:1/-1">
+        ${state.items.length ? '当前筛选条件下没有衣物，试试切回「全部」' : '衣橱还是空的<br>订单确认收货后会自动入库，也可以手动录入或从商品页「标记已拥有」'}
+        <br><a href="/index.html" style="color:var(--rose)">去商城逛逛 →</a></div>`;
+      return;
+    }
+
+    grid.innerHTML = list.map(itemCardHtml).join('');
+    grid.querySelectorAll('.wb-card').forEach((card) => {
+      const id = Number(card.dataset.id);
+      const item = state.items.find((i) => i.id === id);
+      const edit = card.querySelector('[data-op="edit"]');
+      const retire = card.querySelector('[data-op="retire"]');
+      const voteOp = card.querySelector('[data-op="vote"]');
+      const del = card.querySelector('[data-op="del"]');
+      if (voteOp) voteOp.onclick = () => VoteLauncher.open('WARDROBE_ITEM', id, item.name);
+      if (edit) edit.onclick = () => openItemModal(item);
+      if (retire) retire.onclick = async () => {
+        const ok = await UI.confirm('淘汰后这件衣物不再进入搭配候选，确定淘汰吗？');
+        if (!ok) return;
+        try { await API.retireItem(id); UI.toast('已淘汰'); await loadItems(); }
+        catch (e) { UI.handleApiError(e); }
+      };
+      if (del) del.onclick = async () => {
+        const ok = await UI.confirm('删除后不可恢复（已保存的搭配不会自动修改），确定删除吗？');
+        if (!ok) return;
+        try { await API.removeItem(id); UI.toast('已删除'); await loadItems(); }
+        catch (e) { UI.handleApiError(e); }
+      };
+    });
+  }
+
+  async function loadItems() {
+    try {
+      state.items = await API.items({});
+    } catch (e) {
+      UI.handleApiError(e);
+      state.items = [];
+    }
+    paintItems();
+  }
+
+  /** 手动录入 / 编辑衣物弹窗 */
+  function openItemModal(item) {
+    const isEdit = !!item;
+    const c = item || {
+      name: '', category: 'TOP', colorCode: 'beige', season: 'ALL',
+      thickness: 'MEDIUM', occasion: 'CASUAL', imageUrl: '', sizeLabel: ''
+    };
+    UI.modal(`
+      <h3>${isEdit ? '编辑衣物' : '手动录入衣物'}</h3>
+      <p class="sub">没有商品链接也能录入：选主色 + 品类即可参与颜色协调计算</p>
+      <div class="grid-2">
+        <div class="field"><label>名称</label><input class="input" id="iName" value="${UI.esc(c.name)}" placeholder="如：米色针织开衫"></div>
+        <div class="field"><label>品类</label><select class="input" id="iCategory">${categoryOptions(c.category)}</select></div>
+        <div class="field"><label>主色</label><select class="input" id="iColor">${options(UI.COLOR_NAME, c.colorCode)}</select></div>
+        <div class="field"><label>季节</label><select class="input" id="iSeason">${options(UI.SEASON, c.season)}</select></div>
+        <div class="field"><label>厚薄</label><select class="input" id="iThickness">${options(UI.THICKNESS, c.thickness)}</select></div>
+        <div class="field"><label>场合</label><select class="input" id="iOccasion">${options(UI.OCCASION, c.occasion)}</select></div>
+        <div class="field"><label>尺码（可选）</label><input class="input" id="iSize" value="${UI.esc(c.sizeLabel || '')}" placeholder="M"></div>
+        <div class="field"><label>图片地址（可选）</label><input class="input" id="iImage" value="${UI.esc(c.imageUrl || '')}" placeholder="留空则用主色块占位"></div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-ghost" id="imCancel">取消</button>
+        <button class="btn btn-rose" id="imSave">${isEdit ? '保存' : '录入'}</button>
+      </div>`, (mask) => {
+      mask.querySelector('#imCancel').onclick = UI.close;
+      mask.querySelector('#imSave').onclick = async () => {
+        const name = mask.querySelector('#iName').value.trim();
+        if (!name) { UI.toast('请填写衣物名称', 'error'); return; }
+        const payload = {
+          name,
+          category: mask.querySelector('#iCategory').value,
+          colorCode: mask.querySelector('#iColor').value,
+          season: mask.querySelector('#iSeason').value,
+          thickness: mask.querySelector('#iThickness').value,
+          occasion: mask.querySelector('#iOccasion').value,
+          sizeLabel: mask.querySelector('#iSize').value.trim() || null,
+          imageUrl: mask.querySelector('#iImage').value.trim() || null
+        };
+        try {
+          if (isEdit) await API.updateItem(item.id, payload);
+          else await API.addItem(payload);
+          UI.close();
+          UI.toast(isEdit ? '已保存' : '已录入衣橱');
+          await loadItems();
+        } catch (e) { UI.handleApiError(e); }
+      };
+    });
+  }
+
+  /* ---------------- 场景分组 ---------------- */
+
+  async function loadRooms() {
+    try { state.rooms = await API.rooms(); } catch (e) { state.rooms = []; }
+    const select = document.getElementById('outfitRoom');
+    select.innerHTML = '<option value="">不指定场景</option>' + state.rooms.map((r) =>
+      `<option value="${r.id}">${UI.esc(r.roomName)}</option>`).join('');
+    select.value = state.roomId ? String(state.roomId) : '';
+  }
+
+  function openRoomModal() {
+    UI.modal(`
+      <h3>新建场景分组</h3>
+      <p class="sub">场景只是标签，例如「通勤」「约会」「度假」</p>
+      <div class="field"><label>场景名称</label><input class="input" id="roomName" placeholder="不超过 20 个字"></div>
+      <div class="modal-foot">
+        <button class="btn btn-ghost" id="rmCancel">取消</button>
+        <button class="btn btn-rose" id="rmSave">创建</button>
+      </div>`, (mask) => {
+      mask.querySelector('#rmCancel').onclick = UI.close;
+      mask.querySelector('#rmSave').onclick = async () => {
+        const roomName = mask.querySelector('#roomName').value.trim();
+        if (!roomName) { UI.toast('请填写场景名称', 'error'); return; }
+        try {
+          const created = await API.createRoom({ roomName });
+          UI.close();
+          UI.toast('场景已创建');
+          state.roomId = created.id;
+          await loadRooms();
+        } catch (e) { UI.handleApiError(e); }
+      };
+    });
+  }
+
+  /* ---------------- ② 我的搭配 ---------------- */
+
+  function paintCanvas() {
+    const grid = document.getElementById('canvasGrid');
+    const dress = isDressOnTop();
+    grid.innerHTML = ZONE_LIST.map((zone) => {
+      const picked = state.canvas[zone.key];
+      const locked = zone.key === 'BOTTOM' && dress;
+      if (locked) {
+        return `<div class="zone-card locked" data-zone="${zone.key}">
+          <div class="zc-label">${zone.label}</div>
+          <div class="zc-empty">连衣裙无需再选下装</div>
+        </div>`;
+      }
+      if (!picked) {
+        return `<div class="zone-card" data-zone="${zone.key}">
+          <div class="zc-label">${zone.label}</div>
+          <div class="zc-empty">点击选择</div>
+        </div>`;
+      }
+      return `<div class="zone-card filled" data-zone="${zone.key}">
+        <div class="zc-label">${zone.label}</div>
+        <button class="zc-clear" data-clear="${zone.key}" title="移除">×</button>
+        <div class="zc-media">${UI.itemMedia(picked, picked.name)}</div>
+        <div class="zc-name">${UI.esc(picked.name)}</div>
+      </div>`;
+    }).join('');
+
+    grid.querySelectorAll('.zone-card').forEach((card) => {
+      const zone = card.dataset.zone;
+      if (card.classList.contains('locked')) return;
+      card.onclick = (e) => {
+        if (e.target.closest('[data-clear]')) return;
+        openPicker(zone);
+      };
+    });
+    grid.querySelectorAll('[data-clear]').forEach((btn) => {
+      btn.onclick = (e) => {
+        e.stopPropagation();
+        state.canvas[btn.dataset.clear] = null;
+        paintCanvas();
+      };
+    });
+
+    const hint = document.getElementById('canvasHint');
+    if (dress) {
+      hint.textContent = '连衣裙整体成型 · 下装区已锁定';
+      hint.className = 'status-pill ok';
+    } else if (state.canvas.TOP && state.canvas.BOTTOM) {
+      hint.textContent = '上下装齐了 · 可继续加包袋/配饰';
+      hint.className = 'status-pill ok';
+    } else if (state.canvas.TOP || state.canvas.BOTTOM) {
+      hint.textContent = '还差一半 · 继续选';
+      hint.className = 'status-pill warn';
+    } else {
+      hint.textContent = '选一件上装开始';
+      hint.className = 'status-pill';
+    }
+
+    paintLookPoster();
+  }
+
+  /** 把当前画布的四件单品实时渲染进 LOOK 海报（有图用图，无图用主色块） */
+  function paintLookPoster() {
+    const filled = ZONE_LIST.filter((z) => state.canvas[z.key]);
+    document.getElementById('lpCount').textContent = `${filled.length} / 4`;
+    ZONE_LIST.forEach((z) => {
+      const el = document.querySelector(`.lp-piece[data-lp="${z.key}"]`);
+      if (!el) return;
+      const item = state.canvas[z.key];
+      if (!item) {
+        el.classList.remove('filled');
+        el.style.background = '';
+        el.innerHTML = `<span>${z.label}</span>`;
+      } else {
+        el.classList.add('filled');
+        if (item.imageUrl) {
+          el.style.background = `url("${UI.esc(item.imageUrl)}") center/cover no-repeat`;
+          el.innerHTML = '';
+        } else {
+          el.style.background = UI.colorHex(item.colorCode) || '#f1e9e0';
+          el.innerHTML = `<span>${UI.esc((UI.categoryLabel(item.category) || '衣').slice(0, 1))}</span>`;
+        }
+      }
+    });
+    const foot = document.getElementById('lpFoot');
+    if (!filled.length) {
+      foot.textContent = '从下方选单品，实时预览整套效果';
+    } else {
+      foot.textContent = filled.map((z) => state.canvas[z.key].name).join(' + ');
+    }
+  }
+
+  function openPicker(zone) {
+    const anchor = state.canvas.TOP ? state.canvas.TOP.id : null;
+    WardrobePicker.open(zone, {
+      anchorItemId: zone === 'TOP' ? null : anchor,
+      onPick: (candidate) => {
+        const picked = normalize(candidate);
+        state.canvas[zone] = picked;
+        // 连衣裙参与搭配：选中连衣裙后下装区必须为空（与后端校验保持一致）
+        if (zone === 'TOP' && picked && picked.category === 'DRESS') {
+          if (state.canvas.BOTTOM) UI.toast('已按连衣裙规则清空下装区');
+          state.canvas.BOTTOM = null;
+        }
+        paintCanvas();
+      }
+    });
+  }
+
+  function paintOutfits() {
+    const list = document.getElementById('outfitList');
+    document.getElementById('outfitCounter').textContent = state.outfits.length ? `${state.outfits.length} 套` : '';
+    if (!state.outfits.length) {
+      list.innerHTML = `<div class="empty">还没有保存过搭配<br>在左边选几件衣服，点「保存这套搭配」</div>`;
+      return;
+    }
+    list.innerHTML = state.outfits.map((o) => {
+      const pieces = [o.top, o.bottom, o.bag].filter(Boolean)
+        .concat(o.accessories || []).map((i) => i.name);
+      const thumb = o.previewUrl
+        ? `<img src="${UI.esc(o.previewUrl)}" alt="">`
+        : `<div class="item-swatch sm">${UI.esc((UI.categoryName((o.top || {}).category) || '搭').slice(0, 1))}</div>`;
+      return `
+        <div class="outfit-row" data-id="${o.id}">
+          <div class="outfit-thumb">${thumb}</div>
+          <div>
+            <b style="font-size:13px">${UI.esc(o.outfitName)}</b>
+            <small style="display:block;color:var(--muted);font-size:11px">
+              ${UI.esc(pieces.join(' + ') || '未记录单品')}
+            </small>
+            <small style="display:block;color:var(--muted);font-size:11px">
+              ${UI.esc(String(o.createdAt || '').replace('T', ' ').slice(0, 16))}${o.isDress ? ' · 连衣裙' : ''}
+            </small>
+          </div>
+          <div class="row-actions"><button data-op="score">去打分</button><button data-op="del">删除</button></div>
+        </div>`;
+    }).join('');
+    list.querySelectorAll('.outfit-row').forEach((row) => {
+      const id = Number(row.dataset.id);
+      const scoreBtn = row.querySelector('[data-op="score"]');
+      if (scoreBtn) scoreBtn.onclick = async () => {
+        try {
+          const s = await API.scoreOutfit(id);
+          const dims = Object.values(s.dimensionScores || {}).map((d) => `${d.label || ''} ${d.score}`).join(' · ');
+          UI.modal(`<h3>客观分结果</h3><p class="sub">本次 ${s.totalScore} 分 · 总榜第 ${s.rank || '-'} 名</p>
+            <p>${UI.esc(dims)}</p>
+            <p>${(s.suggestionList || []).map(UI.esc).join('<br>')}</p>
+            <div class="modal-foot"><button class="btn btn-rose" id="mScoreOk">知道了</button></div>`,
+            (mask) => { mask.querySelector('#mScoreOk').onclick = () => UI.close(); });
+          UI.toast('打分完成');
+        } catch (e) { UI.handleApiError(e); }
+      };
+      row.querySelector('[data-op="del"]').onclick = async () => {
+        const ok = await UI.confirm('确定删除这套搭配吗？');
+        if (!ok) return;
+        try { await API.deleteOutfit(id); UI.toast('已删除'); await loadOutfits(); }
+        catch (e) { UI.handleApiError(e); }
+      };
+    });
+  }
+
+  async function loadOutfits() {
+    try { state.outfits = await API.outfits(); }
+    catch (e) { UI.handleApiError(e); state.outfits = []; }
+    paintOutfits();
+    paintItems();
+  }
+
+  async function saveOutfit() {
+    const c = state.canvas;
+    if (!c.TOP && !c.BOTTOM) {
+      UI.toast('一套搭配至少需要一件上装（或连衣裙）或下装', 'error');
+      return;
+    }
+    const btn = document.getElementById('btnSaveOutfit');
+    btn.disabled = true;
+    btn.textContent = '保存中…';
+
+    let previewUrl = null;
+    try {
+      const composeItems = {};
+      ZONE_LIST.forEach((zone) => {
+        const picked = c[zone.key];
+        if (picked && picked.imageUrl) composeItems[zone.key] = picked.imageUrl;
+      });
+      const name = document.getElementById('outfitName').value.trim();
+      const dataUrl = await OutfitCanvas.compose(composeItems, { title: name || 'MY LOOK' });
+      if (dataUrl && String(dataUrl).indexOf('data:image') === 0) {
+        const uploaded = await API.uploadBase64(dataUrl);
+        previewUrl = uploaded && uploaded.url ? uploaded.url : null;
+      }
+    } catch (e) {
+      previewUrl = null; // 拼图/上传失败不阻塞保存，搭配本身仍会入库
+    }
+
+    try {
+      const saved = await API.saveOutfit({
+        topItemId: c.TOP ? c.TOP.id : null,
+        bottomItemId: c.BOTTOM ? c.BOTTOM.id : null,
+        bagItemId: c.BAG ? c.BAG.id : null,
+        accessoryItemIds: c.ACCESSORY ? [c.ACCESSORY.id] : [],
+        outfitName: document.getElementById('outfitName').value.trim() || null,
+        previewUrl,
+        roomId: state.roomId || null
+      });
+      UI.toast('搭配已保存');
+      document.getElementById('outfitName').value = '';
+      showMissingHint(saved);
+      await loadOutfits();
+    } catch (e) {
+      UI.handleApiError(e);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '保存这套搭配';
+    }
+  }
+
+  /** 智能推荐一套：全部候选都来自「我的衣物」，按协调分取最高 */
+  async function recommend() {
+    const pick = async (params) => {
+      try {
+        const res = await API.candidates(params);
+        return (res && res.list) || [];
+      } catch (e) {
+        return [];
+      }
+    };
+
+    UI.toast('正在从你的衣物里挑一套…');
+    const tops = await pick({ category: 'TOP', size: 5 });
+    let top = tops.length ? tops[0] : null;
+    if (!top) {
+      const dresses = await pick({ category: 'DRESS', size: 5 });
+      top = dresses.length ? dresses[0] : null;
+    }
+    state.canvas.TOP = normalize(top);
+    state.canvas.BOTTOM = null;
+
+    const anchorId = top ? top.itemId : null;
+    if (!top || top.category !== 'DRESS') {
+      const bottoms = await pick({ category: 'BOTTOM', topItemId: anchorId, size: 5 });
+      state.canvas.BOTTOM = normalize(bottoms[0]);
+    }
+    const bags = await pick({ category: 'BAG', topItemId: anchorId, size: 5 });
+    state.canvas.BAG = normalize(bags[0]);
+    const accessories = await pick({ category: 'ACCESSORY', topItemId: anchorId, size: 5 });
+    state.canvas.ACCESSORY = normalize(accessories[0]);
+
+    paintCanvas();
+    if (!state.canvas.TOP && !state.canvas.BOTTOM) {
+      UI.toast('衣橱里还没有可搭配的衣物，先去录入或标记已拥有', 'error');
+    } else {
+      UI.toast('已按颜色协调度推荐一套，可直接保存');
+    }
+  }
+
+  /** 今天穿什么：已有搭配就随机抽一套，没有就现场推荐一套 */
+  async function todayLook() {
+    if (!state.outfits.length) {
+      switchTab('outfits');
+      await recommend();
+      return;
+    }
+    const picked = state.outfits[Math.floor(Math.random() * state.outfits.length)];
+    const pieces = [picked.top, picked.bottom, picked.bag].filter(Boolean)
+      .concat(picked.accessories || []).map((i) => i.name);
+    UI.modal(`
+      <h3>今天穿什么</h3>
+      <p class="sub">从你的 ${state.outfits.length} 套搭配里抽到「${UI.esc(picked.outfitName)}」</p>
+      ${picked.previewUrl ? `<img src="${UI.esc(picked.previewUrl)}" alt="" style="width:100%;border-radius:14px">` : ''}
+      <p style="font-size:12px;color:var(--muted);margin-top:10px">${UI.esc(pieces.join(' + ') || '未记录单品')}</p>
+      <div class="modal-foot">
+        <button class="btn btn-ghost" id="tAgain">换一套</button>
+        <button class="btn btn-rose" id="tOk">就穿这套</button>
+      </div>`, (mask) => {
+      mask.querySelector('#tAgain').onclick = () => { UI.close(); todayLook(); };
+      mask.querySelector('#tOk').onclick = () => { UI.close(); UI.toast('今天就这么穿 ✦'); };
+    });
+  }
+
+  /* ---------------- ③ 缺件补齐 ---------------- */
+
+  function missingZones() {
+    const c = state.canvas;
+    const zones = [];
+    if (!c.TOP) zones.push('TOP');
+    if (!c.BOTTOM && !isDressOnTop()) zones.push('BOTTOM');
+    if (!c.BAG) zones.push('BAG');
+    return zones;
+  }
+
+  function paintFillCats() {
+    const missing = missingZones();
+    if (!state.fillCategory) state.fillCategory = missing.length ? missing[0] : firstMissingZone();
+    const host = document.getElementById('fillCats');
+    host.innerHTML = UI.categoryList().map((c) =>
+      `<button class="chip ${state.fillCategory === c.code ? 'on' : ''}" data-cat="${c.code}">
+        ${UI.esc(c.name)}${missing.includes(c.code) ? ' · 缺' : ''}
+      </button>`).join('');
+    host.querySelectorAll('.chip').forEach((chip) => {
+      chip.onclick = () => {
+        state.fillCategory = chip.dataset.cat;
+        paintFillCats();
+        loadFill();
+      };
+    });
+  }
+
+  async function loadFill() {
+    const box = document.getElementById('fillList');
+    box.innerHTML = `<div class="skeleton" style="height:180px"></div><div class="skeleton" style="height:180px"></div>`;
+    const anchor = state.canvas.TOP || state.canvas.BOTTOM;
+    const color = anchor ? anchor.colorCode : '';
+    try {
+      const res = await API.fillCandidates({ category: state.fillCategory, color, size: 12 });
+      const list = (res && res.list) || [];
+      document.getElementById('fillHint').textContent =
+        (res && res.toolTip ? res.toolTip + '；' : '') +
+        `当前空缺：${missingZones().map((z) => UI.categoryLabel(z)).join(' / ') || '无（四区已填满）'}`;
+      if (!list.length) {
+        box.innerHTML = `<div class="empty" style="grid-column:1/-1">商城里暂时没有可补齐的${UI.categoryLabel(state.fillCategory)}，换个品类试试</div>`;
+        return;
+      }
+      box.innerHTML = list.map((p) => `
+        <div class="picker-card">
+          <a href="/product.html?id=${p.productId}">
+            ${UI.itemMedia({ imageUrl: p.coverUrl, colorCode: p.colorCode, category: p.category, name: p.name }, p.name)}
+          </a>
+          <div class="pk-body">
+            <b>${UI.esc(p.name)}</b>
+            <small>${UI.esc(UI.categoryLabel(p.category))} · ${UI.esc(UI.colorLabel(p.colorCode))} · 协调 ${UI.esc(String(p.harmonyScore == null ? 0 : p.harmonyScore))}</small>
+            <small style="display:block;color:var(--rose-deep)">${UI.money(p.price)}</small>
+            <a href="/product.html?id=${p.productId}" class="btn btn-ghost btn-sm"
+               style="display:block;text-align:center;margin-top:8px;padding:5px 0;font-size:11px">去商城</a>
+          </div>
+        </div>`).join('');
+    } catch (e) {
+      UI.handleApiError(e);
+      box.innerHTML = UI.error('补齐候选加载失败', loadFill);
+    }
+  }
+
+  /* ---------------- 设计06：最小功能接线 ---------------- */
+
+  /** 功能③：保存搭配后缺件提示（非模态，可关闭） */
+  function showMissingHint(saved) {
+    const box = document.getElementById('missingHint');
+    const list = (saved && saved.missingSuggestions) || [];
+    if (!list.length) { box.innerHTML = ''; box.hidden = true; return; }
+    box.hidden = false;
+    box.innerHTML = list.map((s) => `<div data-missing-category="${s.category}">
+        <span>${UI.esc(s.label)}</span>
+        <button type="button" data-missing-toggle="${s.category}">看看推荐</button>
+        <div data-missing-candidates="${s.category}" hidden>
+          ${(s.candidates || []).map((c) => `<a href="/product.html?id=${c.productId}">${UI.esc(c.name)}</a>`).join('')}
+        </div>
+      </div>`).join('') + '<button type="button" id="missingClose">不再提示</button>';
+    box.querySelectorAll('[data-missing-toggle]').forEach((b) => {
+      b.onclick = () => {
+        const c = box.querySelector(`[data-missing-candidates="${b.dataset.missingToggle}"]`);
+        if (c) c.hidden = !c.hidden;
+      };
+    });
+    box.querySelector('#missingClose').onclick = async () => {
+      box.hidden = true;
+      try { await API.wardrobePref(false); } catch (e) { /* 关闭失败不影响本次会话 */ }
+    };
+  }
+
+  /** P2-4 洞察 + 风格 DNA */
+  async function loadInsights() {
+    const summary = document.getElementById('insightSummary');
+    const idle = document.getElementById('insightIdle');
+    const colors = document.getElementById('insightColors');
+    const cost = document.getElementById('insightCost');
+    const dna = document.getElementById('styleDnaBox');
+    try {
+      const [data, style] = await Promise.all([API.insights(), API.styleDna()]);
+      summary.textContent = `衣橱总值 ${UI.money(data.totalValue || 0)} · 已录价 ${data.pricedCount || 0} 件`;
+      idle.innerHTML = (data.idleItems || []).map((i) =>
+        `<div data-idle-item="${i.itemId}">${UI.esc(i.name)} 闲置</div>`).join('')
+        || '<div>还没有闲置单品</div>';
+      colors.innerHTML = (data.topColors || []).map((c) =>
+        `<div data-top-color="${UI.esc(c.colorCode)}">${UI.esc(c.colorCode)} ${c.count} 件</div>`).join('');
+      const cw = data.costPerWear || {};
+      cost.innerHTML = (cw.highest || []).map((r) =>
+        `<div data-cost-item="${r.itemId}">${UI.esc(r.name)} 每件 ${UI.money(r.costPerWear)}</div>`).join('')
+        || '<div>录入入手价，解锁洞察</div>';
+      dna.innerHTML = (style.preferences || []).map((p) =>
+        `<div data-dna="${UI.esc(p.colorCode)}|${UI.esc(p.category)}">${UI.esc(p.colorCode)} ${UI.esc(p.category)} ${p.score}</div>`).join('');
+    } catch (e) {
+      summary.textContent = e.message;
+    }
+  }
+
+  /** P2-3 搭配反馈/穿着 */
+  async function loadOutfitSocial() {
+    const box = document.getElementById('outfitSocial');
+    if (!box) return;
+    try {
+      const list = await API.outfits();
+      box.innerHTML = list.map((o) => `<div data-social-outfit="${o.id}">
+          <span>${UI.esc(o.outfitName || ('搭配 ' + o.id))}</span>
+          <button type="button" data-feedback="${o.id}" data-value="LIKE">喜欢</button>
+          <button type="button" data-feedback="${o.id}" data-value="DISLIKE">不喜欢</button>
+          <button type="button" data-wear-outfit="${o.id}">今天穿了</button>
+        </div>`).join('');
+      box.querySelectorAll('[data-feedback]').forEach((b) => {
+        b.onclick = async () => {
+          try {
+            await API.outfitFeedback(Number(b.dataset.feedback), b.dataset.value);
+            UI.toast('已记录反馈'); loadOutfits();
+          } catch (e) { UI.handleApiError(e); }
+        };
+      });
+      box.querySelectorAll('[data-wear-outfit]').forEach((b) => {
+        b.onclick = async () => {
+          try { await API.recordWear({ outfitId: Number(b.dataset.wearOutfit) }); UI.toast('已记录穿着'); }
+          catch (e) { UI.handleApiError(e); }
+        };
+      });
+    } catch (e) { box.textContent = e.message; }
+  }
+
+  /** P2-2 今天穿什么增强 */
+  let otdSeed = 0;
+  async function loadOutfitOfDay() {
+    const box = document.getElementById('otdResult');
+    box.textContent = '生成中…';
+    try {
+      const res = await API.outfitOfDay({
+        occasion: document.getElementById('otdOccasion').value,
+        season: document.getElementById('otdSeason').value,
+        thickness: document.getElementById('otdThickness').value,
+        avoidRecent: 7, seed: otdSeed
+      });
+      box.innerHTML = (res.items || []).map((i) =>
+        `<div data-otd-item="${i.itemId}">${UI.esc(i.name)} · ${UI.esc(i.reason)}</div>`).join('')
+        + '<button type="button" id="btnOtdWear">标记今天穿了</button>';
+      box.querySelector('#btnOtdWear').onclick = async () => {
+        const ids = (res.items || []).map((i) => i.itemId);
+        try {
+          for (const itemId of ids) await API.recordWear({ itemId });
+          UI.toast('已记录穿着');
+        } catch (e) { UI.handleApiError(e); }
+      };
+    } catch (e) { box.textContent = e.message; }
+  }
+
+  /** FR-5 批量导入向导（3 步最小实现） */
+  function openImportWizard() {
+    const cats = UI.categoryList();
+    UI.modal(`
+      <h3>快速导入衣物</h3>
+      <div id="wzStep1">
+        <p>① 选择品类</p>
+        ${cats.map((c) => `<label><input type="checkbox" data-wz-cat="${c.code}"> ${UI.esc(c.name)}</label>`).join('')}
+        <button type="button" id="wzNext1">下一步</button>
+      </div>
+      <div id="wzStep2" hidden>
+        <p>② 逐件录入</p>
+        <div id="wzRows"></div>
+        <button type="button" id="wzAddRow">再加一件</button>
+        <button type="button" id="wzBack1">上一步</button>
+        <button type="button" id="wzNext2">下一步</button>
+      </div>
+      <div id="wzStep3" hidden>
+        <p>③ 确认入库</p>
+        <button type="button" id="wzBack2">上一步</button>
+        <button type="button" id="wzSubmit">提交</button>
+      </div>
+      <button type="button" id="wzCancel">取消</button>`, (mask) => {
+      const show = (n) => {
+        mask.querySelector('#wzStep1').hidden = n !== 1;
+        mask.querySelector('#wzStep2').hidden = n !== 2;
+        mask.querySelector('#wzStep3').hidden = n !== 3;
+      };
+      const addRow = () => {
+        const checked = Array.from(mask.querySelectorAll('[data-wz-cat]:checked')).map((x) => x.dataset.wzCat);
+        const cat = checked[0] || cats[0].code;
+        const row = document.createElement('div');
+        row.dataset.wzRow = '';
+        row.innerHTML = `<input data-wz-f="name" placeholder="名称">
+          <select data-wz-f="category">${cats.map((c) => `<option value="${c.code}" ${c.code === cat ? 'selected' : ''}>${UI.esc(c.name)}</option>`).join('')}</select>
+          <select data-wz-f="colorCode">${Object.keys(UI.COLOR_NAME).map((c) => `<option value="${c}">${UI.esc(UI.COLOR_NAME[c])}</option>`).join('')}</select>
+          <select data-wz-f="season"><option value="ALL">四季</option><option value="SPRING">春</option><option value="SUMMER">夏</option><option value="AUTUMN">秋</option><option value="WINTER">冬</option></select>
+          <input data-wz-f="purchasePrice" type="number" step="0.01" placeholder="入手价（可选）">`;
+        mask.querySelector('#wzRows').appendChild(row);
+      };
+      mask.querySelector('#wzCancel').onclick = UI.close;
+      mask.querySelector('#wzNext1').onclick = () => { addRow(); show(2); };
+      mask.querySelector('#wzBack1').onclick = () => show(1);
+      mask.querySelector('#wzAddRow').onclick = addRow;
+      mask.querySelector('#wzNext2').onclick = () => show(3);
+      mask.querySelector('#wzBack2').onclick = () => show(2);
+      mask.querySelector('#wzSubmit').onclick = async () => {
+        const items = Array.from(mask.querySelectorAll('[data-wz-row]')).map((r) => {
+          const v = (k) => r.querySelector(`[data-wz-f="${k}"]`).value.trim();
+          return {
+            name: v('name'), category: v('category'), colorCode: v('colorCode'), season: v('season'),
+            purchasePrice: v('purchasePrice') ? Number(v('purchasePrice')) : null
+          };
+        });
+        try {
+          const res = await API.batchAddItems(items);
+          UI.close(); UI.toast(`已添加 ${res.created} 件衣物`);
+          await loadItems();
+        } catch (e) { UI.handleApiError(e); }
+      };
+    });
+  }
+
+  /** FR-6 批量操作：勾选框在管理模式下由 paintItems 之后的 DOM 补挂 */
+  function selectedItemIds() {
+    return Array.from(document.querySelectorAll('[data-bulk-check]:checked'))
+      .map((c) => Number(c.dataset.bulkCheck));
+  }
+
+  document.getElementById('btnImportWizard').onclick = openImportWizard;
+  document.getElementById('btnManageItems').onclick = () => {
+    const bar = document.getElementById('bulkBar');
+    bar.hidden = !bar.hidden;
+    const grid = document.getElementById('itemGrid');
+    grid.querySelectorAll('article[data-id]').forEach((card) => {
+      const box = document.createElement('input');
+      box.type = 'checkbox';
+      box.dataset.bulkCheck = card.dataset.id;
+      card.prepend(box);
+    });
+  };
+  document.getElementById('btnBulkAll').onclick = () => {
+    document.querySelectorAll('[data-bulk-check]').forEach((c) => { c.checked = true; });
+  };
+  document.getElementById('btnBulkRetire').onclick = async (e) => {
+    const btn = e.currentTarget;
+    const restore = UI.busy(btn, '处理中…');
+    try { const r = await API.batchRetireItems(selectedItemIds()); UI.toast(`已淘汰 ${r.retired} 件`); await loadItems(); }
+    catch (err) { UI.handleApiError(err); } finally { restore(); }
+  };
+  document.getElementById('btnBulkMove').onclick = async (e) => {
+    const btn = e.currentTarget;
+    const roomId = Number(state.roomId || prompt('输入分组 ID（留空则移出分组）') || 0) || null;
+    const restore = UI.busy(btn, '处理中…');
+    try { const r = await API.batchMoveItems(selectedItemIds(), roomId); UI.toast(`已移动 ${r.moved} 件`); await loadItems(); }
+    catch (err) { UI.handleApiError(err); } finally { restore(); }
+  };
+  document.getElementById('btnBulkDelete').onclick = async () => {
+    const ok = await UI.confirm('确定删除选中的衣物？', '删除');
+    if (!ok) return;
+    try { const r = await API.batchDeleteItems(selectedItemIds()); UI.toast(`已删除 ${r.deleted} 件`); await loadItems(); }
+    catch (e) { UI.handleApiError(e); }
+  };
+  document.getElementById('btnOtd').onclick = () => { otdSeed = 0; loadOutfitOfDay(); };
+  document.getElementById('btnOtdNext').onclick = () => { otdSeed += 1; loadOutfitOfDay(); };
+  document.getElementById('btnFillHint').onclick = async () => {
+    try { const r = await API.wardrobePref(false); UI.toast(r.fillHintEnabled ? '提示仍开启' : '已关闭缺件提示'); }
+    catch (e) { UI.handleApiError(e); }
+  };
+
+  /* ---------------- Tab 切换 ---------------- */
+
+  const TAB_LOADERS = {
+    items: () => { paintFilters(); paintItems(); },
+    outfits: () => { paintCanvas(); paintOutfits(); loadRooms(); loadOutfitSocial(); },
+    fill: () => { paintFillCats(); loadFill(); },
+    insights: () => loadInsights()
+  };
+
+  function switchTab(tab) {
+    document.querySelectorAll('#wbTabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
+    document.querySelectorAll('section[data-panel]').forEach((p) => {
+      const on = p.dataset.panel === tab;
+      p.hidden = !on;
+      p.style.display = on ? '' : 'none';
+    });
+    const loader = TAB_LOADERS[tab];
+    if (loader) loader();
+  }
+
+  /* ---------------- 事件绑定与首次加载 ---------------- */
+
+  document.querySelectorAll('#wbTabs button').forEach((btn) => {
+    btn.onclick = () => switchTab(btn.dataset.tab);
+  });
+
+  // 「更多筛选」展开/收起 + 已选条件数标记
+  const mfToggle = document.getElementById('btnMoreFilter');
+  const mfPanel = document.getElementById('mfPanel');
+  mfToggle.onclick = () => {
+    const open = mfPanel.hidden;
+    mfPanel.hidden = !open;
+    mfToggle.setAttribute('aria-expanded', String(open));
+    mfToggle.classList.toggle('active', open);
+  };
+  function paintMoreBadge() {
+    const f = state.filters;
+    const n = (f.season ? 1 : 0) + (f.occasion ? 1 : 0) + (f.status && f.status !== 'ACTIVE' ? 1 : 0);
+    const badge = document.getElementById('mfBadge');
+    badge.textContent = n ? String(n) : '';
+    badge.classList.toggle('on', n > 0);
+  }
+
+  document.getElementById('btnAddItem').onclick = () => openItemModal(null);
+  document.getElementById('btnNewRoom').onclick = openRoomModal;
+  document.getElementById('btnSaveOutfit').onclick = saveOutfit;
+  document.getElementById('btnRecommend').onclick = recommend;
+  document.getElementById('btnClearCanvas').onclick = () => {
+    state.canvas = { TOP: null, BOTTOM: null, BAG: null, ACCESSORY: null };
+    paintCanvas();
+  };
+  /* 今日穿搭：点主按钮展开面板，再点或关闭按钮收起 */
+  const ootdPanel = document.getElementById('ootdPanel');
+  function closeOotd() { ootdPanel.hidden = true; document.getElementById('btnToday').classList.remove('active'); }
+  document.getElementById('btnToday').onclick = () => {
+    const open = ootdPanel.hidden;
+    ootdPanel.hidden = !open;
+    document.getElementById('btnToday').classList.toggle('active', open);
+  };
+  document.getElementById('btnOtdClose').onclick = closeOotd;
+  document.getElementById('btnTodayLook').onclick = () => { closeOotd(); todayLook(); };
+
+  /* 搭配工作台：统一开合状态（侧栏显隐 + 主栏 grid 列塌陷 + 按钮态） */
+  const studioDrawer = document.getElementById('studioDrawer');
+  const studioScrim = document.getElementById('studioScrim');
+  const studioToggle = document.getElementById('btnStudioToggle');
+  const studioPullTab = document.getElementById('studioPullTab');
+  const closetStage = document.querySelector('.closet-stage');
+  function setStudio(open) {
+    studioDrawer.classList.toggle('open', open);
+    // 关键：收起时让 grid 从「衣墙 + 440px 画布双列」塌成单列，避免空轨道留白
+    closetStage.classList.toggle('studio-collapsed', !open);
+    // 收起时在视口右缘露出竖向把手，随时一键唤回
+    document.body.classList.toggle('studio-closed', !open);
+    studioScrim.hidden = !open;
+    studioToggle.classList.toggle('active', open);
+  }
+  studioToggle.onclick = () => setStudio(!studioDrawer.classList.contains('open'));
+  document.getElementById('btnStudioClose').onclick = () => setStudio(false);
+  studioScrim.onclick = () => setStudio(false);
+  studioPullTab.onclick = () => setStudio(true);
+  document.getElementById('outfitRoom').onchange = (e) => {
+    state.roomId = e.target.value ? Number(e.target.value) : null;
+  };
+
+  await loadItems();
+  await loadRooms();
+  await loadOutfits();
+  paintCanvas(); // 搭配台常驻侧栏：初始即渲染 4 个槽位
+  switchTab('items');
+})();
+</script>
+</body>
+</html>

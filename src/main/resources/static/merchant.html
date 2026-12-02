@@ -1,0 +1,1527 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>商家中心 · 衣橱 CLOSET</title>
+  <link rel="stylesheet" href="/assets/css/app.css">
+  <link rel="stylesheet" href="/assets/css/inner-skin.css">
+  <style>
+    .m-layout { display: grid; grid-template-columns: 208px minmax(0, 1fr); gap: 26px; align-items: start; }
+    .sku-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .sku-table th, .sku-table td { padding: 6px 4px; }
+    .sku-table th { color: var(--muted); font-weight: 400; text-align: left; }
+    .sku-table .input { padding: 6px 8px; font-size: 12px; min-width: 62px; }
+    .thumb { width: 44px; height: 56px; border-radius: var(--r-sm); object-fit: cover; background: #f1e9e0; }
+    .side-nav button { position: relative; }
+    .nav-badge {
+      display: inline-block; min-width: 18px; padding: 0 5px; margin-left: 6px;
+      border-radius: 999px; background: var(--rose); color: #fff; font-size: 10px; line-height: 16px;
+    }
+    .sku-detail-row > td { background: #fdf9f5; padding: 10px 14px; }
+    .stock-warn { color: var(--rose-deep); font-weight: 500; }
+    .status-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
+
+    /* ---------- 经营趋势可视化 ---------- */
+    .overview-lower { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(300px, 1fr); gap: 18px; margin-top: 18px; align-items: stretch; }
+    .trend-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+    .trend-head h3 { margin: 0; font-size: 15px; }
+    .segmented { display: inline-flex; padding: 3px; gap: 2px; border-radius: 999px; background: var(--rose-soft); }
+    .segmented .seg { padding: 6px 16px; border: 0; background: transparent; border-radius: 999px; font-size: 12px; color: var(--ink-soft); cursor: pointer; transition: all .18s; }
+    .segmented .seg:hover { color: var(--rose-deep); }
+    .segmented .seg.on { background: var(--rose-grad); color: #fff; box-shadow: 0 4px 12px rgba(156,72,61,.24); }
+    .trend-summary { display: flex; gap: 34px; flex-wrap: wrap; margin-bottom: 18px; }
+    .trend-metric small { display: block; font-size: 11px; color: var(--muted); letter-spacing: .06em; margin-bottom: 3px; }
+    .trend-metric b { font-family: var(--serif); font-size: 26px; font-weight: 700; color: var(--ink); line-height: 1.15; font-variant-numeric: tabular-nums; }
+    .trend-metric b.rose { color: var(--rose-deep); }
+    .chart-wrap { width: 100%; transition: opacity .18s; }
+    .trend-svg { width: 100%; height: auto; display: block; }
+    .rank-card { display: flex; flex-direction: column; }
+    .rank-card #topProducts { flex: 1; display: flex; flex-direction: column; justify-content: flex-start; }
+    .rank-card h3 { margin: 0 0 4px; font-size: 15px; }
+    .rank-card .rank-sub { font-size: 11px; color: var(--muted); margin: 0 0 14px; letter-spacing: .02em; }
+    .rank-item { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px dashed var(--line-soft); }
+    .rank-item:last-child { border-bottom: 0; }
+    .rank-no { width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; }
+    .rank-no.top { background: var(--rose-grad); color: #fff; }
+    .rank-no.plain { background: var(--rose-soft); color: var(--ink-soft); }
+    .rank-body { min-width: 0; }
+    .rank-name { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .rank-bar { height: 6px; border-radius: 999px; background: rgba(233,221,208,.5); margin-top: 6px; overflow: hidden; }
+    .rank-bar > i { display: block; height: 100%; border-radius: 999px; background: var(--rose); transition: width .5s ease; }
+    .rank-qty { font-family: var(--serif); font-size: 15px; font-weight: 600; color: var(--ink); text-align: right; white-space: nowrap; }
+    .rank-qty small { font-size: 11px; color: var(--muted); font-family: var(--sans); font-weight: 400; }
+    @media (max-width: 1100px) { .overview-lower { grid-template-columns: 1fr; } }
+    @media (max-width: 960px) { .m-layout { grid-template-columns: 1fr; } }
+  </style>
+  <link rel="stylesheet" href="/assets/css/pages.css">
+</head>
+<body>
+<div id="nav"></div>
+<main class="wrap">
+  <div class="page-head">
+    <div>
+      <div class="eyebrow">MERCHANT</div>
+      <h1>商家中心</h1>
+      <p id="shopLine">正在加载店铺信息…</p>
+    </div>
+    <span class="status-pill ok" id="shopTag">—</span>
+  </div>
+
+  <div class="m-layout">
+    <nav class="side-nav" id="sideNav">
+      <button class="on" data-panel="overview">运营概览</button>
+      <button data-panel="products">商品管理</button>
+      <button data-panel="orders">订单发货<span class="nav-badge" id="shipBadge" style="display:none">0</span></button>
+      <button data-panel="refunds">退款处理<span class="nav-badge" id="refundBadge" style="display:none">0</span></button>
+      <button data-panel="marketing">营销活动</button>
+      <button data-panel="support">客服与问答</button>
+      <button data-panel="reports">数据报表</button>
+      <button data-panel="shop">店铺信息</button>
+      <button data-panel="apply">入驻状态</button>
+    </nav>
+
+    <section>
+      <div class="panel on" id="panel-overview"></div>
+      <div class="panel" id="panel-products"></div>
+      <div class="panel" id="panel-orders"></div>
+      <div class="panel" id="panel-refunds"></div>
+      <div class="panel" id="panel-marketing"></div>
+      <div class="panel" id="panel-support"></div>
+      <div class="panel" id="panel-reports"></div>
+      <div class="panel" id="panel-shop"></div>
+      <div class="panel" id="panel-apply"></div>
+    </section>
+  </div>
+</main>
+
+<script src="/assets/js/api.js"></script>
+<script src="/assets/js/ui.js"></script>
+<script src="/assets/js/gallery.js"></script>
+<script>
+(async function () {
+  await UI.renderWorkbenchNav('商家中心');
+  const session = await UI.guard(['MERCHANT']);
+  if (!session) return;
+
+  const COLORS = Object.keys(UI.COLOR_NAME);
+  const SEASONS = ['SPRING', 'SUMMER', 'AUTUMN', 'WINTER', 'ALL'];
+  const PRODUCT_STATUS = {
+    DRAFT: ['草稿', ''],
+    PENDING: ['待审核', 'warn'],
+    ON_SALE: ['在售', 'ok'],
+    OFF_SALE: ['已下架', ''],
+    REJECTED: ['已驳回', 'danger']
+  };
+  const ORDER_FILTERS = [
+    ['', '全部'],
+    ['PENDING_SHIPMENT', '待发货'],
+    ['SHIPPED', '待收货'],
+    ['COMPLETED', '已完成']
+  ];
+
+  const state = {
+    merchant: null,
+    shop: null,
+    meta: null,
+    products: [],
+    threshold: 5,
+    orderStatus: '',
+    refundStatus: 'PENDING'
+  };
+
+  const REFUND_STATUS = {
+    PENDING: ['待审核', 'warn'],
+    APPROVED: ['已同意 · 待完成', 'warn'],
+    REJECTED: ['已拒绝', 'danger'],
+    COMPLETED: ['已完成', 'ok']
+  };
+  const refundPill = (s) => {
+    const [text, cls] = REFUND_STATUS[s] || [s, ''];
+    return `<span class="status-pill ${cls}">${UI.esc(text)}</span>`;
+  };
+
+  /* ---------------- 侧栏切换 ---------------- */
+
+  document.querySelectorAll('#sideNav button').forEach((btn) => {
+    btn.onclick = () => {
+      document.querySelectorAll('#sideNav button').forEach((b) => b.classList.toggle('on', b === btn));
+      document.querySelectorAll('.panel').forEach((p) => p.classList.toggle('on', p.id === 'panel-' + btn.dataset.panel));
+      loadPanel(btn.dataset.panel);
+    };
+  });
+
+  function loadPanel(name) {
+    if (name === 'overview') renderOverview();
+    if (name === 'products') loadProducts();
+    if (name === 'orders') loadOrders();
+    if (name === 'refunds') loadRefunds();
+    if (name === 'marketing') renderMarketing();
+    if (name === 'support') loadSupport();
+    if (name === 'reports') renderReports();
+    if (name === 'shop') renderShop();
+    if (name === 'apply') renderApply();
+  }
+
+  /* ---------------- 初始数据 ---------------- */
+
+  try {
+    const data = await API.merchantShop();
+    state.merchant = data.merchant;
+    state.shop = data.shop;
+    state.meta = await API.meta();
+    document.getElementById('shopLine').textContent =
+      `${data.merchant.merchantName} · ${data.shop ? data.shop.shopName : '未设置店铺'}`;
+    const tag = document.getElementById('shopTag');
+    tag.textContent = data.merchant.status === 'APPROVED' ? '入驻状态：已通过' : '入驻状态：' + data.merchant.status;
+  } catch (e) {
+    // 40300 会由 handleApiError 清登录态并回登录页
+    if (!UI.handleApiError(e)) {
+      document.querySelector('main').innerHTML = `<div class="empty">${UI.esc(e.message)}</div>`;
+    }
+    return;
+  }
+
+  /* ---------------- ① 运营概览 ---------------- */
+
+  async function renderOverview() {
+    const box = document.getElementById('panel-overview');
+    box.innerHTML = '<div class="card card-pad"><div class="skeleton" style="height:140px"></div></div>';
+    try {
+      const ov = await API.merchantOverview();
+      state.threshold = ov.stockWarnThreshold == null ? 5 : ov.stockWarnThreshold;
+      paintShipBadge(ov.pendingShipmentCount);
+      box.innerHTML = `
+        <div class="stat-grid">
+          <div class="stat-box"><b>${ov.todayOrders}</b><small>今日订单</small></div>
+          <div class="stat-box ${ov.pendingShipmentCount ? 'alert' : ''}"><b>${ov.pendingShipmentCount}</b><small>待发货</small></div>
+          <div class="stat-box"><b>${ov.onSaleProducts}</b><small>在售商品</small></div>
+          <div class="stat-box"><b>${UI.money(ov.totalSales)}</b><small>累计销售额</small></div>
+        </div>
+        <div class="overview-lower">
+          <div class="card card-pad trend-card">
+            <div class="trend-head">
+              <h3>经营趋势</h3>
+              <div class="segmented" role="group" aria-label="趋势时间范围">
+                <button type="button" class="seg on" data-days="7">近7天</button>
+                <button type="button" class="seg" data-days="30">近30天</button>
+              </div>
+            </div>
+            <div id="trendSummary" class="trend-summary"></div>
+            <div id="trendPoints" class="chart-wrap"></div>
+          </div>
+          <div class="card card-pad rank-card">
+            <h3>热销 TOP 5</h3>
+            <p class="rank-sub" id="rankSub">按所选区间内销量排序</p>
+            <div id="topProducts"></div>
+          </div>
+        </div>
+        <div class="card card-pad" style="margin-top:18px">
+          <h3 style="font-size:15px;margin-bottom:6px">库存预警</h3>
+          <p style="font-size:12px;color:var(--muted);margin:0 0 12px">
+            库存低于等于 ${state.threshold} 件的 SKU 会在这里提示，改库存请到「商品管理」行内编辑。
+          </p>
+          <div id="stockWarnBox"><div class="skeleton" style="height:60px"></div></div>
+        </div>`;
+      box.querySelectorAll('.segmented .seg').forEach((btn) => {
+        btn.onclick = () => loadTrend(Number(btn.dataset.days));
+      });
+      await loadTrend(7);
+      await paintStockWarnings();
+    } catch (e) {
+      if (!UI.handleApiError(e)) box.innerHTML = `<div class="empty">${UI.esc(e.message)}</div>`;
+    }
+  }
+
+  /* ---------- 经营趋势可视化（纯内联 SVG，无图表库） ---------- */
+  function niceCeil(v) {
+    if (!v || v <= 0) return 1;
+    const mag = Math.pow(10, Math.floor(Math.log10(v)));
+    const norm = v / mag;
+    let nice;
+    if (norm <= 1) nice = 1;
+    else if (norm <= 2) nice = 2;
+    else if (norm <= 5) nice = 5;
+    else nice = 10;
+    return nice * mag;
+  }
+
+  function renderTrendSvg(pts, days) {
+    const W = 720, H = 260;
+    const PAD = { l: 52, r: 20, t: 26, b: 34 };
+    const iw = W - PAD.l - PAD.r;
+    const ih = H - PAD.t - PAD.b;
+    const sales = pts.map((p) => Number(p.sales) || 0);
+    const niceMax = niceCeil(Math.max.apply(null, sales.concat([1])));
+    const useWan = niceMax >= 10000;
+    const n = pts.length;
+    const x = (i) => (n <= 1 ? PAD.l + iw / 2 : PAD.l + (iw * i) / (n - 1));
+    const y = (v) => PAD.t + ih - (v / niceMax) * ih;
+    const fmt = (v) => (useWan ? (v / 10000).toFixed(1) : String(Math.round(v)));
+
+    let grid = '', ylab = '';
+    const ticks = 4;
+    for (let i = 0; i <= ticks; i++) {
+      const v = (niceMax * i) / ticks;
+      const yy = y(v).toFixed(1);
+      grid += `<line x1="${PAD.l}" y1="${yy}" x2="${W - PAD.r}" y2="${yy}" stroke="rgba(233,221,208,.6)" stroke-width="1" stroke-dasharray="3 4"/>`;
+      ylab += `<text x="${PAD.l - 10}" y="${(Number(yy) + 4).toFixed(1)}" text-anchor="end" font-size="11" fill="#99897C">${fmt(v)}</text>`;
+    }
+
+    const step = days > 7 ? 5 : 1;
+    let xlab = '';
+    pts.forEach((p, i) => {
+      if (i % step === 0 || i === n - 1) {
+        // 后端 date 已经是 MM-dd（见 MerchantStatsService），只需兼容万一带年份的写法
+        const dl = String(p.date || '').replace(/^\d{4}-/, '');
+        xlab += `<text x="${x(i).toFixed(1)}" y="${H - PAD.b + 18}" text-anchor="middle" font-size="11" fill="#99897C">${dl}</text>`;
+      }
+    });
+
+    const baseY = (PAD.t + ih).toFixed(1);
+    let lineD = '';
+    pts.forEach((p, i) => { lineD += `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(sales[i]).toFixed(1)} `; });
+    const areaD = `${lineD}L${x(n - 1).toFixed(1)},${baseY} L${x(0).toFixed(1)},${baseY} Z`;
+
+    let dots = '', hit = '';
+    pts.forEach((p, i) => {
+      const cx = x(i).toFixed(1), cy = y(sales[i]).toFixed(1);
+      const label = `${p.date} 销售额 ${UI.money(sales[i])} 订单 ${p.orders} 单`;
+      if (days <= 7) {
+        dots += `<circle cx="${cx}" cy="${cy}" r="4.5" fill="#FFFDF9" stroke="#9C483D" stroke-width="2"/>`;
+      }
+      hit += `<circle data-trend-date="${p.date}" cx="${cx}" cy="${cy}" r="${days <= 7 ? 12 : 6}" fill="transparent"><title>${UI.esc(label)}</title></circle>`;
+    });
+
+    return `<svg class="trend-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="近${days}天每日销售额趋势">
+      <defs><linearGradient id="trendArea" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#C06A5C" stop-opacity=".22"/>
+        <stop offset="100%" stop-color="#C06A5C" stop-opacity="0"/>
+      </linearGradient></defs>
+      ${grid}${ylab}${xlab}
+      <text x="${PAD.l - 10}" y="15" text-anchor="end" font-size="11" fill="#99897C">销售额（${useWan ? '万元' : '元'}）</text>
+      <path d="${areaD}" fill="url(#trendArea)"/>
+      <path d="${lineD.trim()}" fill="none" stroke="#C06A5C" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      ${dots}${hit}
+    </svg>`;
+  }
+
+  /** FR-8：经营趋势可视化（汇总指标 + SVG 折线/面积图 + TOP 榜） */
+  async function loadTrend(days) {
+    document.querySelectorAll('.segmented .seg').forEach((b) =>
+      b.classList.toggle('on', Number(b.dataset.days) === days));
+    const summary = document.getElementById('trendSummary');
+    const points = document.getElementById('trendPoints');
+    const top = document.getElementById('topProducts');
+    if (!summary || !points || !top) return;
+    points.style.opacity = '.4';
+    try {
+      const [trend, rank] = await Promise.all([
+        API.merchantTrend(days), API.merchantTopProducts(days, 5)
+      ]);
+      points.style.opacity = '';
+      const s = trend.summary || {};
+      const totalSales = Number(s.totalSales || 0);
+      const totalOrders = Number(s.totalOrders || 0);
+      const avg = days > 0 ? totalSales / days : 0;
+      summary.innerHTML = `
+        <div class="trend-metric"><small>销售额</small><b class="rose">${UI.money(totalSales)}</b></div>
+        <div class="trend-metric"><small>订单数</small><b>${totalOrders}</b></div>
+        <div class="trend-metric"><small>日均销售额</small><b>${UI.money(avg)}</b></div>`;
+
+      const pts = trend.points || [];
+      if (!pts.length || (totalSales === 0 && totalOrders === 0)) {
+        points.innerHTML = '<div class="empty" style="padding:44px 20px;text-align:center">该区间暂无销售数据<br><small style="color:var(--muted)">产生订单后，这里会显示每日销售额趋势</small></div>';
+      } else {
+        points.innerHTML = renderTrendSvg(pts, days);
+      }
+
+      const list = rank.list || [];
+      if (!list.length) {
+        top.innerHTML = '<div class="empty">暂无足够数据</div>';
+      } else {
+        const maxQty = Math.max.apply(null, list.map((r) => Number(r.qty) || 0).concat([1]));
+        top.innerHTML = list.map((r, i) => {
+          const qty = Number(r.qty) || 0;
+          const w = Math.max(2, (qty / maxQty) * 100);
+          return `<div class="rank-item" data-top-product="${r.productId}">
+            <span class="rank-no ${i < 3 ? 'top' : 'plain'}">${i + 1}</span>
+            <div class="rank-body">
+              <div class="rank-name" title="${UI.esc(r.productName || '')}">${UI.esc(r.productName || '商品')}</div>
+              <div class="rank-bar"><i style="width:${w}%"></i></div>
+            </div>
+            <div class="rank-qty">${qty}<small> 件</small></div>
+          </div>`;
+        }).join('');
+      }
+    } catch (e) {
+      points.style.opacity = '';
+      summary.innerHTML = '';
+      points.innerHTML = `<div class="empty">趋势加载失败：${UI.esc(e.message)}</div>`;
+      top.innerHTML = `<div class="empty">销量榜加载失败</div>`;
+    }
+  }
+
+  function paintShipBadge(count) {
+    const badge = document.getElementById('shipBadge');
+    if (!badge) return;
+    badge.textContent = count || 0;
+    badge.style.display = count ? 'inline-block' : 'none';
+  }
+
+  async function paintStockWarnings() {
+    const box = document.getElementById('stockWarnBox');
+    if (!box) return;
+    let low = [];
+    try {
+      const data = await API.merchantProducts({ size: 50 });
+      (data.list || []).forEach((p) => {
+        (p.skus || []).forEach((s) => {
+          if ((s.stock == null ? 0 : s.stock) <= state.threshold) {
+            low.push({ productId: p.id, name: p.name, skuId: s.skuId, sizeLabel: s.sizeLabel, stock: s.stock });
+          }
+        });
+      });
+    } catch (e) {
+      box.innerHTML = UI.error('库存数据加载失败', paintStockWarnings);
+      return;
+    }
+    if (!low.length) {
+      box.innerHTML = '<div class="empty">暂无库存预警，所有 SKU 库存充足</div>';
+      return;
+    }
+    box.innerHTML = `<table class="table"><thead><tr><th>商品</th><th>尺码</th><th>剩余库存</th></tr></thead>
+      <tbody>${low.map((r) => `<tr>
+        <td>${UI.esc(r.name)}</td>
+        <td>${UI.esc(r.sizeLabel || '-')}</td>
+        <td class="stock-warn">${r.stock == null ? 0 : r.stock}</td>
+      </tr>`).join('')}</tbody></table>`;
+  }
+
+  /* ---------------- ② 商品管理 ---------------- */
+
+  async function loadProducts() {
+    const box = document.getElementById('panel-products');
+    box.innerHTML = '<div class="card card-pad"><div class="skeleton" style="height:140px"></div></div>';
+    try {
+      const data = await API.merchantProducts({ size: 40 });
+      state.products = data.list || [];
+    } catch (e) {
+      if (!UI.handleApiError(e)) box.innerHTML = `<div class="empty">${UI.esc(e.message)}</div>`;
+      return;
+    }
+
+    box.innerHTML = `<div class="card card-pad">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+        <h3 style="font-size:15px">我的商品</h3>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-sm" id="btnOpenImport">一键导入数据集</button>
+          <button class="btn btn-rose btn-sm" id="btnOpenPublish">+ 发布商品</button>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;padding:10px;background:var(--bg-sub,rgba(0,0,0,.03));border-radius:8px">
+        <label style="display:flex;align-items:center;gap:4px;font-size:13px"><input type="checkbox" id="chkAll"> 全选</label>
+        <span id="selCount" style="font-size:12px;color:var(--text-sub, #888)">已选 0 件</span>
+        <button class="btn btn-sm" id="btnBatchOn">批量上架</button>
+        <button class="btn btn-sm" id="btnBatchOff">批量下架</button>
+        <input class="input" id="batchPrice" type="number" step="0.01" placeholder="统一价格" style="width:100px">
+        <input class="input" id="batchStock" type="number" placeholder="统一库存" style="width:100px">
+        <button class="btn btn-sm" id="btnBatchUpdate">应用改价/库存</button>
+      </div>
+      ${state.products.length ? `<div class="table-wrap"><table class="table">
+        <thead><tr><th></th><th>图</th><th>商品</th><th>价格</th><th>库存</th><th>状态</th><th class="op">操作</th></tr></thead>
+        <tbody>${state.products.map(productRows).join('')}</tbody>
+      </table></div>` : '<div class="empty">还没有商品，点右上角「发布商品」或「一键导入数据集」</div>'}
+    </div>`;
+
+    const openBtn = document.getElementById('btnOpenPublish');
+    if (openBtn) openBtn.onclick = openPublishModal;
+    const importBtn = document.getElementById('btnOpenImport');
+    if (importBtn) importBtn.onclick = openImportModal;
+
+    // 批量选择
+    const chkAll = document.getElementById('chkAll');
+    const refreshSel = () => {
+      const n = box.querySelectorAll('[data-pick]:checked').length;
+      const el = document.getElementById('selCount');
+      if (el) el.textContent = `已选 ${n} 件`;
+    };
+    chkAll.onchange = () => {
+      box.querySelectorAll('[data-pick]').forEach((c) => { c.checked = chkAll.checked; });
+      refreshSel();
+    };
+    box.querySelectorAll('[data-pick]').forEach((c) => { c.onchange = refreshSel; });
+    const selectedIds = () => Array.from(box.querySelectorAll('[data-pick]:checked')).map((c) => Number(c.dataset.pick));
+    const needSelect = () => {
+      const ids = selectedIds();
+      if (!ids.length) { UI.toast('请先勾选商品', 'error'); return null; }
+      return ids;
+    };
+    document.getElementById('btnBatchOn').onclick = async () => {
+      const ids = needSelect(); if (!ids) return;
+      try { const r = await API.batchSale({ ids, onSale: true }); UI.toast(`已上架 ${r.changed} 件`); loadProducts(); }
+      catch (e) { UI.handleApiError(e); }
+    };
+    document.getElementById('btnBatchOff').onclick = async () => {
+      const ids = needSelect(); if (!ids) return;
+      try { const r = await API.batchSale({ ids, onSale: false }); UI.toast(`已下架 ${r.changed} 件`); loadProducts(); }
+      catch (e) { UI.handleApiError(e); }
+    };
+    document.getElementById('btnBatchUpdate').onclick = async () => {
+      const ids = needSelect(); if (!ids) return;
+      const pv = document.getElementById('batchPrice').value.trim();
+      const sv = document.getElementById('batchStock').value.trim();
+      const payload = { ids };
+      if (pv !== '') payload.price = Number(pv);
+      if (sv !== '') payload.stock = Number(sv);
+      if (payload.price == null && payload.stock == null) { UI.toast('请填写统一价格或库存', 'error'); return; }
+      try { await API.batchUpdate(payload); UI.toast('批量更新完成'); loadProducts(); }
+      catch (e) { UI.handleApiError(e); }
+    };
+
+    // SKU 明细展开 / 收起
+    box.querySelectorAll('[data-sku-toggle]').forEach((btn) => {
+      btn.onclick = () => {
+        const detail = box.querySelector(`[data-sku-row="${btn.dataset.skuToggle}"]`);
+        if (!detail) return;
+        detail.hidden = !detail.hidden;
+        btn.textContent = detail.hidden ? 'SKU 明细' : '收起 SKU';
+      };
+    });
+    // 行内改价 / 改库存
+    box.querySelectorAll('[data-save-sku]').forEach((btn) => {
+      btn.onclick = async () => {
+        const skuId = btn.dataset.saveSku;
+        const row = btn.closest('tr');
+        const priceRaw = row.querySelector('[data-f="price"]').value.trim();
+        const stockRaw = row.querySelector('[data-f="stock"]').value.trim();
+        const payload = {};
+        if (priceRaw !== '') payload.price = Number(priceRaw);
+        if (stockRaw !== '') payload.stock = Number(stockRaw);
+        if (payload.price == null && payload.stock == null) {
+          UI.toast('请填写要修改的价格或库存', 'error');
+          return;
+        }
+        try {
+          await API.updateSku(skuId, payload);
+          UI.toast('已保存');
+          await loadProducts();
+        } catch (e) { UI.handleApiError(e); }
+      };
+    });
+    // FR-3 编辑
+    box.querySelectorAll('[data-edit-product]').forEach((b) => {
+      b.onclick = () => openProductEditModal(Number(b.dataset.editProduct));
+    });
+    // 复制商品
+    box.querySelectorAll('[data-copy-product]').forEach((b) => {
+      b.onclick = async () => {
+        try { const r = await API.copyProduct(Number(b.dataset.copyProduct)); UI.toast('已复制为草稿'); await loadProducts(); }
+        catch (e) { UI.handleApiError(e); }
+      };
+    });
+    // 草稿提交审核
+    box.querySelectorAll('[data-submit-product]').forEach((b) => {
+      b.onclick = async () => {
+        try { await API.submitDraft(Number(b.dataset.submitProduct)); UI.toast('已提交审核'); await loadProducts(); }
+        catch (e) { UI.handleApiError(e); }
+      };
+    });
+    // 定时上架
+    box.querySelectorAll('[data-schedule-product]').forEach((b) => {
+      b.onclick = () => openScheduleModal(Number(b.dataset.scheduleProduct));
+    });
+    // 上下架
+    box.querySelectorAll('[data-on]').forEach((b) => { b.onclick = () => toggleSale(Number(b.dataset.on), true); });
+    box.querySelectorAll('[data-off]').forEach((b) => { b.onclick = () => toggleSale(Number(b.dataset.off), false); });
+  }
+
+  function productRows(p) {
+    const [text, cls] = PRODUCT_STATUS[p.status] || [p.status, ''];
+    const stockWarn = (p.stock || 0) <= state.threshold;
+    const skus = p.skus || [];
+    const ops = [];
+    ops.push(`<button data-sku-toggle="${p.id}">SKU 明细</button>`);
+    ops.push(`<button data-edit-product="${p.id}">编辑</button>`);
+    ops.push(`<button data-copy-product="${p.id}">复制</button>`);
+    ops.push(`<button data-schedule-product="${p.id}">定时上架</button>`);
+    if (p.status === 'DRAFT') ops.push(`<button data-submit-product="${p.id}">提交审核</button>`);
+    if (p.status === 'ON_SALE') ops.push(`<button data-off="${p.id}" style="color:var(--rose-deep)">下架</button>`);
+    if (p.status === 'OFF_SALE') ops.push(`<button data-on="${p.id}">重新上架</button>`);
+
+    const main = `<tr>
+      <td><input type="checkbox" data-pick="${p.id}"></td>
+      <td><img class="thumb" src="${UI.esc(p.coverUrl || '')}" alt=""></td>
+      <td class="ellip">${UI.esc(p.name)}<br><small>${UI.esc(p.subtitle || '')}</small></td>
+      <td>${UI.money(p.price)}</td>
+      <td class="${stockWarn ? 'stock-warn' : ''}">${p.stock == null ? 0 : p.stock}</td>
+      <td><span class="status-pill ${cls}">${UI.esc(text)}</span></td>
+      <td class="op"><div class="row-actions">${ops.join('')}</div></td>
+    </tr>`;
+
+    const detail = `<tr class="sku-detail-row" data-sku-row="${p.id}" hidden><td colspan="7">
+      ${skus.length ? `<table class="sku-table">
+        <thead><tr><th>尺码</th><th>价格</th><th>库存</th><th>改价</th><th>改库存</th><th>操作</th></tr></thead>
+        <tbody>${skus.map((s) => `<tr>
+          <td>${UI.esc(s.sizeLabel || '均码')}</td>
+          <td>${UI.money(s.price)}</td>
+          <td class="${(s.stock || 0) <= state.threshold ? 'stock-warn' : ''}">${s.stock == null ? 0 : s.stock}</td>
+          <td><input class="input" data-f="price" type="number" step="0.01" placeholder="${s.price}"></td>
+          <td><input class="input" data-f="stock" type="number" placeholder="${s.stock == null ? 0 : s.stock}"></td>
+          <td><button data-save-sku="${s.skuId}">保存</button></td>
+        </tr>`).join('')}</tbody>
+      </table>` : '<div class="empty">该商品没有 SKU 记录</div>'}
+    </td></tr>`;
+
+    return main + detail;
+  }
+
+  /** FR-3 编辑弹窗：只做字段接线，布局样式后续整体改版 */
+  async function openProductEditModal(productId) {
+    let data;
+    try { data = await API.productForEdit(productId); }
+    catch (e) { UI.handleApiError(e); return; }
+    const p = data.product || {};
+    const skus = data.skus || [];
+    const selectedTags = new Set((data.tags || []).map((t) => t.id));
+    const categories = UI.categoryList().map((c) =>
+      `<option value="${c.code}" ${c.code === p.category ? 'selected' : ''}>${UI.esc(c.name)}</option>`).join('');
+    const colorOpts = Object.keys(UI.COLOR_NAME).map((c) =>
+      `<option value="${c}" ${c === p.colorCode ? 'selected' : ''}>${UI.esc(UI.COLOR_NAME[c])}</option>`).join('');
+    const seasonOpts = ['SPRING', 'SUMMER', 'AUTUMN', 'WINTER', 'ALL'].map((s) =>
+      `<option value="${s}" ${s === p.season ? 'selected' : ''}>${s}</option>`).join('');
+
+    UI.modal(`
+      <h3>编辑商品</h3>
+      <div id="peForm" data-product-id="${p.id}">
+        <div><label>名称</label><input id="peName" value="${UI.esc(p.name || '')}"></div>
+        <div><label>副标题</label><input id="peSubtitle" value="${UI.esc(p.subtitle || '')}"></div>
+        <div><label>详情</label><textarea id="peDescription">${UI.esc(p.description || '')}</textarea></div>
+        <div><label>价格</label><input id="pePrice" type="number" step="0.01" value="${p.price || 0}"></div>
+        <div><label>品类</label><select id="peCategory">${categories}</select></div>
+        <div><label>主色</label><select id="peColor">${colorOpts}</select></div>
+        <div><label>季节</label><select id="peSeason">${seasonOpts}</select></div>
+        <div><label>封面地址</label><input id="peCover" value="${UI.esc(p.coverUrl || '')}"></div>
+        <div><label>商品图册</label><div id="peGallery"></div></div>
+        <div><label>标签ID（逗号分隔）</label><input id="peTags" value="${[...selectedTags].join(',')}"></div>
+        <div id="peSkuList">${skus.map((s) => {
+          const sid = s.id || s.skuId;
+          return `<div data-edit-sku="${sid}">
+            <input data-f="sizeLabel" value="${UI.esc(s.sizeLabel || '')}">
+            <input data-f="price" type="number" step="0.01" value="${s.price || 0}">
+            <input data-f="stock" type="number" value="${s.stock == null ? 0 : s.stock}">
+            <span>启用=${s.enabled == null ? 1 : s.enabled}</span>
+            <button type="button" data-sku-save="${sid}">保存SKU</button>
+            <button type="button" data-sku-enabled="${sid}" data-enabled="${s.enabled == null ? 1 : 1 - Number(s.enabled)}">${s.enabled == 0 ? '启用' : '停用'}</button>
+            <button type="button" data-sku-delete="${sid}">删除</button>
+          </div>`;
+        }).join('')}</div>
+        <div id="peNewSku">
+          <input id="peNewSize" placeholder="新尺码">
+          <input id="peNewPrice" type="number" step="0.01" placeholder="价格">
+          <input id="peNewStock" type="number" placeholder="库存">
+          <button type="button" id="peNewAdd">新增SKU</button>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-ghost" id="peCancel">取消</button>
+        <button class="btn btn-rose" id="peSave">保存商品</button>
+      </div>`, (mask) => {
+      const form = mask.querySelector('#peForm');
+      mask.querySelector('#peCancel').onclick = UI.close;
+      // 图册：直接走商家图册接口（上传/删除/设封面/排序），改完即生效
+      const gallery = Gallery.create(mask.querySelector('#peGallery'), {
+        items: (data.images || []).map((im) => ({ id: im.id, url: im.url })),
+        coverUrl: p.coverUrl || '',
+        onUpload: async (file) => {
+          const res = await API.uploadProductImage(p.id, file);
+          const list = (res && res.images) || [];
+          const created = list[list.length - 1];
+          return { id: created ? created.id : null, url: created ? created.url : '' };
+        },
+        onDelete: async (item) => {
+          if (item.id) await API.deleteProductImage(p.id, item.id);
+        },
+        onCover: async (item) => {
+          if (item.id) await API.setProductCover(p.id, item.id);
+        },
+        onReorder: async (items) => {
+          const ids = items.map((it) => it.id).filter((v) => v);
+          if (ids.length) await API.reorderProductImages(p.id, ids);
+        }
+      });
+      mask.querySelector('#peSave').onclick = async () => {
+        const val = (id) => form.querySelector('#' + id).value.trim();
+        const payload = {
+          name: val('peName'), subtitle: val('peSubtitle'), description: val('peDescription'),
+          price: Number(val('pePrice')), category: val('peCategory'), colorCode: val('peColor'),
+          season: val('peSeason'), coverUrl: val('peCover'),
+          tagIds: val('peTags').split(',').map((x) => Number(x.trim())).filter((x) => x > 0)
+        };
+        const restore = UI.busy(mask.querySelector('#peSave'), '保存中…');
+        try {
+          await API.updateProduct(p.id, payload);
+          UI.close(); UI.toast('商品已更新'); await loadProducts();
+        } catch (e) { UI.handleApiError(e); } finally { restore(); }
+      };
+      form.querySelectorAll('[data-sku-save]').forEach((b) => {
+        b.onclick = async () => {
+          const row = b.closest('[data-edit-sku]');
+          const f = (k) => row.querySelector(`[data-f="${k}"]`).value.trim();
+          try {
+            await API.updateSkuFull(Number(b.dataset.skuSave), {
+              sizeLabel: f('sizeLabel'), price: Number(f('price')), stock: Number(f('stock'))
+            });
+            UI.toast('SKU 已保存'); UI.close(); await openProductEditModal(p.id);
+          } catch (e) { UI.handleApiError(e); }
+        };
+      });
+      form.querySelectorAll('[data-sku-enabled]').forEach((b) => {
+        b.onclick = async () => {
+          try {
+            await API.toggleSku(Number(b.dataset.skuEnabled), Number(b.dataset.enabled));
+            UI.close(); await openProductEditModal(p.id);
+          } catch (e) { UI.handleApiError(e); }
+        };
+      });
+      form.querySelectorAll('[data-sku-delete]').forEach((b) => {
+        b.onclick = async () => {
+          const ok = await UI.confirm('删除这个尺码？有订单的尺码只能停用。', '删除');
+          if (!ok) return;
+          try {
+            await API.deleteSku(Number(b.dataset.skuDelete));
+            UI.close(); UI.toast('SKU 已删除'); await loadProducts();
+          } catch (e) { UI.handleApiError(e); }
+        };
+      });
+      form.querySelector('#peNewAdd').onclick = async () => {
+        const payload = {
+          sizeLabel: form.querySelector('#peNewSize').value.trim(),
+          price: Number(form.querySelector('#peNewPrice').value),
+          stock: Number(form.querySelector('#peNewStock').value)
+        };
+        try {
+          await API.addProductSku(p.id, payload);
+          UI.close(); UI.toast('SKU 已新增'); await openProductEditModal(p.id);
+        } catch (e) { UI.handleApiError(e); }
+      };
+    });
+  }
+
+  async function toggleSale(id, onSale) {
+    try {
+      await API.toggleProductSale(id, onSale);
+      UI.toast(onSale ? '已上架' : '已下架');
+      await loadProducts();
+    } catch (e) { UI.handleApiError(e); }
+  }
+
+  /* ---------------- 一键导入数据集弹窗 ---------------- */
+
+  /**
+   * CSV 解析：支持带引号字段、逗号分隔、UTF-8 BOM。
+   * 首行是表头，映射到商品字段；图片列 image / images / 图片 用分号或竖线分隔文件名。
+   */
+  function parseCSV(text) {
+    const rows = [];
+    let row = [], field = '', quoted = false;
+    text = text.replace(/^\uFEFF/, '');
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (quoted) {
+        if (ch === '"') {
+          if (text[i + 1] === '"') { field += '"'; i++; } else quoted = false;
+        } else field += ch;
+      } else {
+        if (ch === '"') quoted = true;
+        else if (ch === ',') { row.push(field); field = ''; }
+        else if (ch === '\n') { row.push(field); rows.push(row); row = []; field = ''; }
+        else if (ch !== '\r') field += ch;
+      }
+    }
+    if (field || row.length) { row.push(field); rows.push(row); }
+    return rows.filter((r) => r.some((c) => c.trim() !== ''));
+  }
+
+  const IMPORT_COLUMNS = {
+    name: ['name', 'productdisplayname', '商品名', '名称', 'title'],
+    price: ['price', '价格', '售价'],
+    category: ['category', '类目', '品类', '分类', 'articletype'],
+    colorCode: ['colorcode', '颜色', 'colour', 'basecolour'],
+    season: ['season', '季节'],
+    subtitle: ['subtitle', '副标题', '卖点'],
+    description: ['description', '描述', '介绍', '商品介绍'],
+    stock: ['stock', '库存'],
+    images: ['image', 'images', '图片', '图片文件', 'filename', 'imagefiles']
+  };
+
+  function pickColumn(headers, aliases) {
+    const map = headers.map((h) => h.trim().toLowerCase());
+    for (const alias of aliases) {
+      const idx = map.indexOf(alias);
+      if (idx >= 0) return idx;
+    }
+    return -1;
+  }
+
+  function openImportModal() {
+    UI.modal(`
+      <h3>一键导入数据集</h3>
+      <p class="sub">选择商品元数据 CSV + 对应图片文件，自动上传图片并批量建商品。图片首张为封面，支持多图</p>
+      <div class="field"><label>① 商品数据 CSV（UTF-8）</label>
+        <input class="input" type="file" id="impCsv" accept=".csv,text/csv">
+        <small style="color:var(--text-sub,#888)">表头支持：name, price, category, colorCode, season, subtitle, description, stock, image（也识别中文列名和数据集 productDisplayName）</small>
+      </div>
+      <div class="field"><label>② 商品图片（可多选，文件名需与 CSV 的 image 列对应）</label>
+        <input class="input" type="file" id="impImages" accept="image/jpeg,image/png,image/webp,image/gif" multiple>
+        <small style="color:var(--text-sub,#888)">图片逐张上传到 /upload 目录；CSV 中 image 列写文件名，多个用分号分隔</small>
+      </div>
+      <div class="field" style="display:flex;gap:18px;align-items:center;flex-wrap:wrap">
+        <label><input type="checkbox" id="impPublish" checked> 导入后直接上架（不勾则进待审核）</label>
+        <label><input type="checkbox" id="impSkipDup" checked> 跳过同名商品</label>
+      </div>
+      <div class="field"><label>③ 预览</label><div id="impPreview" style="font-size:12px;color:var(--text-sub,#888)">请先选择 CSV</div></div>
+      <div class="modal-foot">
+        <button class="btn btn-ghost" id="impCancel">取消</button>
+        <button class="btn btn-rose" id="impStart">开始导入</button>
+      </div>
+    `, async (mask) => {
+      mask.querySelector('#impCancel').onclick = UI.close;
+      const csvInput = mask.querySelector('#impCsv');
+      const imgInput = mask.querySelector('#impImages');
+      let parsed = null;
+      csvInput.onchange = () => {
+        const f = csvInput.files[0];
+        if (!f) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const rows = parseCSV(String(reader.result));
+            if (rows.length < 2) throw new Error('CSV 至少需要表头 + 1 行数据');
+            const headers = rows[0];
+            const cols = {};
+            for (const [key, aliases] of Object.entries(IMPORT_COLUMNS)) cols[key] = pickColumn(headers, aliases);
+            if (cols.name < 0 || cols.price < 0) throw new Error('CSV 必须包含 name（商品名）与 price（价格）列');
+            const items = [];
+            for (let i = 1; i < rows.length; i++) {
+              const r = rows[i];
+              const cell = (idx) => idx >= 0 ? (r[idx] || '').trim() : '';
+              const imgs = cell(cols.images).split(/[;|]/).map((s) => s.trim()).filter(Boolean);
+              items.push({
+                name: cell(cols.name),
+                price: Number(cell(cols.price)),
+                category: cell(cols.category) || 'TOP',
+                colorCode: cell(cols.colorCode) || 'black',
+                season: cell(cols.season) || 'ALL',
+                subtitle: cell(cols.subtitle) || null,
+                description: cell(cols.description) || null,
+                stock: cell(cols.stock) ? Number(cell(cols.stock)) : 20,
+                imageFiles: imgs
+              });
+            }
+            parsed = { items, cols };
+            mask.querySelector('#impPreview').textContent =
+              `已解析 ${items.length} 条商品；图片引用 ${items.reduce((s, x) => s + x.imageFiles.length, 0)} 处`;
+          } catch (e) {
+            parsed = null;
+            mask.querySelector('#impPreview').textContent = '解析失败：' + e.message;
+          }
+        };
+        reader.readAsText(f, 'UTF-8');
+      };
+
+      mask.querySelector('#impStart').onclick = async () => {
+        if (!parsed) { UI.toast('请先选择有效的 CSV', 'error'); return; }
+        const files = Array.from(imgInput.files || []);
+        const byName = new Map(files.map((f) => [f.name, f]));
+        const restore = UI.busy(mask.querySelector('#impStart'), '上传并导入中…');
+        try {
+          const items = [];
+          let uploaded = 0, missing = 0;
+          for (const it of parsed.items) {
+            const imageUrls = [];
+            for (const fn of it.imageFiles) {
+              const file = byName.get(fn);
+              if (!file) { missing++; continue; }
+              const res = await API.uploadFile('/api/upload', file);
+              if (res && res.url) { imageUrls.push(res.url); uploaded++; }
+            }
+            const { imageFiles, ...rest } = it;
+            items.push({ ...rest, imageUrls });
+          }
+          const payload = {
+            items,
+            publish: mask.querySelector('#impPublish').checked,
+            skipDuplicate: mask.querySelector('#impSkipDup').checked
+          };
+          const result = await API.importProducts(payload);
+          UI.close();
+          UI.modal(`
+            <h3>导入完成</h3>
+            <div class="field">
+              <p>共 ${result.total} 条：成功 <b>${result.created}</b>，跳过 ${result.skipped}，失败 ${result.failed}</p>
+              <p>上传图片 ${uploaded} 张${missing ? `，未找到匹配文件 ${missing} 个` : ''}</p>
+              ${result.failures && result.failures.length ? `<pre style="max-height:200px;overflow:auto;font-size:11px">${UI.esc(JSON.stringify(result.failures, null, 2))}</pre>` : ''}
+            </div>
+            <div class="modal-foot"><button class="btn btn-rose" id="impDone">完成</button></div>
+          `, (m) => { m.querySelector('#impDone').onclick = () => { UI.close(); loadProducts(); }; });
+        } catch (e) {
+          restore();
+          UI.handleApiError(e);
+        }
+      };
+    });
+  }
+
+  /* ---------------- 发布商品弹窗 ---------------- */
+
+  function openScheduleModal(productId) {
+    UI.modal(`
+      <h3>定时上架</h3>
+      <p class="sub">到点后系统自动把这件商品设为在售，无需人工盯盘</p>
+      <div class="field"><label>上架时间</label><input class="input" type="datetime-local" id="schTime"></div>
+      <div class="modal-foot">
+        <button class="btn btn-ghost" id="schCancel">取消</button>
+        <button class="btn btn-rose" id="schOk">确定</button>
+      </div>`, (mask) => {
+      mask.querySelector('#schCancel').onclick = UI.close;
+      mask.querySelector('#schOk').onclick = async () => {
+        const value = mask.querySelector('#schTime').value;
+        if (!value) { UI.toast('请选择上架时间', 'error'); return; }
+        try { await API.schedulePublish(productId, value); UI.close(); UI.toast('已设置定时上架'); }
+        catch (e) { UI.handleApiError(e); }
+      };
+    });
+  }
+
+  function openPublishModal() {
+    const colorOptions = COLORS.map((c) => `<option value="${c}">${UI.colorLabel(c)}</option>`).join('');
+    const seasonOptions = SEASONS.map((s) => `<option value="${s}">${UI.SEASON[s]}</option>`).join('');
+    const styleTags = (state.meta && state.meta.styleTags ? state.meta.styleTags : []).map((t) =>
+      `<label style="font-size:12px;margin-right:12px;white-space:nowrap">
+        <input type="checkbox" value="${t.id}" class="tagChk"> ${UI.esc(t.name)}</label>`).join('');
+
+    UI.modal(`
+      <h3>发布商品</h3>
+      <p class="sub">提交后进入「待审核」，管理员通过后自动上架</p>
+      <div class="grid-2">
+        <div class="field"><label>商品名称 *</label><input class="input" id="pName" placeholder="例如：羊毛混纺针织衫"></div>
+        <div class="field"><label>副标题</label><input class="input" id="pSub" placeholder="例如：细腻不扎 · 秋冬打底"></div>
+        <div class="field"><label>价格（¥）*</label><input class="input" id="pPrice" type="number" step="0.01" placeholder="359"></div>
+        <div class="field"><label>分类</label><select class="input" id="pCategory">
+          ${UI.categoryList().map((c) => `<option value="${c.code}">${UI.esc(c.name)}</option>`).join('')}
+        </select></div>
+        <div class="field"><label>主色（用于颜色协调）</label><select class="input" id="pColor">${colorOptions}</select></div>
+        <div class="field"><label>季节</label><select class="input" id="pSeason">${seasonOptions}</select></div>
+      </div>
+      <div class="field"><label>商品描述</label><textarea class="input" id="pDesc" placeholder="面料、版型、搭配建议…"></textarea></div>
+      <div class="field"><label>商品图册（可多张，第一张为封面）</label><div id="pGallery"></div></div>
+      <div class="field"><label>风格标签</label><div style="display:flex;flex-wrap:wrap;gap:6px">${styleTags || '<small style="color:var(--muted)">暂无标签</small>'}</div></div>
+      <h4 style="font-size:13px;margin:16px 0 8px">SKU 与尺码表</h4>
+      <div id="skuArea"></div>
+      <button class="btn btn-ghost btn-sm" id="btnAddSku" style="margin-top:8px">＋ 增加尺码</button>
+      <div class="modal-foot">
+        <button class="btn btn-ghost" id="pCancel">取消</button>
+        <button class="btn" id="pDraft">存草稿</button>
+        <button class="btn btn-rose" id="pSubmit">提交审核</button>
+      </div>`, (mask) => {
+      const sizedCats = ['TOP', 'BOTTOM', 'OUTER', 'DRESS', 'SHOES'];
+      const skuRow = (sizeLabel) => `<tr>
+        <td><input class="input" data-k="sizeLabel" value="${sizeLabel}" style="width:70px"></td>
+        <td><input class="input" data-k="price" type="number" step="0.01" placeholder="价格"></td>
+        <td><input class="input" data-k="stock" type="number" value="20" style="width:70px"></td>
+        <td><input class="input" data-k="chestMin" type="number" step="0.5" style="width:58px"></td>
+        <td><input class="input" data-k="chestMax" type="number" step="0.5" style="width:58px"></td>
+        <td><input class="input" data-k="waistMin" type="number" step="0.5" style="width:58px"></td>
+        <td><input class="input" data-k="waistMax" type="number" step="0.5" style="width:58px"></td>
+        <td><input class="input" data-k="hipMin" type="number" step="0.5" style="width:58px"></td>
+        <td><input class="input" data-k="hipMax" type="number" step="0.5" style="width:58px"></td>
+        <td><input class="input" data-k="shoulderMin" type="number" step="0.5" style="width:58px"></td>
+        <td><input class="input" data-k="shoulderMax" type="number" step="0.5" style="width:58px"></td>
+      </tr>`;
+
+      function paintSkuRows() {
+        const cat = mask.querySelector('#pCategory').value;
+        const sized = sizedCats.includes(cat);
+        const addBtn = mask.querySelector('#btnAddSku');
+        if (addBtn) addBtn.style.display = sized ? 'inline-flex' : 'none';
+        mask.querySelector('#skuArea').innerHTML = `<table class="sku-table">
+          <thead><tr><th>尺码</th><th>价格</th><th>库存</th><th>胸围↓</th><th>胸围↑</th><th>腰围↓</th>
+          <th>腰围↑</th><th>臀围↓</th><th>臀围↑</th><th>肩宽↓</th><th>肩宽↑</th></tr></thead>
+          <tbody>${sized ? ['S', 'M', 'L', 'XL'].map(skuRow).join('') : skuRow('均码')}</tbody></table>`;
+      }
+
+      mask.querySelector('#pCategory').onchange = paintSkuRows;
+      mask.querySelector('#btnAddSku').onclick = () => {
+        const tbody = mask.querySelector('#skuArea tbody');
+        if (tbody) tbody.insertAdjacentHTML('beforeend', skuRow(''));
+      };
+      paintSkuRows();
+
+      mask.querySelector('#pCancel').onclick = UI.close;
+      // 图册：上传到通用上传接口，先拿 URL，再随商品一起提交 imageUrls
+      const gallery = Gallery.create(mask.querySelector('#pGallery'), {
+        onUpload: async (file) => API.uploadFile('/api/upload', file)
+      });
+      async function doSubmit(asDraft) {
+        const rows = Array.from(mask.querySelectorAll('#skuArea tbody tr'));
+        const skus = rows.map((tr) => {
+          const o = {};
+          tr.querySelectorAll('[data-k]').forEach((inp) => {
+            const k = inp.dataset.k;
+            const v = inp.value.trim();
+            o[k] = v === '' ? null : (k === 'sizeLabel' ? v : Number(v));
+          });
+          return o;
+        }).filter((s) => s.sizeLabel);
+
+        const imageUrls = gallery.urls();
+        const payload = {
+          name: mask.querySelector('#pName').value.trim(),
+          subtitle: mask.querySelector('#pSub').value.trim() || null,
+          description: mask.querySelector('#pDesc').value.trim() || null,
+          price: Number(mask.querySelector('#pPrice').value),
+          category: mask.querySelector('#pCategory').value,
+          colorCode: mask.querySelector('#pColor').value,
+          season: mask.querySelector('#pSeason').value,
+          coverUrl: imageUrls.length ? imageUrls[0] : null,
+          imageUrls: imageUrls,
+          tagIds: Array.from(mask.querySelectorAll('.tagChk:checked')).map((c) => Number(c.value)),
+          skus
+        };
+        if (!payload.name || !payload.price) { UI.toast('请填写商品名称与价格', 'error'); return; }
+        if (!skus.length) { UI.toast('至少填写一个 SKU', 'error'); return; }
+        const restore = UI.busy(asDraft ? mask.querySelector('#pDraft') : mask.querySelector('#pSubmit'), '提交中…');
+        try {
+          if (asDraft) await API.createDraft(payload); else await API.createProduct(payload);
+          UI.close();
+          UI.toast(asDraft ? '已保存为草稿' : '已提交审核，等待管理员通过');
+          await loadProducts();
+        } catch (e) { UI.handleApiError(e); } finally { restore(); }
+      }
+      mask.querySelector('#pSubmit').onclick = () => doSubmit(false);
+      mask.querySelector('#pDraft').onclick = () => doSubmit(true);
+    });
+  }
+
+  /* ---------------- ③ 订单发货 ---------------- */
+
+  async function loadOrders() {
+    const box = document.getElementById('panel-orders');
+    box.innerHTML = '<div class="card card-pad"><div class="skeleton" style="height:140px"></div></div>';
+    let data;
+    try {
+      data = await API.merchantOrders({ status: state.orderStatus, size: 40 });
+    } catch (e) {
+      if (!UI.handleApiError(e)) box.innerHTML = `<div class="empty">${UI.esc(e.message)}</div>`;
+      return;
+    }
+
+    const chips = ORDER_FILTERS.map(([v, l]) =>
+      `<button class="chip ${state.orderStatus === v ? 'on' : ''}" data-status="${v}">${l}</button>`).join('');
+
+    if (!data.list.length) {
+      box.innerHTML = `<div class="card card-pad">
+        <div class="status-chips">${chips}</div>
+        <div class="empty">该状态下暂无订单</div></div>`;
+    } else {
+      box.innerHTML = `<div class="card card-pad">
+        <div class="status-chips">${chips}</div>
+        ${data.list.map(orderCard).join('')}
+      </div>`;
+    }
+
+    box.querySelectorAll('[data-status]').forEach((chip) => {
+      chip.onclick = () => {
+        state.orderStatus = chip.dataset.status;
+        loadOrders();
+      };
+    });
+    box.querySelectorAll('[data-ship]').forEach((btn) => {
+      btn.onclick = () => openShipModal(Number(btn.dataset.ship));
+    });
+    box.querySelectorAll('[data-trace]').forEach((btn) => {
+      btn.onclick = () => openTraceModal(Number(btn.dataset.trace));
+    });
+  }
+
+  function orderCard(o) {
+    const items = (o.items || []).map((it) =>
+      `${UI.esc(it.productName)}（${UI.esc(it.sizeLabel || '-')}）× ${it.quantity}`).join('　·　');
+    const canShip = o.status === 'PENDING_SHIPMENT' || o.status === 'PAID';
+    const express = o.expressCompany || o.trackingNo
+      ? `<div style="font-size:12px;color:var(--sage);margin-top:6px">
+           物流：${UI.esc(o.expressCompany || '-')} · ${UI.esc(o.trackingNo || '-')}</div>`
+      : '';
+    return `<div class="card card-pad" style="margin-bottom:14px">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px">
+        <b style="font-size:13px">${UI.esc(o.orderNo)}</b>
+        <span style="font-size:12px;color:var(--muted)">${UI.esc(String(o.createdAt || '').replace('T', ' ').slice(0, 16))}</span>
+        <span style="margin-left:auto">${UI.statusPill(o.status)}</span>
+      </div>
+      <div style="font-size:13px;color:var(--ink-soft)">${items}</div>
+      ${express}
+      <div style="display:flex;align-items:center;gap:12px;margin-top:12px;flex-wrap:wrap">
+        <span style="font-size:13px">合计 <b style="color:var(--rose-deep)">${UI.money(o.totalAmount)}</b></span>
+        <span style="font-size:12px;color:var(--muted)">
+          收货：${UI.esc(o.receiverName || '')} ${UI.esc(o.receiverPhone || '')} ${UI.esc(o.receiverAddress || '')}
+        </span>
+        ${canShip ? `<button class="btn btn-sm" style="margin-left:auto" data-ship="${o.id}">发货</button>` : ''}
+        ${o.shippedAt ? `<button class="btn btn-ghost btn-sm" data-trace="${o.id}">录入轨迹</button>` : ''}
+      </div>
+    </div>`;
+  }
+
+  /** 物流轨迹补录：节点时间、地点、描述都会同步到买家订单详情 */
+  function openTraceModal(orderId) {
+    UI.modal(`
+      <h3>录入物流轨迹</h3>
+      <p class="sub">已发货订单可补录中转/派送节点，买家立即在订单详情看到</p>
+      <div class="field"><label>节点时间（可留空=当前）</label><input class="input" type="datetime-local" id="trTime"></div>
+      <div class="field"><label>地点</label><input class="input" id="trLocation" placeholder="如：杭州转运中心"></div>
+      <div class="field"><label>轨迹描述 *</label><input class="input" id="trDesc" placeholder="如：快件已到达杭州转运中心"></div>
+      <div class="modal-foot">
+        <button class="btn btn-ghost" id="trCancel">取消</button>
+        <button class="btn btn-rose" id="trOk">保存节点</button>
+      </div>`, (mask) => {
+      mask.querySelector('#trCancel').onclick = UI.close;
+      mask.querySelector('#trOk').onclick = async () => {
+        const description = mask.querySelector('#trDesc').value.trim();
+        if (!description) { UI.toast('请填写轨迹描述', 'error'); return; }
+        const payload = {
+          description,
+          location: mask.querySelector('#trLocation').value.trim() || null,
+          traceTime: mask.querySelector('#trTime').value || null
+        };
+        try { await API.addOrderTrace(orderId, payload); UI.close(); UI.toast('轨迹已保存'); }
+        catch (e) { UI.handleApiError(e); }
+      };
+    });
+  }
+
+  /** 发货弹窗：快递公司与单号必填（后端缺任一返回 40000） */
+  function openShipModal(orderId) {
+    UI.modal(`
+      <h3>填写发货信息</h3>
+      <p class="sub">快递公司与快递单号都会展示给买家，请确保准确</p>
+      <div class="field"><label>快递公司 *</label><input class="input" id="shCompany" placeholder="如：顺丰速运"></div>
+      <div class="field"><label>快递单号 *</label><input class="input" id="shNo" placeholder="如：SF1234567890"></div>
+      <div class="modal-foot">
+        <button class="btn btn-ghost" id="shCancel">取消</button>
+        <button class="btn btn-rose" id="shOk">确认发货</button>
+      </div>`, (mask) => {
+      mask.querySelector('#shCancel').onclick = UI.close;
+      mask.querySelector('#shOk').onclick = async () => {
+        const expressCompany = mask.querySelector('#shCompany').value.trim();
+        const trackingNo = mask.querySelector('#shNo').value.trim();
+        if (!expressCompany) { UI.toast('请填写快递公司', 'error'); return; }
+        if (!trackingNo) { UI.toast('请填写快递单号', 'error'); return; }
+        const restore = UI.busy(mask.querySelector('#shOk'), '发货中…');
+        try {
+          await API.shipOrder(orderId, { expressCompany, trackingNo });
+          UI.close();
+          UI.toast('已发货，买家可见物流信息');
+          await loadOrders();
+          await refreshShipBadge();
+        } catch (e) { UI.handleApiError(e); } finally { restore(); }
+      };
+    });
+  }
+
+  async function refreshShipBadge() {
+    try {
+      const ov = await API.merchantOverview();
+      paintShipBadge(ov.pendingShipmentCount);
+    } catch (e) { /* 角标刷新失败不影响主流程 */ }
+  }
+
+  /* ---------------- ④ 退款处理（P0-3） ---------------- */
+
+  const REFUND_FILTERS = [['PENDING', '待审核'], ['APPROVED', '处理中'], ['REJECTED', '已拒绝'], ['', '全部']];
+
+  async function loadRefunds() {
+    const box = document.getElementById('panel-refunds');
+    box.innerHTML = '<div class="card card-pad"><div class="skeleton" style="height:140px"></div></div>';
+    let all;
+    try {
+      all = await API.merchantRefunds();
+    } catch (e) {
+      if (!UI.handleApiError(e)) box.innerHTML = `<div class="empty">${UI.esc(e.message)}</div>`;
+      return;
+    }
+    const list = state.refundStatus ? all.filter((r) => r.status === state.refundStatus) : all;
+    const pending = all.filter((r) => r.status === 'PENDING').length;
+    const badge = document.getElementById('refundBadge');
+    badge.textContent = pending;
+    badge.style.display = pending ? 'inline-block' : 'none';
+
+    const chips = REFUND_FILTERS.map(([v, l]) =>
+      `<button class="chip ${state.refundStatus === v ? 'on' : ''}" data-rstatus="${v}">${l}</button>`).join('');
+    box.innerHTML = `<div class="card card-pad">
+      <div class="status-chips">${chips}</div>
+      ${list.length ? list.map(refundCard).join('') : UI.empty('这里还没有退款申请', '买家的售后申请会出现在这里，待审核的可直接处理')}
+    </div>`;
+
+    box.querySelectorAll('[data-rstatus]').forEach((chip) => {
+      chip.onclick = () => { state.refundStatus = chip.dataset.rstatus; loadRefunds(); };
+    });
+    box.querySelectorAll('[data-refund-act]').forEach((btn) => {
+      btn.onclick = () => refundAction(btn.dataset.refundAct, Number(btn.dataset.id));
+    });
+  }
+
+  function refundCard(r) {
+    const isReturn = r.type === 'RETURN_REFUND';
+    const ops = [];
+    if (r.status === 'PENDING') {
+      ops.push(`<button class="btn btn-sm" data-refund-act="approve" data-id="${r.id}">同意退款</button>`);
+      ops.push(`<button class="btn btn-ghost btn-sm" data-refund-act="reject" data-id="${r.id}">拒绝</button>`);
+    } else if (r.status === 'APPROVED' && isReturn) {
+      if (r.returnTracking) {
+        ops.push(`<button class="btn btn-sm" data-refund-act="confirm" data-id="${r.id}">确认收货并退款</button>`);
+      } else {
+        ops.push('<span class="status-pill warn">等待买家寄回</span>');
+      }
+    }
+    return `<div class="card card-pad" style="margin-bottom:14px">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;flex-wrap:wrap">
+        <b style="font-size:13px">${UI.esc(r.refundNo)}</b>
+        <span style="font-size:12px;color:var(--muted)">订单 ${UI.esc(r.orderNo)}</span>
+        ${refundPill(r.status)}
+        <span style="margin-left:auto;font-size:14px;color:var(--rose-deep)">${UI.money(r.amount)}</span>
+      </div>
+      <div style="font-size:13px;color:var(--ink-soft)">
+        ${isReturn ? '退货退款' : '仅退款'} · 原因：${UI.esc(r.reason || '-')}
+      </div>
+      ${r.returnAddr ? `<div style="font-size:12px;color:var(--sage);margin-top:6px">退货地址：${UI.esc(r.returnAddr)}</div>` : ''}
+      ${r.returnTracking ? `<div style="font-size:12px;color:var(--sage);margin-top:6px">退货物流：${UI.esc(r.returnCompany || '-')} ${UI.esc(r.returnTracking)}</div>` : ''}
+      ${r.rejectReason ? `<div style="font-size:12px;color:var(--rose-deep);margin-top:6px">拒绝原因：${UI.esc(r.rejectReason)}</div>` : ''}
+      ${ops.length ? `<div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap">${ops.join('')}</div>` : ''}
+    </div>`;
+  }
+
+  async function refundAction(act, id) {
+    if (act === 'approve') {
+      const all = await API.merchantRefunds();
+      const r = all.find((x) => x.id === id);
+      if (!r) return;
+      if (r.type !== 'RETURN_REFUND') {
+        const ok = await UI.confirm('同意仅退款？系统将自动回补库存并通知买家。', '同意退款');
+        if (!ok) return;
+        try { await API.approveRefund(id, null); UI.toast('退款已同意'); await loadRefunds(); }
+        catch (e) { UI.handleApiError(e); }
+        return;
+      }
+      // 退货退款：商家必须填写退货地址
+      UI.modal(`
+        <h3>同意退货退款</h3>
+        <p class="sub">请填写买家寄回商品的地址，退款金额 ${UI.money(r.amount)}</p>
+        <div class="field"><label>退货地址 *</label>
+          <textarea class="input" id="raAddr" maxlength="255" style="min-height:80px" placeholder="省市区 + 详细地址 + 收件人"></textarea>
+        </div>
+        <div class="modal-foot">
+          <button class="btn btn-ghost" id="raCancel">取消</button>
+          <button class="btn btn-rose" id="raOk">确认同意</button>
+        </div>`, (mask) => {
+        mask.querySelector('#raCancel').onclick = UI.close;
+        mask.querySelector('#raOk').onclick = async () => {
+          const returnAddr = mask.querySelector('#raAddr').value.trim();
+          if (!returnAddr) { UI.toast('请填写退货地址', 'error'); return; }
+          try {
+            await API.approveRefund(id, returnAddr);
+            UI.close();
+            UI.toast('已同意，等待买家寄回');
+            await loadRefunds();
+          } catch (e) { UI.handleApiError(e); }
+        };
+      });
+      return;
+    }
+    if (act === 'reject') {
+      UI.modal(`
+        <h3>拒绝退款</h3>
+        <p class="sub">请填写拒绝原因，买家会收到站内通知</p>
+        <div class="field"><label>拒绝原因 *</label>
+          <textarea class="input" id="rjReason" maxlength="200" style="min-height:80px" placeholder="如：商品不影响使用，建议换尺码"></textarea>
+        </div>
+        <div class="modal-foot">
+          <button class="btn btn-ghost" id="rjCancel">取消</button>
+          <button class="btn btn-rose" id="rjOk">确认拒绝</button>
+        </div>`, (mask) => {
+        mask.querySelector('#rjCancel').onclick = UI.close;
+        mask.querySelector('#rjOk').onclick = async () => {
+          const reason = mask.querySelector('#rjReason').value.trim();
+          if (!reason) { UI.toast('请填写拒绝原因', 'error'); return; }
+          try {
+            await API.rejectRefund(id, reason);
+            UI.close();
+            UI.toast('已拒绝退款申请');
+            await loadRefunds();
+          } catch (e) { UI.handleApiError(e); }
+        };
+      });
+      return;
+    }
+    if (act === 'confirm') {
+      const ok = await UI.confirm('确认已收到退货？系统将完成退款并回补库存。', '确认收货');
+      if (!ok) return;
+      try { await API.confirmReturn(id); UI.toast('退款已完成'); await loadRefunds(); }
+      catch (e) { UI.handleApiError(e); }
+    }
+  }
+
+  /* ---------------- ④-B 营销活动 ---------------- */
+
+  const CAMPAIGN_LABEL = {
+    COUPON: '优惠券', FULL_REDUCTION: '满减', DISCOUNT: '折扣',
+    FLASH_SALE: '秒杀', GROUP_BUY: '拼团'
+  };
+
+  async function renderMarketing() {
+    const box = document.getElementById('panel-marketing');
+    box.innerHTML = '<div class="card card-pad"><div class="skeleton" style="height:120px"></div></div>';
+    let rows;
+    try { rows = await API.merchantCampaigns(); }
+    catch (e) { if (!UI.handleApiError(e)) box.innerHTML = `<div class="empty">${UI.esc(e.message)}</div>`; return; }
+    box.innerHTML = `<div class="card card-pad">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <h3 style="font-size:15px">营销活动</h3>
+        <button class="btn btn-rose btn-sm" id="btnNewCampaign">+ 新建活动</button>
+      </div>
+      <p class="sub">优惠券需买家领取；满减/折扣/秒杀/拼团自动按最优一项生效，不与满减配置叠加</p>
+      ${rows.length ? `<table class="table"><thead><tr><th>活动</th><th>类型</th><th>门槛/优惠</th><th>时间</th><th>状态</th><th>操作</th></tr></thead><tbody>
+        ${rows.map((c) => `<tr>
+          <td>${UI.esc(c.name)}</td>
+          <td>${UI.esc(CAMPAIGN_LABEL[c.type] || c.type)}</td>
+          <td>${c.type === 'DISCOUNT' ? `${c.discount_rate}折` : `满${c.threshold} 减${c.discount || c.discount_rate}`}</td>
+          <td style="font-size:12px">${UI.esc(String(c.start_at || '').slice(0, 16))} ~ ${UI.esc(String(c.end_at || '').slice(0, 16))}</td>
+          <td><span class="status-pill ${c.status === 'ENABLED' ? 'ok' : ''}">${c.status === 'ENABLED' ? '启用' : '停用'}</span></td>
+          <td><button data-campaign-toggle="${c.id}" data-status="${c.status === 'ENABLED' ? 'DISABLED' : 'ENABLED'}">${c.status === 'ENABLED' ? '停用' : '启用'}</button></td>
+        </tr>`).join('')}
+      </tbody></table>` : '<div class="empty">还没有活动，点右上角新建</div>'}
+    </div>`;
+    document.getElementById('btnNewCampaign').onclick = openCampaignModal;
+    box.querySelectorAll('[data-campaign-toggle]').forEach((b) => {
+      b.onclick = async () => {
+        try {
+          await API.updateCampaignStatus(Number(b.dataset.campaignToggle), b.dataset.status);
+          UI.toast('状态已更新'); renderMarketing();
+        } catch (e) { UI.handleApiError(e); }
+      };
+    });
+  }
+
+  function openCampaignModal() {
+    const now = new Date();
+    const end = new Date(now.getTime() + 7 * 86400000);
+    const fmt = (d) => d.toISOString().slice(0, 16);
+    UI.modal(`
+      <h3>新建营销活动</h3>
+      <p class="sub">同一订单只取最优一项优惠；秒杀/拼团需填写限定商品 ID 和活动价</p>
+      <div class="grid-2">
+        <div class="field"><label>活动名称 *</label><input class="input" id="cmName" placeholder="如：新客满199减30"></div>
+        <div class="field"><label>类型 *</label><select class="input" id="cmType">
+          <option value="COUPON">优惠券</option><option value="FULL_REDUCTION">满减</option>
+          <option value="DISCOUNT">折扣</option><option value="FLASH_SALE">秒杀</option><option value="GROUP_BUY">拼团</option>
+        </select></div>
+        <div class="field"><label>优惠金额/活动价</label><input class="input" id="cmDiscount" type="number" step="0.01" placeholder="30"></div>
+        <div class="field"><label>折扣率（折扣类型填，如 85）</label><input class="input" id="cmRate" type="number" step="0.01" placeholder="85"></div>
+        <div class="field"><label>门槛</label><input class="input" id="cmThreshold" type="number" step="0.01" placeholder="199"></div>
+        <div class="field"><label>限定商品 ID（秒杀/拼团必填）</label><input class="input" id="cmProduct" type="number" placeholder="留空=全店"></div>
+        <div class="field"><label>开始时间</label><input class="input" id="cmStart" type="datetime-local" value="${fmt(now)}"></div>
+        <div class="field"><label>结束时间</label><input class="input" id="cmEnd" type="datetime-local" value="${fmt(end)}"></div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-ghost" id="cmCancel">取消</button>
+        <button class="btn btn-rose" id="cmOk">创建</button>
+      </div>`, (mask) => {
+      mask.querySelector('#cmCancel').onclick = UI.close;
+      mask.querySelector('#cmOk').onclick = async () => {
+        const payload = {
+          name: mask.querySelector('#cmName').value.trim(),
+          type: mask.querySelector('#cmType').value,
+          discount: Number(mask.querySelector('#cmDiscount').value || 0),
+          discountRate: mask.querySelector('#cmRate').value ? Number(mask.querySelector('#cmRate').value) : null,
+          threshold: Number(mask.querySelector('#cmThreshold').value || 0),
+          productId: mask.querySelector('#cmProduct').value ? Number(mask.querySelector('#cmProduct').value) : null,
+          startAt: mask.querySelector('#cmStart').value,
+          endAt: mask.querySelector('#cmEnd').value
+        };
+        if (!payload.name) { UI.toast('请填写活动名称', 'error'); return; }
+        try { await API.createCampaign(payload); UI.close(); UI.toast('活动已创建'); renderMarketing(); }
+        catch (e) { UI.handleApiError(e); }
+      };
+    });
+  }
+
+  /* ---------------- ④-C 客服问答与工单 ---------------- */
+
+  async function loadSupport() {
+    const box = document.getElementById('panel-support');
+    box.innerHTML = '<div class="card card-pad"><div class="skeleton" style="height:140px"></div></div>';
+    let questions = [], tickets = [];
+    try { [questions, tickets] = await Promise.all([API.merchantQuestions(), API.merchantTickets()]); }
+    catch (e) { if (!UI.handleApiError(e)) box.innerHTML = `<div class="empty">${UI.esc(e.message)}</div>`; return; }
+    box.innerHTML = `
+      <div class="card card-pad" style="margin-bottom:18px">
+        <h3 style="font-size:15px">问大家 · 待回答</h3>
+        ${questions.length ? questions.map((q) => `<div style="padding:10px 0;border-bottom:1px dashed var(--line-soft)">
+          <div style="font-size:13px">${UI.esc(q.productName || '')}：${UI.esc(q.question)}</div>
+          <div style="font-size:12px;color:${q.answer ? 'var(--sage)' : 'var(--muted)'};margin-top:4px">
+            ${q.answer ? '已答：' + UI.esc(q.answer) : '待回答'}
+            ${q.answer ? '' : `<button style="margin-left:8px" data-answer-q="${q.id}">回答</button>`}
+          </div>
+        </div>`).join('') : '<div class="empty">暂时没有提问</div>'}
+      </div>
+      <div class="card card-pad">
+        <h3 style="font-size:15px">客服工单</h3>
+        ${tickets.length ? `<table class="table"><thead><tr><th>编号</th><th>主题</th><th>状态</th><th>时间</th><th>操作</th></tr></thead><tbody>
+          ${tickets.map((t) => `<tr><td>${UI.esc(t.ticketNo)}</td><td>${UI.esc(t.subject)}</td>
+            <td>${UI.esc(t.status)}</td><td>${UI.esc(String(t.createdAt || '').slice(0, 16))}</td>
+            <td><button data-ticket="${t.id}">查看/回复</button></td></tr>`).join('')}
+        </tbody></table>` : '<div class="empty">暂无工单</div>'}
+      </div>`;
+    box.querySelectorAll('[data-answer-q]').forEach((b) => {
+      b.onclick = () => {
+        const id = Number(b.dataset.answerQ);
+        UI.modal(`<h3>回答问题</h3>
+          <div class="field"><label>回答内容</label><textarea class="input" id="ansContent" rows="4"></textarea></div>
+          <div class="modal-foot"><button class="btn btn-ghost" id="ansCancel">取消</button><button class="btn btn-rose" id="ansOk">提交</button></div>`,
+        (mask) => {
+          mask.querySelector('#ansCancel').onclick = UI.close;
+          mask.querySelector('#ansOk').onclick = async () => {
+            const content = mask.querySelector('#ansContent').value.trim();
+            if (!content) { UI.toast('请填写回答', 'error'); return; }
+            try { await API.answerQuestion(id, content); UI.close(); UI.toast('已回答'); loadSupport(); }
+            catch (e) { UI.handleApiError(e); }
+          };
+        });
+      };
+    });
+    box.querySelectorAll('[data-ticket]').forEach((b) => { b.onclick = () => openTicketModal(Number(b.dataset.ticket)); });
+  }
+
+  function openTicketModal(ticketId) {
+    UI.modal(`<h3>工单详情</h3><div id="ticketBody" class="reco-loading">加载中…</div>
+      <div class="field" style="margin-top:12px"><label>回复</label><textarea class="input" id="tkReply" rows="3"></textarea></div>
+      <div class="modal-foot"><button class="btn btn-ghost" id="tkCancel">关闭</button><button class="btn" id="tkClose">标记关闭</button><button class="btn btn-rose" id="tkOk">回复</button></div>`,
+    async (mask) => {
+      mask.querySelector('#tkCancel').onclick = UI.close;
+      try {
+        const t = await API.ticketDetail(ticketId);
+        mask.querySelector('#ticketBody').innerHTML = `
+          <div style="font-size:13px"><b>${UI.esc(t.subject)}</b> · ${UI.esc(t.status)}</div>
+          <div style="font-size:12px;margin-top:6px">${UI.esc(t.content)}</div>
+          ${(t.replies || []).map((r) => `<div style="font-size:12px;margin-top:8px;color:var(--rose-deep)">${UI.esc(r.role)}：${UI.esc(r.content)}</div>`).join('')}`;
+      } catch (e) { mask.querySelector('#ticketBody').textContent = e.message; }
+      mask.querySelector('#tkOk').onclick = async () => {
+        const content = mask.querySelector('#tkReply').value.trim();
+        if (!content) { UI.toast('请填写回复', 'error'); return; }
+        try { await API.replyTicket(ticketId, content); UI.close(); UI.toast('已回复'); loadSupport(); }
+        catch (e) { UI.handleApiError(e); }
+      };
+      mask.querySelector('#tkClose').onclick = async () => {
+        try { await API.closeTicket(ticketId); UI.close(); UI.toast('工单已关闭'); loadSupport(); }
+        catch (e) { UI.handleApiError(e); }
+      };
+    });
+  }
+
+  /* ---------------- ④-D 报表导出与漏斗 ---------------- */
+
+  async function renderReports() {
+    const box = document.getElementById('panel-reports');
+    box.innerHTML = '<div class="card card-pad"><div class="skeleton" style="height:140px"></div></div>';
+    let data;
+    try { data = await API.reportFunnel(7); }
+    catch (e) { if (!UI.handleApiError(e)) box.innerHTML = `<div class="empty">${UI.esc(e.message)}</div>`; return; }
+    const max = Math.max(1, ...data.steps.map((s) => s.count));
+    box.innerHTML = `
+      <div class="card card-pad" style="margin-bottom:18px">
+        <div style="display:flex;justify-content:space-between;align-items:center"><h3 style="font-size:15px">转化漏斗 · 近 ${data.days} 天</h3><span class="review-score">按去重用户数</span></div>
+        ${data.steps.map((s) => `<div style="margin-top:14px">
+          <div style="display:flex;justify-content:space-between;font-size:13px"><span>${UI.esc(s.name)}</span><b>${s.count}</b></div>
+          <div style="height:8px;border-radius:999px;background:var(--rose-soft);margin-top:6px;overflow:hidden">
+            <i style="display:block;height:100%;width:${Math.round(s.count / max * 100)}%;background:var(--rose)"></i>
+          </div>
+          <small style="color:var(--muted)">占浏览用户 ${s.fromBrowse}%</small>
+        </div>`).join('')}
+        <div style="display:flex;gap:24px;margin-top:18px;font-size:12px;color:var(--ink-soft)">
+          <span>浏览→加购 ${data.browseToCart}%</span><span>加购→下单 ${data.cartToOrder}%</span><span>下单→支付 ${data.orderToPaid}%</span>
+        </div>
+      </div>
+      <div class="card card-pad">
+        <h3 style="font-size:15px">数据导出</h3>
+        <p class="sub">CSV 带 UTF-8 BOM，Excel 直接打开；导出内容只含本店数据</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <a class="btn btn-sm" href="/api/merchant/reports/export?type=products">商品 CSV</a>
+          <a class="btn btn-sm" href="/api/merchant/reports/export?type=orders">订单 CSV</a>
+          <a class="btn btn-sm" href="/api/merchant/reports/export?type=refunds">退款 CSV</a>
+        </div>
+      </div>`;
+  }
+
+  /* ---------------- ⑤ 店铺信息 ---------------- */
+
+  function renderShop() {
+    const shop = state.shop || {};
+    const box = document.getElementById('panel-shop');
+    box.innerHTML = `<div class="card card-pad">
+      <h3 style="font-size:15px;margin-bottom:16px">店铺信息</h3>
+      <div class="field"><label>店铺名称</label><input class="input" id="sName" value="${UI.esc(shop.shopName || '')}"></div>
+      <div class="field"><label>店铺简介</label><textarea class="input" id="sDesc">${UI.esc(shop.description || '')}</textarea></div>
+      <div class="field"><label>店铺 Logo 图片地址</label><input class="input" id="sLogo" value="${UI.esc(shop.logoUrl || '')}" placeholder="/upload/..."></div>
+      <button class="btn btn-rose" id="sSave">保存店铺信息</button>
+    </div>`;
+    document.getElementById('sSave').onclick = async () => {
+      try {
+        const res = await API.saveMerchantShop({
+          shopName: document.getElementById('sName').value.trim(),
+          description: document.getElementById('sDesc').value.trim(),
+          logoUrl: document.getElementById('sLogo').value.trim() || null
+        });
+        state.merchant = res.merchant;
+        state.shop = res.shop;
+        UI.toast('店铺信息已保存');
+        document.getElementById('shopLine').textContent = `${res.merchant.merchantName} · ${res.shop.shopName}`;
+      } catch (e) { UI.handleApiError(e); }
+    };
+  }
+
+  /* ---------------- ⑥ 入驻状态 ---------------- */
+
+  function renderApply() {
+    const m = state.merchant || {};
+    const shop = state.shop || {};
+    const box = document.getElementById('panel-apply');
+    box.innerHTML = `<div class="card card-pad">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+        <h3 style="font-size:15px">入驻状态</h3>
+        ${UI.applyStatusPill(m.status)}
+      </div>
+      <dl class="kv">
+        <dt>商家名称</dt><dd>${UI.esc(m.merchantName || '-')}</dd>
+        <dt>主营类目</dt><dd>${UI.esc(m.mainCategory ? UI.categoryName(m.mainCategory) : '-')}</dd>
+        <dt>联系人</dt><dd>${UI.esc(m.contact || '-')}</dd>
+        <dt>联系电话</dt><dd>${UI.esc(m.contactPhone || '-')}</dd>
+        <dt>营业执照</dt><dd>${UI.esc(m.businessLicense || '-')}</dd>
+        <dt>店铺名称</dt><dd>${UI.esc(shop.shopName || '-')}</dd>
+        <dt>店铺状态</dt><dd>${UI.esc(shop.status || '-')}</dd>
+        <dt>提交时间</dt><dd>${UI.esc(String(m.appliedAt || '').replace('T', ' ').slice(0, 16) || '-')}</dd>
+        <dt>审核时间</dt><dd>${UI.esc(String(m.auditedAt || '').replace('T', ' ').slice(0, 16) || '-')}</dd>
+        ${m.rejectReason ? `<dt>驳回原因</dt><dd style="color:var(--rose-deep)">${UI.esc(m.rejectReason)}</dd>` : ''}
+      </dl>
+      <p style="font-size:12px;color:var(--muted);margin:14px 0 0">
+        入驻申请在登录/注册页的「申请商家入驻」入口提交，由平台管理员审核；审核通过后账号角色升级为商家，需重新登录生效。
+      </p>
+    </div>`;
+  }
+
+  /* ---------------- 启动 ---------------- */
+
+  await renderOverview();
+  await loadRefunds();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,74 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF', padding: 0 }}>
+  <Box style={{ width: 1280, height: 64, background: '#1E4FA8', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingLeft: 60, paddingRight: 60 }}>
+    <Text style={{ fontSize: 30, fontWeight: 'bold', color: '#FFFFFF' }}>详细设计：尺码推荐引擎（策略模式）</Text>
+    <Text style={{ fontSize: 16, color: 'rgba(255,255,255,0.82)' }}>03 · 详细设计与关键实现</Text>
+  </Box>
+  <Box style={{ width: 1280, height: 576, padding: '20px 60px 0', flexDirection: 'column' }}>
+    <Box style={{ width: 1160, background: '#E8EFF8', padding: '12px 20px', flexDirection: 'row', alignItems: 'center', gap: 18 }}>
+      <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#1E4FA8' }}>推荐引擎</Text>
+      <Text style={{ fontSize: 19, color: '#1A2230' }}>策略族按 @Order 串联：硬性过滤 → 偏好加权 → 综合排序，新增策略零侵入</Text>
+    </Box>
+    <Box style={{ width: 1160, flexDirection: 'row', gap: 24, marginTop: 12, height: 436 }}>
+      <Box style={{ width: 480, flexDirection: 'column', gap: 12 }}>
+        <Box style={{ flex: 1, border: '1px solid #D6DCE5', borderRadius: 4, padding: '14px 18px', flexDirection: 'column', justifyContent: 'center', gap: 6 }}>
+          <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#1E4FA8' }}>① BODY_MEASURE　硬性过滤</Text>
+          <Text style={{ fontSize: 16, color: '#4A5568', lineHeight: 1.5 }}>按身材与尺码区间逐维判定四态：合身 / 偏紧 / 偏松 / 不可穿</Text>
+        </Box>
+        <Box style={{ flex: 1, border: '1px solid #D6DCE5', borderRadius: 4, padding: '14px 18px', flexDirection: 'column', justifyContent: 'center', gap: 6 }}>
+          <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#1E4FA8' }}>② PREFERENCE　偏好加权</Text>
+          <Text style={{ fontSize: 16, color: '#4A5568', lineHeight: 1.5 }}>按宽松 / 正常 / 修身偏好对候选尺码加权（±8 分）</Text>
+        </Box>
+        <Box style={{ flex: 1, border: '1px solid #D6DCE5', borderRadius: 4, padding: '14px 18px', flexDirection: 'column', justifyContent: 'center', gap: 6 }}>
+          <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#1E4FA8' }}>③ HISTORY　历史修正（预留）</Text>
+          <Text style={{ fontSize: 16, color: '#4A5568', lineHeight: 1.5 }}>接口已实现，supports() 返回 false；启用时调用方零改动</Text>
+        </Box>
+        <Box style={{ background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 4, padding: '12px 18px' }}>
+          <Text style={{ fontSize: 16, color: '#1A2230', lineHeight: 1.5 }}>搭配候选同构：<span style={{ fontWeight: 'bold', color: '#1E4FA8' }}>颜色协调分 + 当季加权</span> 可插拔叠加</Text>
+        </Box>
+      </Box>
+      <Box style={{ width: 656, flexDirection: 'column' }}>
+        <Table
+          style={{ width: 656, height: 168 }}
+          defaultTextStyle={{ fontSize: 16, color: '#1A2230' }}
+          defaultCellStyle={{ border: { left: { width: 1, color: '#D6DCE5' }, right: { width: 1, color: '#D6DCE5' }, top: { width: 1, color: '#D6DCE5' }, bottom: { width: 1, color: '#D6DCE5' } } }}
+          cells={[
+            [
+              { text: '参数（存 app_config）', textStyle: { bold: true }, cellStyle: { background: { color: '#F7F9FC' } } },
+              { text: '默认值', textStyle: { bold: true }, cellStyle: { background: { color: '#F7F9FC' } } },
+              { text: '含义', textStyle: { bold: true }, cellStyle: { background: { color: '#F7F9FC' } } },
+            ],
+            ['recommend.tight_tolerance', '3.0 cm', '超出尺码上界 3cm 内判「偏紧」，更多判「不可穿」'],
+            ['recommend.loose_tolerance', '8.0 cm', '低于下界 8cm 内判「偏松」，仍可接受'],
+            ['recommend.weight.chest', '0.35', '胸围维度在匹配分中的权重'],
+          ]}
+        />
+        <Box style={{ flexDirection: 'row', gap: 12, marginTop: 14, alignItems: 'center' }}>
+          <Text style={{ fontSize: 17, fontWeight: 'bold', color: '#1A2230' }}>四态判定：</Text>
+          <Box style={{ background: '#E8EFF8', borderRadius: 4, padding: '6px 14px' }}><Text style={{ fontSize: 16, color: '#1E4FA8', fontWeight: 'bold' }}>合身</Text></Box>
+          <Box style={{ background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 4, padding: '6px 14px' }}><Text style={{ fontSize: 16, color: '#4A5568' }}>偏紧</Text></Box>
+          <Box style={{ background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 4, padding: '6px 14px' }}><Text style={{ fontSize: 16, color: '#4A5568' }}>偏松</Text></Box>
+          <Box style={{ background: '#F7E8E8', border: '1px solid #D9534F', borderRadius: 4, padding: '6px 14px' }}><Text style={{ fontSize: 16, color: '#D9534F', fontWeight: 'bold' }}>不可穿</Text></Box>
+        </Box>
+        <Box style={{ background: '#1E4FA8', borderRadius: 4, padding: '14px 18px', marginTop: 14 }}>
+          <Text style={{ fontSize: 16, color: '#FFFFFF', lineHeight: 1.6 }}>
+            输出示例（user1 档案：165 / 52 / 86 / 66 / 90）：<br />
+            推荐 <span style={{ fontWeight: 'bold' }}>S 号 · 合身 · 匹配度 85</span>，附逐维度判定明细；<br />
+            未填档案用户（user2）：degrade = true，降级通用推荐
+          </Text>
+        </Box>
+        <Text style={{ fontSize: 15, color: '#4A5568', marginTop: 12, lineHeight: 1.5 }}>
+          参数由管理员在后台修改，30 秒内生效（RecommendParams 内存缓存 + 失效机制）
+        </Text>
+      </Box>
+    </Box>
+    <Box style={{ width: 1160, background: '#E8EFF8', padding: '12px 20px', marginTop: 10 }}>
+      <Text style={{ fontSize: 18, color: '#1A2230' }}>
+        推荐结果<span style={{ fontWeight: 'bold', color: '#1E4FA8' }}>可解释</span>：不只给尺码，还给出匹配度与逐维度判定；边界值 / 等价类用例全部通过
+      </Text>
+    </Box>
+  </Box>
+  <Box style={{ position: 'absolute', top: 670, left: 60, width: 1160, flexDirection: 'row', justifyContent: 'space-between' }}>
+    <Text style={{ fontSize: 14, color: '#8B97A8' }}>女性服饰电商与智能穿搭衣帽间系统 · 课程汇报</Text>
+    <Text style={{ fontSize: 14, color: '#8B97A8' }}>08 / 16</Text>
+  </Box>
+</Slide>

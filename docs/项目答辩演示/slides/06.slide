@@ -1,0 +1,13 @@
+<Slide style={{ width: '1280px', height: '720px', padding: '60px', background: '#FAF6F1', fontFamily: 'Microsoft YaHei', display: 'flex', flexDirection: 'row', alignItems: 'center', gap: 40 }}>
+
+    <Box style={{ width: 360, justifyContent: 'flex-end' }}>
+        <Text style={{ fontFamily: 'SimSun', fontSize: 240, fontWeight: 'bold', lineHeight: 1, color: '#EBD9CF' }}>02</Text>
+    </Box>
+
+    <Box style={{ flex: 1, flexDirection: 'column', gap: 28 }}>
+        <Box style={{ width: 48, height: 4, borderRadius: 2, background: '#B05F5C' }} />
+        <Text style={{ fontFamily: 'SimSun', fontSize: 60, fontWeight: 'bold', lineHeight: 1.25, color: '#2E2A27' }}>核心机制：推荐与搭配</Text>
+        <Text style={{ fontSize: 20, color: '#8A8078', lineHeight: 1.6 }}>尺码怎么算 · 衣服怎么配 · 数据归谁</Text>
+    </Box>
+
+</Slide>

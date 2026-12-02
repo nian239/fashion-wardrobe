@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>商品详情 · 衣橱 CLOSET</title>
+  <link rel="stylesheet" href="/assets/css/app.css">
+  <link rel="stylesheet" href="/assets/css/inner-skin.css">
+  <style>
+    .reco-loading { font-size: 12px; color: var(--muted); }
+    .seg { display: none; }
+    .seg.on { display: block; }
+    .fit-tag { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--ink-soft); }
+    .fit-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--sage); }
+    .fit-dot.tight { background: var(--rose); }
+    .fit-dot.loose { background: var(--gold); }
+    .fit-dot.unwearable { background: #b9aca3; }
+    .toast-inline { font-size: 12px; color: var(--muted); margin-top: 10px; min-height: 18px; }
+    .breadcrumb { font-size: 12px; color: var(--muted); margin-bottom: 18px; }
+    .breadcrumb a:hover { color: var(--rose); }
+    [hidden] { display: none !important; }
+    .guide-box { background: var(--rose-soft) !important; }
+    .guide-content { font-size: 13px; color: var(--ink-soft); margin: 10px 0 14px; line-height: 1.7; }
+    .similar-card { background: linear-gradient(135deg, var(--rose-soft), var(--paper)) !important; margin-top: 12px; }
+    .similar-main { font-size: 14px; color: var(--ink); line-height: 1.7; margin-bottom: 10px; }
+    .similar-main b { color: var(--rose-deep); }
+    .similar-dist { display: flex; gap: 8px; flex-wrap: wrap; }
+    .alert-box { margin-top: 12px; padding: 10px 12px; border-radius: var(--r-sm); background: var(--sage-soft); font-size: 12px; color: var(--ink-soft); }
+    .alert-box .link { background: none; border: 0; color: var(--rose); cursor: pointer; font-size: 12px; padding: 0 4px; }
+    .size-pick { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
+    .size-pick .size-chip { cursor: pointer; }
+    .review-section { margin-top: 26px; border-top: 1px solid var(--line-soft); padding-top: 18px; }
+    .review-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .review-head h4 { margin: 0; font-family: var(--serif); font-size: 17px; }
+    .review-score { color: var(--rose-deep); font-weight: 600; font-size: 13px; }
+    .review-head .btn { margin-left: auto; }
+    .btn-sm { padding: 5px 12px; font-size: 12px; }
+    .review-tabs { display: flex; gap: 8px; margin: 14px 0; }
+    .review-tabs .chip { cursor: pointer; }
+    .review-item { padding: 14px 0; border-bottom: 1px solid var(--line-soft); }
+    .review-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12px; color: var(--muted); }
+    .review-stars { color: var(--gold); letter-spacing: 2px; font-size: 14px; }
+    .review-nick { color: var(--ink-soft); font-weight: 600; }
+    .review-time { margin-left: auto; }
+    .review-content { font-size: 13px; line-height: 1.8; color: var(--ink); margin: 8px 0; }
+    .review-imgs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+    .review-img { width: 76px; height: 76px; object-fit: cover; border-radius: var(--r-sm); border: 1px solid var(--line-soft); }
+    .review-avatar { width: 36px; height: 36px; flex: none; border-radius: 50%; object-fit: cover; background: var(--rose-grad); color: #fff; display: inline-flex; align-items: center; justify-content: center; font-family: var(--serif); font-size: 15px; font-weight: 700; }
+    .review-nick { font-size: 13px; }
+    .review-body-tag { background: var(--sage-soft); color: var(--ink-soft); border-radius: 999px; padding: 2px 9px; }
+    .review-video { width: 96px; height: 76px; border: 1px solid var(--line-soft); border-radius: var(--r-sm); background: #2b2522; color: #fff; cursor: pointer; font-size: 22px; line-height: 1; }
+    .review-video:hover { border-color: var(--rose); }
+    .video-player { width: 100%; max-height: 70vh; border-radius: var(--r-sm); background: #000; }
+    .review-append, .review-reply { margin-top: 10px; padding: 10px 12px; border-radius: var(--r-sm); font-size: 12px; line-height: 1.7; }
+    .review-append { background: var(--rose-soft); }
+    .review-reply { background: var(--line-soft); color: var(--ink-soft); }
+    .review-empty { padding: 26px 0; text-align: center; color: var(--muted); font-size: 13px; line-height: 1.9; }
+    .review-form label { display: block; font-size: 12px; color: var(--muted); margin: 10px 0 4px; }
+    .review-form input[type=text], .review-form input[type=number], .review-form select, .review-form textarea { width: 100%; }
+    .review-form .row { display: flex; gap: 12px; }
+    .review-form .row > div { flex: 1; }
+  </style>
+  <link rel="stylesheet" href="/assets/css/pages.css">
+</head>
+<body>
+<div id="nav"></div>
+<main class="wrap" id="root">
+  <div class="loading-row"><div class="skeleton" style="aspect-ratio:4/5"></div><div class="skeleton" style="aspect-ratio:4/5"></div></div>
+</main>
+
+<script src="/assets/js/api.js"></script>
+<script src="/assets/js/ui.js"></script>
+<script src="/assets/js/vote-launcher.js"></script>
+<script>
+(async function () {
+  await UI.renderNav();
+  const role = await UI.role();
+  // 商家 / 管理员账号不参与购买：隐藏尺码推荐与购买动作
+  const canBuy = role === 'GUEST' || role === 'USER';
+  const id = new URLSearchParams(location.search).get('id');
+  const root = document.getElementById('root');
+  if (!id) { root.innerHTML = '<div class="empty">缺少商品参数</div>'; return; }
+
+  let data, reco, wishState = { inWishlist: false }, selectedSku = null;
+
+  try {
+    data = await API.product(id);
+  } catch (e) {
+    root.innerHTML = `<div class="empty">${UI.esc(e.message)}</div>`;
+    return;
+  }
+
+  // P1-3：仅登录 USER 留痕，失败不阻塞详情页
+  if (role === 'USER') API.recordHistory(Number(id)).catch(() => {});
+
+  const p = data.product;
+  const tags = (data.tags || []);
+  // 有尺码表的品类：上下装 / 外套 / 连衣裙 / 鞋
+  const isSized = ['TOP', 'BOTTOM', 'OUTER', 'DRESS', 'SHOES'].includes(p.category);
+
+  root.innerHTML = `
+    <div class="breadcrumb pd-crumb"><a href="/index.html">逛商品</a> / ${UI.esc(UI.categoryName(p.category))} / ${UI.esc(p.name)}</div>
+    <div class="detail pd-detail">
+      ${UI.galleryHtml(data.images || [], p.coverUrl, p.name)}
+      <div class="pd-info">
+        <header class="pd-intro">
+          <div class="pd-kicker">${UI.esc(UI.categoryName(p.category))} · SELECTION</div>
+          <h1 class="detail-title">${UI.esc(p.name)}</h1>
+          <p class="detail-sub">${UI.esc(p.subtitle || '')}</p>
+          <div class="detail-price">${UI.money(p.price)} <small>· 已售 ${p.sales || 0}</small></div>
+          <div class="tag-row">
+            ${tags.map((t) => `<span class="tag ${t.type === 'SEASON' ? 'season' : t.type === 'COLOR' ? 'color' : ''}">${UI.esc(t.name)}</span>`).join('')}
+          </div>
+          <div id="promoBox" style="margin-top:12px"></div>
+        </header>
+
+        ${canBuy ? `
+        <section class="pd-fit">
+          <div class="reco" id="recoBox">
+            <div class="reco-head">
+              <h4>智能尺码推荐</h4>
+              <span class="reco-note" id="recoNote">计算中…</span>
+            </div>
+            <div id="recoBody" class="reco-loading">正在比对身材档案与尺码表…</div>
+          </div>
+          <div class="reco similar-card" id="similarBox" hidden></div>
+          <div class="reco similar-card" id="similarGuide" hidden></div>
+        </section>
+        <section class="pd-buy">
+          <div class="pd-sec-title">选择规格 · 加入购物袋</div>
+          <div class="action-row">
+            ${isSized ? '<button class="btn btn-rose" id="btnCart">加入购物车</button>' : ''}
+            <button class="btn btn-ghost" id="btnWish">收藏</button>
+            <button class="btn" id="btnHelpVoteProduct">帮我选</button>
+            <button class="btn" id="btnWardrobe">标记已拥有</button>
+            <button class="btn" id="btnTicket">联系客服</button>
+            <button type="button" id="btnStylist">AI 造型师</button>
+          </div>
+        </section>` : `<section class="pd-buy"><div class="buy-disabled">商家 / 管理员账号不参与购买，可浏览商品与订单数据。<button type="button" id="btnStylist">AI 造型师</button></div></section>`}
+
+        <div class="toast-inline" id="inlineMsg"></div>
+        <div id="stylistBox" hidden></div>
+        <div class="alert-box" id="restockBox" hidden></div>
+
+        <section class="pd-desc">
+          <div class="pd-sec-title">商品说明</div>
+          <p class="pd-desc-text">${UI.esc(p.description || '暂无描述')}</p>
+          ${data.shop ? `<p class="pd-shop">来自店铺：${UI.esc(data.shop.shopName)}</p>` : ''}
+        </section>
+
+        <section class="review-section" id="rankedOutfits">
+          <div class="review-head"><h4>上榜穿搭</h4><span class="review-score">客观分 TOP 3</span></div>
+          <div id="rankedOutfitList" class="reco-loading">加载中…</div>
+        </section>
+
+        <section class="review-section" id="reviewSection">
+          <div class="review-head">
+            <div class="rh-left">
+              <h4 id="reviewTitle">买家评价</h4>
+              <span class="review-score" id="reviewScore">计算中…</span>
+            </div>
+            <button class="btn btn-ghost btn-sm" id="btnWriteReview" hidden>写评价</button>
+          </div>
+          <div class="review-tabs" id="reviewTabs">
+            <button class="chip on" data-sort="newest">最新</button>
+            <button class="chip" data-sort="helpful">有帮助优先</button>
+          </div>
+          <div id="reviewList" class="review-list"><div class="reco-loading">评价加载中…</div></div>
+        </section>
+
+        <section class="review-section" id="qaSection">
+          <div class="review-head"><h4>问大家</h4><span class="review-score">商家回答</span></div>
+          <div id="qaList" class="review-list" style="margin-bottom:10px"><div class="reco-loading">加载中…</div></div>
+          ${role === 'USER' ? `<div style="display:flex;gap:8px;flex-wrap:wrap">
+            <input class="input" id="qaInput" placeholder="想问什么？例如：偏大一码吗？" style="flex:1;min-width:180px">
+            <button class="btn btn-sm" id="qaAsk">提问</button>
+          </div>` : ''}
+        </section>
+      </div>
+    </div>`;
+
+  /* ---------- 图册：主图 + 缩略图切换（点击 / 键盘 / 加载失败占位） ---------- */
+  (function bindGallery() {
+    const main = document.getElementById('pdMainImgEl');
+    const thumbs = document.getElementById('pdThumbs');
+    if (!main) return;
+    // 加载失败占位：不让破图直接裸露
+    main.addEventListener('error', () => {
+      main.removeAttribute('src');
+      main.setAttribute('data-broken', '1');
+      const box = document.getElementById('pdMainImg');
+      if (box && !box.querySelector('.pd-media-ph')) {
+        const ph = document.createElement('div');
+        ph.className = 'pd-media-ph';
+        ph.setAttribute('role', 'img');
+        ph.setAttribute('aria-label', '图片加载失败');
+        ph.textContent = '图片加载失败';
+        box.appendChild(ph);
+      }
+    });
+    if (!thumbs) return;
+    const items = Array.from(thumbs.querySelectorAll('.pd-thumb'));
+    const select = (btn) => {
+      const url = btn && btn.getAttribute('data-url');
+      if (!url) return;
+      items.forEach((b) => {
+        const on = b === btn;
+        b.classList.toggle('on', on);
+        b.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      const broken = document.querySelector('#pdMainImg .pd-media-ph');
+      if (broken) broken.remove();
+      main.removeAttribute('data-broken');
+      main.setAttribute('src', url);
+    };
+    thumbs.addEventListener('click', (e) => {
+      const btn = e.target.closest('.pd-thumb');
+      if (btn) select(btn);
+    });
+    thumbs.addEventListener('keydown', (e) => {
+      const idx = items.indexOf(e.target.closest('.pd-thumb'));
+      if (idx < 0) return;
+      let next = -1;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = (idx + 1) % items.length;
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = (idx - 1 + items.length) % items.length;
+      if (next < 0) return;
+      e.preventDefault();
+      items[next].focus();
+      select(items[next]);
+    });
+  })();
+
+  /* ---------- 上榜穿搭（公开只读，不依赖购买权限） ---------- */
+  async function loadRankedOutfits() {
+    const box = document.getElementById('rankedOutfitList');
+    if (!box) return;
+    try {
+      const rows = await API.rankedOutfits(id);
+      box.className = '';
+      box.innerHTML = rows.map((r) => `
+        <div class="review-item" data-outfit-id="${r.outfitId}">
+          <a href="/post.html?outfit=${r.outfitId}">${UI.esc(r.outfitName || 'LOOK')}</a>
+          · ${UI.esc(r.author)} · ${r.totalScore} 分
+        </div>`).join('') || '<div class="review-empty">这件商品还没有上榜穿搭</div>';
+    } catch (e) {
+      box.innerHTML = `<div class="review-empty">加载失败：${UI.esc(e.message)}</div>`;
+    }
+  }
+  loadRankedOutfits();
+
+  async function loadPromotions() {
+    const box = document.getElementById('promoBox');
+    if (!box) return;
+    try {
+      const rows = await API.activeCampaigns(Number(id));
+      if (!rows.length) { box.innerHTML = ''; return; }
+      const label = { COUPON: '优惠券', FULL_REDUCTION: '满减', DISCOUNT: '折扣', FLASH_SALE: '秒杀', GROUP_BUY: '拼团' };
+      box.innerHTML = `<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">` +
+        rows.slice(0, 4).map((c) => {
+          const text = c.type === 'DISCOUNT'
+            ? `${c.discount_rate}折`
+            : (c.type === 'COUPON' || c.type === 'FULL_REDUCTION')
+              ? `满${c.threshold}减${c.discount}`
+              : `活动价 ${UI.money(c.discount)}`;
+          return `<span style="border:1px solid var(--rose);color:var(--rose-deep);border-radius:6px;padding:4px 8px;font-size:12px">${UI.esc(label[c.type] || c.type)} · ${UI.esc(text)}</span>`;
+        }).join('') +
+        (role === 'USER' ? `<button class="btn btn-sm" id="btnClaimCoupon">领券</button>` : '') + `</div>`;
+      const claim = document.getElementById('btnClaimCoupon');
+      if (claim) claim.onclick = async () => {
+        const coupon = rows.find((c) => c.type === 'COUPON');
+        if (!coupon) { UI.toast('当前没有可领优惠券', 'error'); return; }
+        try { await API.claimCoupon(coupon.id); UI.toast('领取成功，下单时自动生效'); }
+        catch (e) { UI.handleApiError(e); }
+      };
+    } catch (e) { box.innerHTML = ''; }
+  }
+
+  async function loadQuestions() {
+    const box = document.getElementById('qaList');
+    if (!box) return;
+    try {
+      const rows = await API.productQuestions(Number(id));
+      box.innerHTML = rows.length ? rows.map((q) => `
+        <div class="review-item" style="padding:10px 0;border-bottom:1px dashed var(--line)">
+          <div style="font-size:13px">Q：${UI.esc(q.question)}</div>
+          <div style="font-size:12px;color:var(--rose-deep);margin-top:4px">${q.answer ? 'A：' + UI.esc(q.answer) : '<span style="color:var(--muted)">商家待回答</span>'}</div>
+        </div>`).join('') : '<div class="review-empty">还没有人提问，来问第一句</div>';
+    } catch (e) {
+      box.innerHTML = `<div class="review-empty">加载失败：${UI.esc(e.message)}</div>`;
+    }
+    const ask = document.getElementById('qaAsk');
+    if (ask) ask.onclick = async () => {
+      const input = document.getElementById('qaInput');
+      const question = input && input.value.trim();
+      if (!question) { UI.toast('请填写问题', 'error'); return; }
+      try { await API.askProductQuestion(Number(id), question); input.value = ''; UI.toast('已提交，等待商家回答'); await loadQuestions(); }
+      catch (e) { UI.handleApiError(e); }
+    };
+  }
+
+  /* ---------- 营销活动与问大家：游客也可查看，不依赖购买权限 ---------- */
+  await loadPromotions();
+  await loadQuestions();
+
+  const ticketBtn = document.getElementById('btnTicket');
+  if (ticketBtn) ticketBtn.onclick = () => UI.modal(`
+    <h3>联系客服</h3>
+    <p class="sub">提交后商家会在商家中心回复，工单状态可在订单页查看</p>
+    <div class="field"><label>主题</label><input class="input" id="tkSubject" placeholder="如：尺码咨询"></div>
+    <div class="field"><label>问题内容</label><textarea class="input" id="tkContent" rows="4"></textarea></div>
+    <div class="modal-foot"><button class="btn btn-ghost" id="tkCancel2">取消</button><button class="btn btn-rose" id="tkOk2">提交工单</button></div>`,
+  (mask) => {
+    mask.querySelector('#tkCancel2').onclick = UI.close;
+    mask.querySelector('#tkOk2').onclick = async () => {
+      const subject = mask.querySelector('#tkSubject').value.trim();
+      const content = mask.querySelector('#tkContent').value.trim();
+      if (!subject || !content) { UI.toast('请填写主题和内容', 'error'); return; }
+      try {
+        await API.createTicket({ merchantId: p.merchantId, subject, content });
+        UI.close(); UI.toast('工单已提交');
+      } catch (e) { UI.handleApiError(e); }
+    };
+  });
+
+  if (!canBuy) {
+    // 只读浏览：不请求尺码推荐与收藏状态，避免触发角色权限错误
+    return;
+  }
+
+  /* ---------- 尺码推荐 ---------- */
+  try {
+    reco = await API.sizeRecommend(id);
+    renderReco(reco);
+  } catch (e) {
+    const body = document.getElementById('recoBody');
+    if (body) body.innerHTML =
+      `<div class="reco-note">尺码推荐暂不可用（${UI.esc(e.message)}），可直接按日常尺码选择。</div>`;
+  }
+
+  /* ---------- D-1 引导 / 相似参考 / 评价 / 到货提醒 ---------- */
+  await loadSimilar();
+  await loadReviews('newest');
+  await loadEligible();
+  await loadAlertState();
+  bindReviewTabs();
+
+  function renderReco(r) {
+    const guide = r.guide || { state: r.degrade ? 'PROFILE_MISSING' : 'READY' };
+    const recoBox = document.getElementById('recoBox');
+    recoBox.dataset.guide = guide.state || 'READY';
+    if (guide.state === 'GUEST' || guide.state === 'PROFILE_MISSING') {
+      recoBox.classList.add('guide-box');
+      recoBox.innerHTML = `
+        <div class="reco-head"><h4 id="guideTitle">${UI.esc(guide.title)}</h4></div>
+        <div class="guide-content" id="guideContent">${UI.esc(guide.content)}</div>
+        <a class="btn btn-rose btn-sm" id="guideAction" href="${UI.esc(guide.redirect)}">${UI.esc(guide.action)}</a>`;
+      return;
+    }
+    const note = document.getElementById('recoNote');
+    const body = document.getElementById('recoBody');
+    note.textContent = `基于三围匹配 + 穿着偏好`;
+
+    if (!isSized) {
+      body.innerHTML = `<div class="reco-note">该品类为均码，无需尺码匹配。</div>`;
+      selectedSku = (data.skus && data.skus[0]) ? data.skus[0].id : null;
+      return;
+    }
+
+    const best = r.recommended;
+    // 品类未维护尺码表时后端可能返回空候选：降级为"按日常尺码选择"，不让页面报错
+    if (!best || !r.candidates || !r.candidates.length) {
+      body.innerHTML = '<div class="reco-note">该品类暂未维护尺码表，按你日常穿的尺码选择即可。</div>';
+      selectedSku = (data.skus && data.skus[0]) ? data.skus[0].id : null;
+      return;
+    }
+    const chips = r.candidates.map((c) => `
+      <div class="size-chip ${c.fitStatus === 'UNWEARABLE' ? 'unwearable' : ''} ${best && c.skuId === best.skuId ? 'on' : ''}"
+           data-sku="${c.skuId}" data-label="${UI.esc(c.sizeLabel)}" data-status="${c.fitStatus}">
+        <b>${UI.esc(c.sizeLabel)}</b>
+        <small>${UI.esc(c.fitLabel || '')} · ${UI.esc(String(c.matchScore == null ? 0 : c.matchScore))}</small>
+      </div>`).join('');
+
+    const dim = bestDims(r.candidates, best);
+    body.innerHTML = `
+      <div class="reco-size">
+        <b>${UI.esc(best.sizeLabel)}</b>
+        <span>${UI.esc(best.fitLabel || '')} · 匹配度 ${UI.esc(String(best.matchScore == null ? 0 : best.matchScore))}</span>
+        <span class="score-ring" style="--p:${Number(best.matchScore) || 0}"><span>${UI.esc(String(best.matchScore == null ? 0 : best.matchScore))}</span></span>
+      </div>
+      <div class="reco-note">${UI.esc(r.message)}</div>
+      <div class="size-chips">${chips}</div>
+      ${dim ? dimTable(dim) : ''}`;
+
+    selectedSku = best.skuId;
+    body.querySelectorAll('.size-chip').forEach((chip) => {
+      chip.onclick = () => {
+        if (chip.dataset.status === 'UNWEARABLE') {
+          UI.toast('该尺码按你的身材判定为不可穿', 'error');
+          return;
+        }
+        body.querySelectorAll('.size-chip').forEach((c) => c.classList.toggle('on', c === chip));
+        selectedSku = Number(chip.dataset.sku);
+        document.getElementById('inlineMsg').textContent = `已选择尺码 ${chip.dataset.label}`;
+      };
+    });
+  }
+
+  function bestDims(candidates, best) {
+    const hit = candidates.find((c) => c.skuId === best.skuId);
+    return hit && hit.dims && hit.dims.length ? hit.dims : null;
+  }
+
+  function dimTable(dims) {
+    const cls = (s) => s === 'OK' ? 'ok' : s === 'TIGHT' ? 'tight' : s === 'LOOSE' ? 'loose' : 'tight';
+    const label = (s) => s === 'OK' ? '合身' : s === 'TIGHT' ? '偏紧' : s === 'LOOSE' ? '偏松' : '不可穿';
+    return `<table class="dim-table">
+      <tr><th>维度</th><th>你的尺寸</th><th>该尺码区间</th><th>判定</th></tr>
+      ${dims.map((d) => `<tr>
+        <td>${UI.esc(d.dimLabel || '')}</td>
+        <td>${UI.esc(String(d.body == null ? 0 : d.body))} cm</td>
+        <td>${UI.esc(String(d.min == null ? 0 : d.min))}–${UI.esc(String(d.max == null ? 0 : d.max))} cm</td>
+        <td class="${cls(d.status)}">${UI.esc(label(d.status))}${Number(d.delta) > 0 ? ' ' + UI.esc(String(d.delta)) + 'cm' : ''}</td>
+      </tr>`).join('')}
+    </table>`;
+  }
+
+  async function loadSimilar() {
+    const box = document.getElementById('similarBox');
+    const guide = document.getElementById('similarGuide');
+    if (!box) return;
+    try {
+      const s = await API.similarSize(id);
+      if (!s.show) {
+        box.hidden = true; box.innerHTML = '';
+        if (guide) {
+          const reason = s.reason || '';
+          if (reason === 'SAMPLE_TOO_SMALL') {
+            const min = s.minSample || 10, total = s.total || 0;
+            const need = Math.max(min - total, 1);
+            guide.hidden = false;
+            guide.innerHTML = `
+              <div class="reco-head"><h4>相似身材参考 · 即将解锁</h4><span class="reco-note">样本 ${total}/${min}</span></div>
+              <div class="similar-main">和你身材相似的买家中，已有 <b>${total}</b> 位晒出了评价——还差 <b>${need}</b> 条，即可解锁「他们最多人选的码」。</div>
+              <a class="linkbtn" href="#reviewSection">去评价，帮后来的你，也帮现在的自己 →</a>`;
+          } else if (reason === 'PROFILE_INCOMPLETE') {
+            guide.hidden = false;
+            guide.innerHTML = `
+              <div class="similar-main">完善<a href="/profile.html#body">身材档案</a>后，可解锁「和你身材相似的买家最多人选的码」。</div>`;
+          } else {
+            guide.hidden = true; guide.innerHTML = '';
+          }
+        }
+        return;
+      }
+      if (guide) { guide.hidden = true; guide.innerHTML = ''; }
+      box.hidden = false;
+      const dist = (s.distribution || []).map((x) =>
+        `<span class="tag">${UI.esc(x.sizeLabel)} ${x.count}人</span>`).join('');
+      box.innerHTML = `
+        <div class="reco-head"><h4>相似身材参考</h4><span class="reco-note">样本 ${s.total} 人</span></div>
+        <div class="similar-main" id="similarMain">和你身材相似的 <b>${s.total}</b> 位买家，最多人选择了 <b>${UI.esc(s.topSize)}</b> 码</div>
+        <div class="similar-dist" id="similarDist">${dist}</div>`;
+    } catch (e) { box.hidden = true; box.innerHTML = ''; }
+  }
+
+  async function loadReviews(sort) {
+    const list = document.getElementById('reviewList');
+    if (!list) return;
+    try {
+      const data = await API.reviews({ productId: id, sort, page: 1, size: 10 });
+      const sum = data.summary || { avgText: '暂无评分', count: 0 };
+      document.getElementById('reviewScore').textContent = sum.avgText + ' · ' + sum.count + ' 条评价';
+      if (!data.list || !data.list.length) {
+        list.innerHTML = '<div class="review-empty">还没有买家评价<br>成为第一个分享穿着体验的人</div>';
+        return;
+      }
+      list.innerHTML = data.list.map(reviewHtml).join('');
+      list.querySelectorAll('[data-helpful]').forEach((btn) => {
+        btn.onclick = async () => {
+          if (role !== 'USER') { UI.requireLogin('登录后才能标记有帮助'); return; }
+          try {
+            await API.helpfulReview(btn.getAttribute('data-helpful'));
+            await loadReviews(sort);
+          } catch (e) { UI.toast(e.message, 'error'); }
+        };
+      });
+      list.querySelectorAll('[data-video]').forEach((btn) => {
+        btn.onclick = () => {
+          const url = btn.getAttribute('data-video');
+          UI.modal(`<h3>买家秀视频</h3><video class="video-player" src="${UI.esc(url)}" controls autoplay playsinline></video>
+            <div class="modal-foot"><button class="btn btn-ghost" id="rvVideoClose">关闭</button></div>`, (m) => {
+            m.querySelector('#rvVideoClose').onclick = () => UI.close();
+          });
+        };
+      });
+    } catch (e) {
+      list.innerHTML = '<div class="error-bar">评价加载失败：' + UI.esc(e.message) +
+        ' <button class="btn btn-sm" id="reviewRetry">重试</button></div>';
+      const retry = document.getElementById('reviewRetry');
+      if (retry) retry.onclick = () => loadReviews(sort);
+    }
+  }
+
+  function reviewHtml(r) {
+    const stars = '★'.repeat(r.rating || 0) + '☆'.repeat(5 - (r.rating || 0));
+    const imgs = (r.images || []).map((u) =>
+      '<img class="review-img" src="' + UI.esc(u) + '" alt="晒单图">').join('');
+    const vids = (r.videos || []).map((u) =>
+      '<button type="button" class="review-video" data-video="' + UI.esc(u) + '" aria-label="播放买家秀视频">▶</button>').join('');
+    const initial = (r.nicknameMasked || '衣').slice(0, 1).toUpperCase();
+    const avatar = r.avatarUrl
+      ? `<img class="review-avatar" src="${UI.esc(r.avatarUrl)}" alt="买家头像">`
+      : `<span class="review-avatar">${UI.esc(initial)}</span>`;
+    // 服饰类才展示身高体重：鞋/包/配饰尺码是具体的，身材信息对决策没有参考价值
+    const body = r.showBodyInfo
+      ? `<span class="tag review-body-tag">${UI.esc(r.height)}cm</span>
+         <span class="tag review-body-tag">${UI.esc(r.weight)}kg</span>
+         ${r.bodyTypeLabel ? `<span class="tag">${UI.esc(r.bodyTypeLabel)}</span>` : ''}`
+      : '';
+    return `<div class="review-item" data-review-id="${r.id}">
+      <div class="review-top">
+        ${avatar}
+        <span class="review-nick">${UI.esc(r.nicknameMasked)}</span>
+        ${body}
+        ${r.sizeLabel ? `<span class="tag color">${UI.esc(r.sizeLabel)}</span>` : ''}
+        <span class="review-time">${UI.esc(r.timeText)}</span>
+      </div>
+      <p class="review-content">${UI.esc(r.content)}</p>
+      ${imgs ? `<div class="review-imgs">${imgs}</div>` : ''}
+      ${vids ? `<div class="review-imgs">${vids}</div>` : ''}
+      <button class="btn btn-ghost btn-sm" data-helpful="${r.id}">有帮助 ${r.helpfulCount}</button>
+      ${r.appendContent ? `<div class="review-append"><b>追评</b> ${UI.esc(r.appendContent)}</div>` : ''}
+      ${r.merchantReply ? `<div class="review-reply"><b>商家回复</b> ${UI.esc(r.merchantReply)}</div>` : ''}
+    </div>`;
+  }
+
+  async function loadEligible() {
+    const btn = document.getElementById('btnWriteReview');
+    if (!btn || role !== 'USER') return;
+    btn.onclick = () => openReviewModal();
+    try {
+      const e = await API.reviewEligible(id);
+      btn.hidden = !e.eligible;
+      btn.setAttribute('data-item', e.orderItemId == null ? '' : e.orderItemId);
+      btn.setAttribute('data-size', e.sizeLabel == null ? '' : e.sizeLabel);
+    } catch (err) { btn.hidden = true; }
+  }
+
+  function bindReviewTabs() {
+    const tabs = document.getElementById('reviewTabs');
+    if (!tabs) return;
+    tabs.querySelectorAll('[data-sort]').forEach((b) => {
+      b.onclick = () => {
+        tabs.querySelectorAll('[data-sort]').forEach((x) => x.classList.toggle('on', x === b));
+        loadReviews(b.getAttribute('data-sort'));
+      };
+    });
+  }
+
+  async function openReviewModal() {
+    const btn = document.getElementById('btnWriteReview');
+    const itemId = btn.getAttribute('data-item');
+    const preselected = btn.getAttribute('data-size') || '';
+    const sized = ['TOP', 'BOTTOM', 'OUTER', 'DRESS', 'SHOES'].includes(p.category);
+    // 服饰类尺码是相对值：评价默认展示头像+昵称+身高体重；鞋/包/配饰尺码具体，不展示身材
+    const apparel = ['TOP', 'BOTTOM', 'OUTER', 'DRESS'].includes(p.category);
+    const options = (data.skus || []).map((s) =>
+      `<option value="${UI.esc(s.sizeLabel)}" ${s.sizeLabel === preselected ? 'selected' : ''}>${UI.esc(s.sizeLabel)}${s.stock > 0 ? '' : '（缺货）'}</option>`).join('');
+    let profile = null;
+    try { profile = await API.bodyProfile(); } catch (e) { /* 未填身材档案时留空让用户填 */ }
+    UI.modal(`<div class="review-form">
+      <h3>写评价</h3>
+      <label>评分</label>
+      <select id="rvRating"><option value="5">★★★★★ 很满意</option><option value="4">★★★★ 满意</option>
+        <option value="3">★★★ 一般</option><option value="2">★★ 不满意</option><option value="1">★ 很差</option></select>
+      ${sized ? `<label>购买尺码</label><select id="rvSize">${options}</select>` : ''}
+      <label>正文（10-500 字）</label>
+      <textarea id="rvContent" rows="4" placeholder="说说面料、版型和穿着感受…"></textarea>
+      <label>晒单图片（最多 6 张，可留空）</label>
+      <input type="file" id="rvImages" accept="image/jpeg,image/png,image/webp" multiple>
+      <label>买家秀视频（最多 2 段，每段 ≤20MB，可留空）</label>
+      <input type="file" id="rvVideos" accept="video/mp4,video/webm,video/quicktime" multiple>
+      ${apparel ? `
+      <label><input type="checkbox" id="rvWithBody" checked> 展示身高体重（默认展示，帮助别人判断尺码是否合适）</label>
+      <div class="row" id="rvBodyRow">
+        <div><label>身高 cm</label><input type="number" id="rvHeight" step="0.1" value="${profile && profile.height ? UI.esc(profile.height) : ''}"></div>
+        <div><label>体重 kg</label><input type="number" id="rvWeight" step="0.1" value="${profile && profile.weight ? UI.esc(profile.weight) : ''}"></div>
+        <div><label>身材类型</label><select id="rvBodyType">
+          <option value="">不填</option><option value="PEAR">梨形</option><option value="APPLE">苹果形</option>
+          <option value="HOURGLASS">沙漏形</option><option value="RECTANGLE">直筒形</option>
+          <option value="INVERTED_TRIANGLE">倒三角</option></select></div>
+      </div>` : `<p class="review-form" style="font-size:12px;color:var(--muted);margin:8px 0">该品类尺码固定，评价不展示身高体重</p>`}
+      <label><input type="checkbox" id="rvAnon"> 匿名展示（默认展示头像和昵称）</label>
+      <div class="modal-foot">
+        <button class="btn btn-ghost" id="rvCancel">取消</button>
+        <button class="btn btn-rose" id="rvSubmit">提交评价</button>
+      </div>
+    </div>`, (mask) => {
+      mask.querySelector('#rvCancel').onclick = () => UI.close();
+      const withBodyBox = mask.querySelector('#rvWithBody');
+      if (withBodyBox) {
+        withBodyBox.onchange = (ev) => { mask.querySelector('#rvBodyRow').hidden = !ev.target.checked; };
+        if (profile && profile.bodyType) {
+          const sel = mask.querySelector('#rvBodyType');
+          const opt = Array.from(sel.options).find((o) => o.value === profile.bodyType);
+          if (opt) sel.value = profile.bodyType;
+        }
+      }
+      mask.querySelector('#rvSubmit').onclick = async () => {
+        const content = mask.querySelector('#rvContent').value.trim();
+        if (content.length < 10 || content.length > 500) {
+          UI.toast('评价内容需 10-500 字', 'error'); return;
+        }
+        const videoFiles = Array.from(mask.querySelector('#rvVideos').files || []);
+        if (videoFiles.length > 2) { UI.toast('最多上传 2 段视频', 'error'); return; }
+        if (videoFiles.some((f) => f.size > 20 * 1024 * 1024)) { UI.toast('单段视频不能超过 20MB', 'error'); return; }
+        const submit = mask.querySelector('#rvSubmit');
+        submit.disabled = true; submit.textContent = '提交中…';
+        try {
+          const files = Array.from(mask.querySelector('#rvImages').files || []).slice(0, 6);
+          const images = [];
+          for (const f of files) {
+            const url = await new Promise((resolve, reject) => {
+              const reader = new FileReader();
+              reader.onload = () => resolve(reader.result);
+              reader.onerror = () => reject(new Error('图片读取失败'));
+              reader.readAsDataURL(f);
+            });
+            images.push((await API.uploadBase64(url)).url);
+          }
+          const videos = [];
+          for (const f of videoFiles) videos.push((await API.uploadReviewVideo(f)).url);
+          const withBody = apparel && withBodyBox && withBodyBox.checked;
+          const heightEl = mask.querySelector('#rvHeight');
+          const weightEl = mask.querySelector('#rvWeight');
+          if (withBody && (!heightEl.value || !weightEl.value)) {
+            UI.toast('展示身材需填写身高和体重', 'error');
+            submit.disabled = false; submit.textContent = '提交评价'; return;
+          }
+          const payload = {
+            orderItemId: Number(itemId),
+            rating: Number(mask.querySelector('#rvRating').value),
+            content, images, videos,
+            sizeLabel: sized ? mask.querySelector('#rvSize').value : null,
+            withBody,
+            height: withBody ? Number(heightEl.value) : null,
+            weight: withBody ? Number(weightEl.value) : null,
+            bodyType: withBody ? mask.querySelector('#rvBodyType').value : null,
+            anonymous: mask.querySelector('#rvAnon').checked
+          };
+          await API.createReview(payload);
+          UI.close(); UI.toast('评价已提交');
+          await loadReviews('newest'); await loadSimilar(); await loadEligible();
+        } catch (e) {
+          UI.toast(e.message, 'error');
+          submit.disabled = false; submit.textContent = '提交评价';
+        }
+      };
+    });
+  }
+
+  async function loadAlertState() {
+    const box = document.getElementById('restockBox');
+    if (!box || role !== 'USER') return;
+    try {
+      const st = await API.alertState(id);
+      const watched = st.watchedSkus || [];
+      if (!st.enabled || !watched.length) { box.hidden = true; box.innerHTML = ''; return; }
+      box.hidden = false;
+      box.innerHTML = '<span>✓ 已订阅 ' + watched.map((x) => UI.esc(x.size)).join('、') +
+        ' 到货提醒</span> <button class="link" id="btnManageAlert">管理</button>';
+      document.getElementById('btnManageAlert').onclick = () => openAlertModal(watched);
+    } catch (e) { box.hidden = true; box.innerHTML = ''; }
+  }
+
+  function openAlertModal(watched) {
+    const out = (data.skus || []).filter((s) => s.stock === 0 || s.stock == null);
+    const current = watched && watched.length ? watched[0].skuId : null;
+    if (!out.length && !current) return;
+    const chips = out.map((s) =>
+      `<div class="size-chip ${s.id === current ? 'on' : ''}" data-sku="${s.id}" data-size="${UI.esc(s.sizeLabel)}">
+        <b>${UI.esc(s.sizeLabel)}</b><small>缺货</small></div>`).join('');
+    UI.modal(`<div class="alert-form">
+      <h3>到货提醒</h3>
+      <p class="sub">选择你最想要的缺货尺码，到货后第一时间通知你。</p>
+      <div class="size-pick" id="alertChips">${chips}</div>
+      <p class="sub">同款同尺码 24 小时内不会重复打扰。</p>
+      <div class="modal-foot">
+        ${current ? '<button class="btn btn-ghost" id="alertOff">关闭提醒</button>' : '<button class="btn btn-ghost" id="alertSkip">暂不</button>'}
+        <button class="btn btn-rose" id="alertSubmit">订阅提醒</button>
+      </div>
+    </div>`, (mask) => {
+      const skip = mask.querySelector('#alertSkip');
+      if (skip) skip.onclick = () => UI.close();
+      const off = mask.querySelector('#alertOff');
+      if (off) off.onclick = async () => {
+        try { await API.offAlert(id); UI.close(); UI.toast('已关闭到货提醒'); await loadAlertState(); }
+        catch (e) { UI.toast(e.message, 'error'); }
+      };
+      mask.querySelectorAll('#alertChips .size-chip').forEach((chip) => {
+        chip.onclick = () => {
+          mask.querySelectorAll('#alertChips .size-chip').forEach((c) => c.classList.toggle('on', c === chip));
+        };
+      });
+      mask.querySelector('#alertSubmit').onclick = async () => {
+        const chip = mask.querySelector('#alertChips .size-chip.on');
+        if (!chip) { UI.toast('请选择关注的尺码', 'error'); return; }
+        try {
+          await API.subscribeAlert(id, Number(chip.getAttribute('data-sku')));
+          UI.close(); UI.toast('已订阅到货提醒'); await loadAlertState();
+        } catch (e) { UI.toast(e.message, 'error'); }
+      };
+    });
+  }
+
+  async function maybeOfferAlert() {
+    const out = (data.skus || []).filter((s) => s.stock === 0 || s.stock == null);
+    if (out.length) openAlertModal([]);
+  }
+
+  /* ---------- 收藏 ---------- */
+  const wishBtn = document.getElementById('btnWish');
+  try {
+    const st = await API.get('/api/wishlist/state/' + id);
+    wishState.inWishlist = st.inWishlist;
+  } catch (e) { /* 忽略 */ }
+  paintWish();
+
+  function paintWish() {
+    wishBtn.textContent = wishState.inWishlist ? '已收藏' : '收藏';
+    wishBtn.classList.toggle('btn-rose', wishState.inWishlist);
+  }
+
+  wishBtn.onclick = async () => {
+    try {
+      if (wishState.inWishlist) {
+        await API.removeWishlist(id);
+        wishState.inWishlist = false;
+        UI.toast('已取消收藏');
+      } else {
+        await API.addWishlist(id);
+        wishState.inWishlist = true;
+        UI.toast('已加入收藏');
+        await maybeOfferAlert();
+      }
+      paintWish();
+      UI.loadCartBadge();
+      UI.loadWishBadge();
+    } catch (e) {
+      UI.toast(e.message, 'error');
+    }
+  };
+
+  /* ---------- 帮我选投票（B5） ---------- */
+  const helpVoteBtn = document.getElementById('btnHelpVoteProduct');
+  if (helpVoteBtn) helpVoteBtn.onclick = () => VoteLauncher.open('PRODUCT', Number(id), p.name);
+
+  /* ---------- 加入购物车 ---------- */
+  const cartBtn = document.getElementById('btnCart');
+  if (cartBtn) {
+    cartBtn.onclick = async () => {
+      const me = await UI.me();
+      if (!me) { UI.requireLogin('登录后才能下单'); return; }
+      if (!selectedSku) { UI.toast('请先选择尺码', 'error'); return; }
+      const restore = UI.busy(cartBtn, '加入中…');
+      try {
+        await API.addCart(selectedSku, 1);
+        UI.toast('已加入购物车');
+        UI.loadCartBadge();
+        document.getElementById('inlineMsg').textContent = '已加入购物车，可继续挑选或去结算';
+      } catch (e) {
+        UI.handleApiError(e);
+      } finally { restore(); }
+    };
+  }
+
+  /* ---------- P2-1 AI 造型师（纯规则推荐） ---------- */
+  const stylistBtn = document.getElementById('btnStylist');
+  if (stylistBtn) stylistBtn.onclick = async () => {
+    const box = document.getElementById('stylistBox');
+    box.hidden = false;
+    box.textContent = '生成搭配建议中…';
+    try {
+      const res = await API.stylistSuggest(Number(id), 5);
+      box.innerHTML = `<div>整体协调分 ${res.overallScore}</div>` +
+        (res.items || []).map((it) => `<div data-stylist-product="${it.productId}">
+          <a href="/product.html?id=${it.productId}">${UI.esc(it.name)}</a>
+          <span>${UI.esc(it.colorCode || '')} · ${it.score}</span>
+          <button type="button" data-stylist-add="${it.productId}">加入购物车</button>
+        </div>`).join('');
+      box.querySelectorAll('[data-stylist-add]').forEach((b) => {
+        b.onclick = async () => {
+          const me = await UI.me();
+          if (!me) { UI.requireLogin('登录后才能加入购物车'); return; }
+          try {
+            const d = await API.product(Number(b.dataset.stylistAdd));
+            const sku = (d.skus || []).find((s) => (s.stock || 0) > 0);
+            if (!sku) { UI.toast('该商品暂无可购买尺码', 'error'); return; }
+            await API.addCart(sku.id || sku.skuId, 1);
+            UI.toast('已加入购物车'); UI.loadCartBadge();
+          } catch (e) { UI.toast(e.message, 'error'); }
+        };
+      });
+    } catch (e) { box.textContent = e.message; }
+  };
+
+  /* ---------- 标记已拥有（写入「我的衣物」资产表） ---------- */
+  document.getElementById('btnWardrobe').onclick = async () => {
+    const me = await UI.me();
+    if (!me) { UI.requireLogin('登录后才能把商品标记为已拥有'); return; }
+    try {
+      // 只传 productId：名称/品类/主色/图片由后端用商品快照初始化
+      await API.addItem({ productId: Number(id), category: p.category });
+      UI.toast('已标记为拥有');
+      document.getElementById('inlineMsg').innerHTML =
+        '<a href="/wardrobe.html" style="color:var(--rose)">去我的衣帽间搭配这件 →</a>';
+    } catch (e) {
+      UI.handleApiError(e);
+    }
+  };
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>随便逛逛 · 衣橱 CLOSET</title>
+  <link rel="stylesheet" href="/assets/css/app.css">
+  <link rel="stylesheet" href="/assets/css/inner-skin.css">
+  <link rel="stylesheet" href="/assets/css/pages.css">
+  <style>
+    .browse-head {
+      display: flex; align-items: flex-end; justify-content: space-between;
+      gap: 18px; flex-wrap: wrap; margin-bottom: 20px;
+    }
+    /* 双栏杂志式：左侧宽栏放图集（主视觉），右侧窄栏放榜单/挑战（信息流） */
+    .browse-layout { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(300px, 1fr); gap: 20px; align-items: start; }
+    .browse-col { display: grid; gap: 20px; min-width: 0; }
+    @media (max-width: 1080px) { .browse-layout { grid-template-columns: 1fr; } }
+
+    .browse-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+    @media (max-width: 720px) { .browse-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .browse-card { border: 1px solid var(--line-soft); border-radius: var(--r-md); box-shadow: var(--shadow-sm); background: var(--paper); overflow: hidden; transition: box-shadow .2s, transform .2s; }
+    .browse-card:hover { box-shadow: var(--shadow-md); transform: translateY(-3px); }
+    .browse-card .bc-media { display: block; height: 150px; background: linear-gradient(150deg,#f7ece4,#eed9cb); overflow: hidden; }
+    .browse-card .bc-media img { width: 100%; height: 100%; object-fit: cover; }
+    .browse-card .bc-body { padding: 11px 13px; }
+    .browse-card .bc-name { font-size: 13px; color: var(--ink); text-decoration: none; display: block; margin-bottom: 8px; }
+    .browse-card .bc-meta { font-size: 11px; color: var(--muted); line-height: 1.7; }
+    .rank-list { display: grid; gap: 10px; }
+    .rank-row { display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--line-soft); padding-bottom: 10px; }
+    .rank-row:last-child { border-bottom: 0; padding-bottom: 0; }
+    .rank-no { font-family: var(--sans); font-size: 18px; color: var(--rose-deep); min-width: 26px; }
+    .rank-media { width: 56px; height: 70px; border-radius: var(--r-sm); background: linear-gradient(150deg,#f7ece4,#eed9cb); flex: 0 0 auto; overflow: hidden; display: flex; align-items: center; justify-content: center; color: var(--rose-deep); }
+    .rank-media img { width: 100%; height: 100%; object-fit: cover; }
+    .rank-text { font-size: 12px; line-height: 1.7; }
+    .rank-text small { display: block; color: var(--muted); font-size: 11px; }
+    .challenge-list { display: grid; gap: 12px; }
+    .challenge-item { border: 1px solid var(--line-soft); border-radius: var(--r-md); box-shadow: var(--shadow-sm); padding: 14px 16px; background: var(--paper); }
+    .challenge-item h4 { margin: 0 0 8px; font-size: 15px; font-weight: 500; }
+    .challenge-item p { margin: 0; font-size: 12px; line-height: 1.8; color: var(--ink-soft); }
+    .creator-badge { display: inline-block; margin-left: 6px; padding: 1px 6px; border: 1px solid var(--rose); color: var(--rose-deep); font-size: 10px; }
+  </style>
+</head>
+<body>
+<div id="nav"></div>
+<main class="wrap">
+  <div class="page-head browse-head">
+    <div>
+      <div class="eyebrow">BROWSE · 纯逛</div>
+      <h1>随便逛逛</h1>
+      <p>分区美图 · 搭配榜单 · 社区种草 · 进行中挑战。不急着决定，先看大家怎么穿。</p>
+    </div>
+    <div class="browse-tools">
+      <button type="button" class="btn btn-ghost btn-sm" id="browseVote">参与搭配投票</button>
+    </div>
+  </div>
+
+  <div class="browse-layout">
+    <!-- 左栏：图集类主视觉 -->
+    <div class="browse-col">
+      <section class="card card-pad">
+        <div class="block-h"><h2>分区精选美图</h2><span class="en">Style Zones</span></div>
+        <div id="browseZones" class="browse-grid"><div class="skeleton" style="height:160px"></div></div>
+      </section>
+
+      <section class="card card-pad">
+        <div class="block-h"><h2>社区种草流</h2><span class="en">Community · Hot</span></div>
+        <div id="browseFeed" class="browse-grid"><div class="skeleton" style="height:160px"></div></div>
+      </section>
+    </div>
+
+    <!-- 右栏：榜单与挑战信息流 -->
+    <div class="browse-col">
+      <section class="card card-pad">
+        <div class="block-h"><h2>搭配排行榜</h2><span class="en">客观分 · Top Ranking</span></div>
+        <div id="browseRanking" class="rank-list"><div class="skeleton" style="height:160px"></div></div>
+      </section>
+
+      <section class="card card-pad">
+        <div class="block-h"><h2>进行中挑战</h2><span class="en">Ongoing Challenges</span></div>
+        <div id="browseChallenges" class="challenge-list"><div class="skeleton" style="height:120px"></div></div>
+      </section>
+    </div>
+  </div>
+</main>
+<script src="/assets/js/api.js"></script>
+<script src="/assets/js/ui.js"></script>
+<script>
+(async function () {
+  await UI.renderNav();
+  const browseVote = document.getElementById('browseVote');
+  if (browseVote) browseVote.onclick = joinVote;
+
+  await Promise.all([loadZones(), loadRanking(), loadFeed(), loadChallenges()]);
+  bindInteractions();
+
+  async function loadZones() {
+    const box = document.getElementById('browseZones');
+    try {
+      const zones = await API.zones();
+      const picks = [];
+      for (const zone of (zones || []).slice(0, 4)) {
+        const data = await API.zoneProducts(zone.id, { page: 1, size: 4 });
+        (data.list || []).slice(0, 4).forEach((p) => picks.push({ zone: zone.name, product: p }));
+      }
+      box.innerHTML = picks.length ? picks.map(({ zone, product }) => `
+        <div class="browse-card" data-product-id="${product.id}">
+          <a class="bc-media" href="/product.html?id=${product.id}">
+            ${product.coverUrl ? '<img src="' + UI.esc(product.coverUrl) + '" alt="">' : UI.swatch(product)}
+          </a>
+          <div class="bc-body">
+            <a class="bc-name" href="/product.html?id=${product.id}">${UI.esc(product.name)}</a>
+            <div class="bc-meta">${UI.esc(zone)} · 单品图集</div>
+            <button type="button" class="linkbtn" data-browse-save="${product.id}">♡ 收藏</button>
+          </div>
+        </div>`).join('') : '<div class="empty">分区图集稍后更新</div>';
+    } catch (e) {
+      box.innerHTML = '<div class="empty">分区图集暂时不可用</div>';
+    }
+  }
+
+  async function loadRanking() {
+    const box = document.getElementById('browseRanking');
+    try {
+      const list = await API.ranking({ period: 'all' });
+      box.innerHTML = (list || []).length ? list.slice(0, 5).map((row, i) => `
+        <div class="rank-row" data-rank-id="${row.outfitId}">
+          <span class="rank-no">${i + 1}</span>
+          <div class="rank-media">${row.previewUrl ? '<img src="' + UI.esc(row.previewUrl) + '" alt="">' : '✧'}</div>
+          <div class="rank-text">
+            ${UI.esc(row.outfitName || '一套穿搭')} · 客观分 ${row.totalScore}
+            <small>${UI.esc(row.author || '用户***')} · 规则引擎评分，点赞不影响名次</small>
+          </div>
+        </div>`).join('') : '<div class="empty">榜单正在生成</div>';
+    } catch (e) {
+      box.innerHTML = '<div class="empty">榜单暂时不可用</div>';
+    }
+  }
+
+  async function loadFeed() {
+    const box = document.getElementById('browseFeed');
+    try {
+      const data = await API.communityFeed({ tab: 'hot', page: 1, size: 8 });
+      const posts = (data.list || []).filter((p) => p.auditStatus === 'APPROVED');
+      box.innerHTML = posts.length ? posts.map((p) => `
+        <div class="browse-card" data-post-id="${p.id}">
+          <a class="bc-media" href="/post.html?id=${p.id}">
+            ${p.coverUrl ? '<img src="' + UI.esc(p.coverUrl) + '" alt="">' : '<span style="font-size:28px">✧</span>'}
+          </a>
+          <div class="bc-body">
+            <a class="bc-name" href="/post.html?id=${p.id}">${UI.esc(p.title || '未命名帖子')}</a>
+            <div class="bc-meta">${UI.esc(p.nicknameMasked || '用户***')}${p.creator ? '<span class="creator-badge" data-badge-code="CREATOR">种草姬</span>' : ''}
+              <br>${UI.esc(p.zoneName || '未分区')} · ${UI.esc(p.timeText || '')}</div>
+            <button type="button" class="linkbtn" data-browse-like="${p.id}">♡ 喜欢</button>
+          </div>
+        </div>`).join('') : '<div class="empty">社区还没有可看的分享</div>';
+    } catch (e) {
+      box.innerHTML = '<div class="empty">社区内容暂时不可用</div>';
+    }
+  }
+
+  async function loadChallenges() {
+    const box = document.getElementById('browseChallenges');
+    try {
+      const list = await API.challenges('ONGOING');
+      box.innerHTML = (list || []).length ? list.map((c) => `
+        <div class="challenge-item">
+          <h4>${UI.esc(c.title || '进行中挑战')}</h4>
+          <p>${UI.esc(c.description || c.rule || '')}</p>
+          <a class="linkbtn" href="/challenge.html" data-challenge-link="${c.id}">去看挑战 →</a>
+        </div>`).join('') : '<div class="empty">暂时没有进行中的挑战</div>';
+    } catch (e) {
+      box.innerHTML = '<div class="empty">挑战列表暂时不可用</div>';
+    }
+  }
+
+  function bindInteractions() {
+    document.querySelectorAll('[data-browse-save]').forEach((btn) => {
+      btn.onclick = () => interact(() => API.addWishlist(Number(btn.dataset.browseSave)), '已收藏');
+    });
+    document.querySelectorAll('[data-browse-like]').forEach((btn) => {
+      btn.onclick = () => interact(() => API.likePost(Number(btn.dataset.browseLike)), '已喜欢');
+    });
+  }
+
+  async function interact(action, successText) {
+    try {
+      await action();
+      if (successText) UI.toast(successText);
+      return true;
+    } catch (e) {
+      if (e && e.code === 40100) { UI.handleApiError(e); return false; }
+      UI.toast((e && e.message) || '操作失败', 'error');
+      return false;
+    }
+  }
+
+  async function joinVote() {
+    const ok = await interact(() => API.myVotes(), '');
+    if (ok) location.href = '/vote.html';
+  }
+})();
+</script>
+</body>
+</html>

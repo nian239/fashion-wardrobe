@@ -1,0 +1,21 @@
+<Slide style={{ width: '1280px', height: '720px', padding: '60px', background: '#FAF6F1', fontFamily: 'Microsoft YaHei', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+
+    <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
+        <Box style={{ width: 48, height: 4, borderRadius: 2, background: '#B05F5C' }} />
+        <Text style={{ fontSize: 14, letterSpacing: 3, color: '#B05F5C' }}>THANK YOU</Text>
+    </Box>
+
+    <Box style={{ flexDirection: 'column', gap: 6 }}>
+        <Text style={{ fontFamily: 'SimSun', fontSize: 48, fontWeight: 'bold', lineHeight: 1.4, color: '#2E2A27' }}>零第三方付费依赖，四角色、九模块</Text>
+        <Text style={{ fontFamily: 'SimSun', fontSize: 48, fontWeight: 'bold', lineHeight: 1.4, color: '#2E2A27' }}>二十五张表，全部可运行</Text>
+    </Box>
+
+    <Box style={{ flexDirection: 'column', gap: 20 }}>
+        <Box style={{ height: 1, width: 1160, background: '#E6DAD2' }} />
+        <Box style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', width: 1160 }}>
+            <Text style={{ fontSize: 15, color: '#8A8078' }}>女性服饰电商与智能穿搭衣帽间系统 · 项目组</Text>
+            <Text style={{ fontSize: 15, color: '#8A8078' }}>2025</Text>
+        </Box>
+    </Box>
+
+</Slide>

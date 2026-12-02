@@ -1,0 +1,34 @@
+<Slide style={{ width: '1280px', height: '720px', padding: '60px', background: '#FAF6F1', fontFamily: 'Microsoft YaHei', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', position: 'relative' }}>
+
+    {/* 装饰：右侧巨型水印字 */}
+    <Box style={{ position: 'absolute', right: 40, top: 60, width: 440, height: 600, justifyContent: 'center', alignItems: 'flex-end', zIndex: 0 }}>
+        <Text style={{ fontFamily: 'SimSun', fontSize: 420, lineHeight: 1, color: '#F2E7E0' }}>衣</Text>
+    </Box>
+
+    {/* 顶部：项目标签 */}
+    <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 16, zIndex: 1 }}>
+        <Box style={{ width: 48, height: 4, borderRadius: 2, background: '#B05F5C' }} />
+        <Text style={{ fontSize: 14, letterSpacing: 3, color: '#B05F5C' }}>PROJECT DEFENSE</Text>
+    </Box>
+
+    {/* 中部：主标题与副标 */}
+    <Box style={{ flexDirection: 'column', gap: 40, zIndex: 1 }}>
+        <Box style={{ flexDirection: 'column' }}>
+            <Text style={{ fontFamily: 'SimSun', fontSize: 64, fontWeight: 'bold', lineHeight: 1.3, color: '#2E2A27', width: 700 }}>女性服饰电商</Text>
+            <Text style={{ fontFamily: 'SimSun', fontSize: 64, fontWeight: 'bold', lineHeight: 1.3, color: '#2E2A27', width: 700 }}>与智能穿搭衣帽间系统</Text>
+        </Box>
+        <Text style={{ fontSize: 22, lineHeight: 1.6, color: '#5A524C', width: 660 }}>
+            Spring Boot 3 · MyBatis · MySQL 8 —— 全栈自研，零第三方付费接口
+        </Text>
+    </Box>
+
+    {/* 底部：信息层 */}
+    <Box style={{ flexDirection: 'column', gap: 20, zIndex: 1 }}>
+        <Box style={{ height: 1, width: 1160, background: '#E6DAD2' }} />
+        <Box style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', width: 1160 }}>
+            <Text style={{ fontSize: 14, color: '#8A8078' }}>软件项目综合文档 · 答辩演示</Text>
+            <Text style={{ fontSize: 14, color: '#8A8078' }}>2025</Text>
+        </Box>
+    </Box>
+
+</Slide>

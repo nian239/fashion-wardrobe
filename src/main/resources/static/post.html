@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>帖子详情 · 衣橱 CLOSET</title>
+  <link rel="stylesheet" href="/assets/css/app.css">
+  <link rel="stylesheet" href="/assets/css/inner-skin.css">
+  <link rel="stylesheet" href="/assets/css/pages.css">
+  <style>
+    .post-layout { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(280px, 1fr); gap: 24px; }
+    .post-cover { height: 300px; border-radius: var(--r-lg); background: linear-gradient(150deg,#f7ece4,#eed9cb); display: flex; align-items: center; justify-content: center; color: var(--rose-deep); font-size: 42px; }
+    .post-cover img { width: 100%; height: 100%; object-fit: cover; }
+    .item-card { display: flex; gap: 10px; align-items: center; border: 1px solid var(--line-soft); border-radius: var(--r-sm); padding: 10px; margin-bottom: 10px; }
+    .item-card img { width: 52px; height: 66px; object-fit: cover; background: var(--rose-soft); }
+    .comment-item { border-bottom: 1px solid var(--line); padding: 10px 0; }
+    .comment-item:last-child { border-bottom: 0; }
+    .post-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+    .creator-badge { display: inline-block; margin-left: 6px; padding: 1px 6px; border: 1px solid var(--rose); color: var(--rose-deep); font-size: 10px; }
+    @media (max-width: 980px) { .post-layout { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+<div id="nav"></div>
+<main class="wrap">
+  <div class="page-head">
+    <div>
+      <div class="eyebrow">COMMUNITY POST</div>
+      <h1 id="postTitle">帖子详情</h1>
+      <p id="postMeta">加载中…</p>
+    </div>
+  </div>
+
+  <div id="postBox" class="post-layout">
+    <section class="card card-pad">
+      <div class="post-cover" id="postCover">✧</div>
+      <p id="postContent" style="font-size:14px;line-height:1.9;margin-top:16px"></p>
+      <div id="auditNotice"></div>
+      <div class="post-actions">
+        <button type="button" class="btn btn-ghost btn-sm" id="likeBtn" data-liked="false">♡ 点赞</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="btnReport">举报</button>
+      </div>
+      <div class="hint-line" id="likeCount">0 人点赞</div>
+    </section>
+
+    <aside>
+      <section class="card card-pad" style="margin-bottom:16px">
+        <h3 style="font-size:15px;margin-bottom:12px">拆解单品</h3>
+        <div id="productList"><div class="empty">加载中…</div></div>
+      </section>
+      <section class="card card-pad">
+        <h3 style="font-size:15px;margin-bottom:12px">评论流</h3>
+        <div id="commentList"><div class="empty">加载中…</div></div>
+        <div style="margin-top:14px">
+          <textarea class="input" id="commentInput" maxlength="500" style="min-height:70px" placeholder="写下你的看法"></textarea>
+          <button type="button" class="btn btn-rose btn-sm" id="btnComment" style="margin-top:8px">发表评论</button>
+        </div>
+      </section>
+    </aside>
+  </div>
+</main>
+<div id="toast"></div>
+<script src="/assets/js/api.js"></script>
+<script src="/assets/js/ui.js"></script>
+<script>
+(async function () {
+  await UI.renderNav();
+  const role = await UI.role();
+  const isUser = role === 'USER';
+  const postId = Number(new URLSearchParams(location.search).get('id'));
+  const auditText = { PENDING: '待审核', APPROVED: '已通过', REJECTED: '已拒绝' };
+
+  if (!postId) {
+    document.getElementById('postBox').innerHTML = '<div class="empty">缺少帖子参数</div>';
+    return;
+  }
+  await load();
+
+  async function load() {
+    try {
+      const post = await API.communityPost(postId);
+      document.getElementById('postTitle').textContent = post.title || '未命名帖子';
+      document.getElementById('postMeta').innerHTML = UI.esc(post.nicknameMasked || '用户***')
+        + (post.creator ? '<span class="creator-badge" data-badge-code="CREATOR">种草姬</span>' : '')
+        + ' · ' + UI.esc(post.zoneName || '未分区') + ' · ' + UI.esc(post.timeText || '');
+      document.getElementById('postContent').textContent = post.content || '';
+      const cover = document.getElementById('postCover');
+      cover.innerHTML = post.coverUrl ? '<img src="' + UI.esc(post.coverUrl) + '" alt="">' : '✧';
+
+      const notice = document.getElementById('auditNotice');
+      notice.innerHTML = post.mine && post.auditStatus !== 'APPROVED'
+        ? '<div class="hint-line">审核状态：' + UI.esc(auditText[post.auditStatus] || post.auditStatus)
+          + (post.rejectReason ? ' · 理由：' + UI.esc(post.rejectReason) : '') + '</div>'
+        : '';
+      const likeBtn = document.getElementById('likeBtn');
+      likeBtn.dataset.liked = String(!!post.liked);
+      likeBtn.textContent = post.liked ? '♥ 已点赞' : '♡ 点赞';
+      document.getElementById('likeCount').textContent = (post.likeCount || 0) + ' 人点赞';
+
+      const products = post.products || [];
+      document.getElementById('productList').innerHTML = products.length
+        ? products.map((p) => `
+          <div class="item-card product-card" data-product-id="${p.id}">
+            <a href="/product.html?id=${p.id}"><img src="${UI.esc(p.coverUrl || '')}" alt=""></a>
+            <div style="flex:1">
+              <a href="/product.html?id=${p.id}">${UI.esc(p.name)}</a>
+              <div class="hint-line">${UI.money(p.price)}</div>
+            </div>
+            <button type="button" class="btn btn-ghost btn-sm" data-save-product="${p.id}">收同款</button>
+          </div>`).join('')
+        : '<div class="empty">这篇帖子没有拆解单品</div>';
+      document.querySelectorAll('[data-save-product]').forEach((btn) => {
+        btn.onclick = () => saveItem(Number(btn.dataset.saveProduct));
+      });
+
+      const comments = post.comments || [];
+      document.getElementById('commentList').innerHTML = comments.length
+        ? comments.map((c) => `<div class="comment-item"><b>${UI.esc(c.nicknameMasked || '用户***')}</b>
+            <span class="hint-line">${UI.esc(c.timeText || '')}</span>
+            <div>${UI.esc(c.content)}</div></div>`).join('')
+        : '<div class="empty">还没有评论</div>';
+
+      likeBtn.onclick = toggleLike;
+      document.getElementById('btnComment').onclick = submitComment;
+      document.getElementById('btnReport').onclick = openReportModal;
+    } catch (e) {
+      document.getElementById('postBox').innerHTML = '<div class="empty">' + UI.esc(e.message || '帖子不可见') + '</div>';
+    }
+  }
+
+  async function toggleLike() {
+    if (!isUser) { UI.toast('请先登录后再点赞', 'error'); return; }
+    const btn = document.getElementById('likeBtn');
+    const liked = btn.dataset.liked === 'true';
+    try {
+      const data = liked ? await API.unlikePost(postId) : await API.likePost(postId);
+      btn.dataset.liked = String(!!data.liked);
+      btn.textContent = data.liked ? '♥ 已点赞' : '♡ 点赞';
+      document.getElementById('likeCount').textContent = (data.likeCount || 0) + ' 人点赞';
+    } catch (e) { UI.toast(e.message, 'error'); }
+  }
+
+  async function submitComment() {
+    if (!isUser) { UI.toast('请先登录后再评论', 'error'); return; }
+    const input = document.getElementById('commentInput');
+    const content = input.value.trim();
+    if (!content) { UI.toast('请先填写评论内容', 'error'); return; }
+    try {
+      await API.commentPost(postId, content);
+      input.value = '';
+      UI.toast('评论已发布');
+      await load();
+    } catch (e) { UI.toast(e.message, 'error'); }
+  }
+
+  async function saveItem(productId) {
+    if (!isUser) { UI.toast('请先登录后再收同款', 'error'); return; }
+    try {
+      await API.savePostItem(postId, productId);
+      UI.toast('已加入想买收藏');
+    } catch (e) { UI.toast(e.code === 40900 ? '已经收藏过了' : e.message, 'error'); }
+  }
+
+  function openReportModal() {
+    if (!isUser) { UI.toast('请先登录后再举报', 'error'); return; }
+    UI.modal(`
+      <h3>举报这条帖子</h3>
+      <div class="field"><label>举报理由 *</label><textarea class="input" id="reportReason" maxlength="200" style="min-height:80px" placeholder="请说明违规原因"></textarea></div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-ghost" id="reportCancel">取消</button>
+        <button type="button" class="btn btn-rose" id="btnSubmitReport">提交举报</button>
+      </div>`, (mask) => {
+      mask.querySelector('#reportCancel').onclick = UI.close;
+      mask.querySelector('#btnSubmitReport').onclick = async () => {
+        const reason = mask.querySelector('#reportReason').value.trim();
+        try {
+          await API.reportPost(postId, reason);
+          UI.close();
+          UI.toast('举报已提交，处理后会通知你');
+        } catch (e) { UI.toast(e.message, 'error'); }
+      };
+    });
+  }
+})();
+</script>
+</body>
+</html>

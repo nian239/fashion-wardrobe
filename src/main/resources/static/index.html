@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>衣橱 CLOSET · 女性服饰电商与智能穿搭</title>
+  <link rel="stylesheet" href="/assets/css/app.css">
+  <style>
+    /* ============ Warm Editorial · 暖调编辑感（白底版） ============
+       白底 · 玫瑰陶土主色 · 衬线标题 · 圆角与柔和投影                    */
+    :root{
+      --ink:#29221d; --ink-soft:#57493f; --muted:#99897c;
+      --line:#e9ddd0; --line-soft:#f0e6db;
+      --paper:#fffdf9; --cream:#ffffff;
+      --rose:#c06a5c; --rose-deep:#9c483d; --rose-soft:#f7e7e2; --rose-grad:linear-gradient(135deg,#cd7261,#9c483d);
+      --sage:#6f8f74; --sage-soft:#e9efe8;
+      --gold:#b98d4f; --gold-soft:#f6ecd9;
+      --shadow-sm:0 2px 10px rgba(94,70,52,.07);
+      --shadow-md:0 14px 34px rgba(94,70,52,.12);
+      --shadow-lg:0 30px 70px rgba(94,70,52,.18);
+      --r-sm:10px; --r-md:16px; --r-lg:24px;
+      --nav-h:66px;
+      --sans:"PingFang SC","Microsoft YaHei","Hiragino Sans GB",system-ui,-apple-system,sans-serif;
+      --serif:"Songti SC","Noto Serif SC","SimSun",Georgia,serif;
+    }
+    body{background:#fff;color:var(--ink);font-family:var(--sans);font-weight:400;}
+    h1,h2,h3,h4{font-family:var(--serif);}
+    ::selection{background:var(--rose-soft);color:var(--rose-deep);}
+
+    /* 顶栏：暖调编辑感，胶囊导航 */
+    .nav{background:rgba(255,253,249,.9);border-bottom:1px solid var(--line-soft);padding:0 48px;height:var(--nav-h);backdrop-filter:blur(16px) saturate(1.2);-webkit-backdrop-filter:blur(16px) saturate(1.2);}
+    .brand{font-family:var(--serif);font-weight:700;font-size:20px;letter-spacing:.1em;gap:8px;}
+    .brand small{display:inline;font-size:10px;letter-spacing:.2em;color:var(--muted);font-weight:400;}
+    .nav-links{margin-left:20px;gap:6px;}
+    .nav-links a{border-radius:999px;padding:9px 15px;font-weight:400;font-size:14px;letter-spacing:.02em;color:var(--ink-soft);}
+    .nav-links a:hover{background:rgba(192,106,92,.1);color:var(--rose-deep);}
+    .nav-links a.active{background:var(--ink);color:#fff;border-bottom:0;}
+    .cart-pill{border-radius:999px;background:var(--ink);color:#fff;padding:9px 18px;font-weight:500;font-size:13px;letter-spacing:.02em;}
+    .cart-pill:hover{transform:translateY(-1px);box-shadow:var(--shadow-sm);color:#fff;}
+    .cart-pill .badge{background:var(--rose);border-radius:999px;}
+    .nav-right .linkbtn{border-radius:8px;font-weight:400;font-size:13px;letter-spacing:.02em;}
+
+    .wrap{max-width:1440px;padding:0 48px 0;}
+
+    /* ---- 全幅 Hero：暖调渐变 + 左主张 + 右人像色块示意 ---- */
+    .hero{position:relative;background:linear-gradient(120deg,#fdf9f4 0%,#f7ece4 58%,#f2e2d8 100%);color:var(--ink);min-height:500px;display:grid;grid-template-columns:1.15fr .85fr;overflow:hidden;}
+    .hero-copy{padding:76px 40px 72px 60px;display:flex;flex-direction:column;justify-content:center;position:relative;}
+    .hero-copy::before{content:"";position:absolute;left:0;top:64px;width:3px;height:56px;background:var(--rose);border-radius:999px;}
+    .hero-kicker{font-size:11px;letter-spacing:.3em;color:var(--rose-deep);margin-bottom:22px;text-transform:uppercase;font-weight:600;}
+    .hero h1{font-family:var(--serif);font-size:clamp(48px,5.4vw,76px);font-weight:700;line-height:1.16;letter-spacing:.01em;margin:0;color:var(--ink);}
+    .hero p{margin:22px 0 0;font-size:14px;letter-spacing:.04em;color:var(--ink-soft);line-height:1.95;}
+    .hero-actions{display:flex;gap:16px 26px;align-items:center;flex-wrap:wrap;margin-top:34px;}
+    .cta-main{display:inline-flex;align-items:center;justify-content:center;background:var(--rose-grad);color:#fff;padding:16px 34px;font-size:13px;font-weight:500;letter-spacing:.06em;border-radius:999px;text-decoration:none;box-shadow:0 10px 26px rgba(156,72,61,.28);transition:transform .18s,box-shadow .18s;}
+    .cta-main:hover{transform:translateY(-2px);box-shadow:0 14px 32px rgba(156,72,61,.38);}
+    .cta-sub{font-size:12px;letter-spacing:.04em;color:var(--ink-soft);border-bottom:1px solid var(--rose);padding-bottom:3px;text-decoration:none;}
+    .cta-sub:hover{color:var(--rose-deep);border-bottom-color:var(--rose-deep);}
+
+    /* 人像图区：暖调色块示意（后续替换为真实素材时只改这里） */
+    .hero-figure{position:relative;background:linear-gradient(160deg,#efe0d2,#e6d2c2);overflow:hidden;}
+    .hero-figure::before{content:"";position:absolute;left:50%;top:12%;transform:translateX(-50%);width:380px;height:380px;border-radius:50%;background:rgba(255,253,249,.35);}
+    .hero-figure .fig-head{position:absolute;left:50%;top:20%;transform:translateX(-50%);width:150px;height:180px;border-radius:50% 50% 46% 46%;background:#c9a58c;}
+    .hero-figure .fig-body{position:absolute;left:50%;top:44%;transform:translateX(-50%);width:340px;height:460px;background:#b98d71;clip-path:polygon(32% 0,68% 0,88% 22%,100% 100%,0 100%,12% 22%);border-radius:40px 40px 0 0;}
+    .hero-figure .fig-tag{position:absolute;left:22px;bottom:20px;font-size:10px;letter-spacing:.2em;color:var(--rose-deep);}
+    .hero-figure .fig-accent{position:absolute;right:22px;top:24px;width:38px;height:4px;border-radius:999px;background:var(--rose);}
+
+    /* ---- 社会证明细线 ---- */
+    .proof{display:flex;flex-wrap:wrap;gap:8px 0;padding:16px 0;border-bottom:1px solid var(--line);font-size:12px;letter-spacing:.06em;color:var(--ink-soft);}
+    .proof b{color:var(--ink);font-weight:600;}
+    .proof .dot{color:var(--line);margin:0 18px;}
+
+    /* ---- 两产线分流卡：效率线 / 娱乐线并列 ---- */
+    .lane-split{display:grid;grid-template-columns:1fr 1fr;gap:20px;padding:24px 0;border-bottom:1px solid var(--line);}
+    .lane-card{border:1px solid var(--line-soft);background:var(--paper);border-radius:var(--r-lg);box-shadow:var(--shadow-sm);padding:26px 28px;transition:box-shadow .2s,transform .2s;}
+    .lane-card:hover{box-shadow:var(--shadow-md);transform:translateY(-3px);}
+    .lane-card h3{font-size:23px;margin:6px 0 8px;font-weight:600;letter-spacing:.03em;}
+    .lane-card p{font-size:12px;color:var(--ink-soft);line-height:1.8;margin:0;}
+    .lane-actions{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap;}
+
+    /* ---- 按场合挑选：4 张暖调色块 ---- */
+    .block{padding:40px 0 0;}
+    .block-h{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:22px;}
+    .block-h h2{font-size:22px;font-weight:600;letter-spacing:.04em;}
+    .block-h .en{font-size:11px;letter-spacing:.22em;color:var(--rose);text-transform:uppercase;}
+    .occasion-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;}
+    .occasion{min-height:162px;background:linear-gradient(150deg,#f7f1ea,#f0e6da);border:1px solid var(--line-soft);border-radius:var(--r-md);display:flex;flex-direction:column;align-items:flex-start;padding:22px 24px;cursor:pointer;transition:background .25s,color .25s,transform .25s,box-shadow .25s;}
+    .occasion .oc-name{font-family:var(--serif);font-size:17px;font-weight:600;letter-spacing:.08em;color:var(--ink);}
+    .occasion .oc-tip{font-size:11px;font-weight:400;line-height:1.7;color:var(--ink-soft);margin-top:10px;letter-spacing:.02em;max-width:210px;}
+    .occasion .oc-num{font-size:10px;letter-spacing:.14em;color:var(--muted);align-self:flex-end;margin-top:auto;}
+    .occasion:hover{background:var(--rose-grad);transform:translateY(-4px);box-shadow:var(--shadow-md);}
+    .occasion:hover .oc-name{color:#fff;}
+    .occasion:hover .oc-tip{color:rgba(255,255,255,.88);}
+    .occasion:hover .oc-num{color:rgba(255,255,255,.7);}
+
+    /* ---- 本期灵感：左色块 + 右文字（杂志式） ---- */
+    .editorial{display:grid;grid-template-columns:.92fr 1.08fr;gap:52px;align-items:center;padding:44px 0;}
+    .editorial-media{height:380px;background:linear-gradient(160deg,#f0e2d4,#e4cfbd);border-radius:var(--r-lg);box-shadow:var(--shadow-md);position:relative;overflow:hidden;}
+    .editorial-media::before{content:"";position:absolute;left:50%;top:14%;transform:translateX(-50%);width:250px;height:250px;border-radius:50%;background:rgba(255,253,249,.32);}
+    .editorial-media::after{content:"IMAGE · 图片区示意";position:absolute;left:22px;bottom:20px;font-size:10px;letter-spacing:.2em;color:var(--rose-deep);}
+    .editorial-copy .en{font-size:11px;letter-spacing:.24em;color:var(--rose-deep);text-transform:uppercase;font-weight:600;}
+    .editorial-copy h2{font-family:var(--serif);font-size:clamp(30px,3.2vw,46px);font-weight:700;line-height:1.28;letter-spacing:.01em;margin:16px 0 20px;}
+    .editorial-copy p{font-size:14px;line-height:1.9;color:var(--ink-soft);letter-spacing:.04em;margin:0;}
+    .editorial-copy .link{margin-top:24px;display:inline-block;color:var(--rose-deep);border-bottom:1px solid var(--rose);padding-bottom:5px;font-size:13px;letter-spacing:.06em;}
+
+    /* ---- 智能穿搭 4 步：编号 + 线性图标 + 一句话 ---- */
+    .steps-block{padding-top:48px;}
+    .steps-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;}
+    .step{background:var(--paper);border:1px solid var(--line-soft);border-radius:var(--r-md);box-shadow:var(--shadow-sm);padding:24px 24px 20px;transition:box-shadow .2s,transform .2s;}
+    .step:hover{box-shadow:var(--shadow-md);transform:translateY(-3px);}
+    .step-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:16px;}
+    .step-num{font-family:var(--serif);font-size:15px;font-weight:700;letter-spacing:.06em;color:var(--rose);font-variant-numeric:tabular-nums;}
+    .step-top svg{color:var(--rose-deep);flex:none;}
+    .step h3{font-family:var(--serif);font-size:16px;font-weight:600;letter-spacing:.03em;margin:0 0 8px;}
+    .step p{font-size:12px;line-height:1.8;color:var(--ink-soft);margin:0;letter-spacing:.02em;}
+
+    /* ---- 杀手锏三卡：入口引导，不在首页实现功能 ---- */
+    .killer-block{padding-top:48px;}
+    .killer-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;}
+    .killer-card{display:block;text-decoration:none;color:var(--ink);border:1px solid var(--line-soft);border-radius:var(--r-lg);box-shadow:var(--shadow-sm);padding:0;overflow:hidden;transition:border-color .2s,box-shadow .2s,transform .2s;}
+    .killer-card:hover{border-color:var(--rose);box-shadow:var(--shadow-md);transform:translateY(-4px);color:var(--ink);}
+    .killer-visual{height:140px;background:linear-gradient(150deg,#f7f1ea,#f0e6da);position:relative;overflow:hidden;border-bottom:1px solid var(--line-soft);}
+    .killer-visual svg{position:absolute;left:24px;top:24px;color:var(--rose-deep);}
+    .killer-visual::after{content:"";position:absolute;right:0;bottom:0;width:34%;height:4px;background:var(--rose);}
+    .killer-no{font-family:var(--serif);font-size:11px;font-weight:700;letter-spacing:.14em;color:var(--rose);padding:18px 24px 0;}
+    .killer-card h3{font-family:var(--serif);font-size:20px;font-weight:600;letter-spacing:.03em;margin:8px 24px 0;}
+    .killer-card p{font-size:12px;line-height:1.8;color:var(--ink-soft);margin:8px 24px 18px;min-height:44px;letter-spacing:.02em;}
+    .killer-link{display:block;margin:0 24px 20px;color:var(--rose-deep);padding-bottom:5px;border-bottom:1px solid var(--rose);font-size:12px;letter-spacing:.06em;}
+
+    /* ---- 当季精选：A视觉（大图留白）+ B效率（左筛选 + 信任信号） ---- */
+    #catalog{padding:0 0 32px;}
+    .page-head{margin-bottom:30px;align-items:flex-end;border-top:1px solid var(--line-soft);padding-top:40px;}
+    .page-head .en{font-size:11px;letter-spacing:.24em;color:var(--rose-deep);text-transform:uppercase;font-weight:600;margin-bottom:10px;}
+    .page-head h1{font-family:var(--serif);font-size:32px;font-weight:700;letter-spacing:.03em;}
+    .page-head p{margin-top:8px;color:var(--muted);font-size:12px;letter-spacing:.04em;}
+    .search-wrap{position:relative;margin-left:auto;width:260px;}
+    .search-input{width:100%;padding:12px 18px;border:1px solid var(--line);border-radius:999px;background:#fff;font-size:13px;outline:none;transition:border-color .18s,box-shadow .18s;}
+    .search-input:focus{border-color:var(--rose);box-shadow:0 0 0 4px rgba(192,106,92,.1);}
+    .suggest-box{position:absolute;left:0;right:0;top:48px;z-index:20;background:#fff;border:1px solid var(--line);border-radius:var(--r-md);box-shadow:var(--shadow-md);overflow:hidden;display:none;}
+    .suggest-box.on{display:block;}
+    .suggest-item{display:block;width:100%;text-align:left;padding:10px 16px;border:0;border-bottom:1px solid var(--line-soft);background:#fff;font-size:12px;color:var(--ink-soft);cursor:pointer;}
+    .suggest-item:last-child{border-bottom:0;}
+    .suggest-item:hover{background:var(--rose-soft);color:var(--rose-deep);}
+    .filter-extra{display:flex;flex-direction:column;gap:6px;width:100%;margin-top:18px;}
+    .filter-extra .input{padding:7px 10px;font-size:12px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);width:100%;}
+    .price-row{display:flex;gap:6px;align-items:center;}
+    .price-row span{color:var(--muted);font-size:11px;}
+
+    /* 主体：左风格细分栏 120px（更窄）+ 商品区 */
+    .catalog-layout{display:grid;grid-template-columns:120px minmax(0,1fr);gap:40px;align-items:start;}
+    .filter-rail{position:sticky;top:24px;}
+    .rail-h{font-size:10px;letter-spacing:.22em;color:var(--rose);text-transform:uppercase;font-weight:600;margin:0 0 14px;padding-bottom:10px;border-bottom:1px solid var(--line);}
+
+    /* B效率 · 信任信号：玫瑰方章 + 细线，克制不喧闹 */
+    .trust-item{display:flex;gap:10px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line-soft);}
+    .trust-item .ti{width:24px;height:24px;flex:none;border:1px solid var(--rose-soft);background:var(--rose-soft);color:var(--rose-deep);border-radius:var(--r-sm);display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:11px;font-weight:700;}
+    .trust-item b{display:block;font-size:11px;font-weight:600;letter-spacing:.02em;}
+    .trust-item small{display:block;font-size:10px;color:var(--muted);margin-top:3px;letter-spacing:.02em;line-height:1.5;}
+    .rail-filter{margin-top:28px;}
+
+    /* 顶部分类 Tab：下划线式（品类维度），与侧栏风格物理分开 */
+    .cat-tabs{display:flex;flex-wrap:wrap;gap:0;border-bottom:1px solid var(--line);margin-bottom:30px;}
+    #catGroup .chip{
+      text-align:center;border:0;border-bottom:2px solid transparent;background:transparent;
+      border-radius:0;box-shadow:none;color:var(--ink-soft);
+      font-size:13px;font-weight:400;letter-spacing:.06em;padding:11px 18px 12px;
+      transition:color .15s,border-color .15s;margin-bottom:-1px;
+    }
+    #catGroup .chip:hover{color:var(--rose-deep);border-bottom-color:var(--rose);background:transparent;}
+    #catGroup .chip.on{color:var(--rose-deep);border-bottom-color:var(--rose);font-weight:600;background:transparent;box-shadow:none;}
+
+    /* 侧栏风格 chips：下划线式（风格维度），选中玫瑰 */
+    #filterBar{border-bottom:0;margin:0;padding:0;display:block;}
+    #filterBar > div{display:flex !important;flex-direction:column !important;flex-wrap:nowrap !important;align-items:flex-start !important;gap:2px !important;width:100%;}
+    #filterBar .chip{
+      text-align:left;border:0;border-bottom:2px solid transparent;background:transparent;
+      border-radius:0;box-shadow:none;color:var(--ink-soft);
+      font-size:12px;font-weight:400;letter-spacing:.04em;padding:6px 2px;transition:color .15s,border-color .15s;
+    }
+    #filterBar .chip:hover{color:var(--rose-deep);border-bottom-color:var(--rose);background:transparent;}
+    #filterBar .chip.on{color:var(--rose-deep);border-bottom-color:var(--rose);font-weight:600;background:transparent;box-shadow:none;}
+
+    /* A视觉 · 4 列方形大图、留白、精致卡片 */
+    .product-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:44px 22px;}
+    .pc-media{aspect-ratio:1/1;border-radius:var(--r-md);box-shadow:var(--shadow-sm);background:#f1e9e0;transition:box-shadow .25s,transform .25s;}
+    .product-card:hover .pc-media{box-shadow:var(--shadow-md);transform:translateY(-4px);}
+    .product-card:hover .pc-media img{transform:scale(1.06);}
+    .pc-tag{border-radius:999px;background:rgba(255,253,250,.94);color:var(--ink-soft);font-weight:400;letter-spacing:.08em;font-size:10px;}
+    .pc-hover{display:none;}
+    .pc-body{padding:16px 2px 0;}
+    .pc-name{font-family:var(--sans);font-weight:600;font-size:14px;letter-spacing:.02em;}
+    .pc-sub{font-size:11px;color:var(--muted);}
+    .pc-price{font-family:var(--serif);font-size:18px;font-weight:700;color:var(--rose-deep);margin-top:10px;}
+    .pc-price small{font-family:var(--sans);font-size:10px;font-weight:400;color:var(--muted);}
+    .loadmore-wrap{text-align:center;margin-top:56px;}
+    #loadMore{border:1px solid transparent;border-radius:999px;padding:14px 40px;font-weight:500;letter-spacing:.06em;background:var(--ink);color:#fff;transition:transform .18s,box-shadow .18s;}
+    #loadMore:hover{background:var(--rose-grad);color:#fff;box-shadow:0 10px 26px rgba(156,72,61,.28);transform:translateY(-2px);}
+
+    /* ---- 暖调页脚 ---- */
+    .foot-note{margin:48px 0 0;padding:26px 0 32px;border-top:1px solid var(--line);color:var(--muted);font-size:11px;letter-spacing:.06em;}
+    @media(max-width:1180px){
+      .steps-grid{grid-template-columns:repeat(2,1fr);}
+      .killer-grid{grid-template-columns:1fr;}
+      .killer-visual{height:120px;}
+    }
+    @media(max-width:1040px){
+      .hero{grid-template-columns:1fr;min-height:auto;}
+      .hero-copy{padding:64px 0 56px;}
+      .hero-figure{height:360px;}
+      .occasion-grid{grid-template-columns:repeat(2,1fr);}
+      .editorial{grid-template-columns:1fr;gap:36px;}
+      .editorial-media{height:320px;}
+      .catalog-layout{grid-template-columns:1fr;gap:24px;}
+      .filter-rail{position:static;}
+      .trust-item{display:inline-flex;width:calc(33.33% - 11px);margin-right:8px;vertical-align:top;}
+      .rail-filter{margin-top:22px;}
+      #filterBar > div{flex-direction:row !important;flex-wrap:wrap !important;}
+      .product-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:36px 18px;}
+    }
+    @media(max-width:640px){
+      .nav{padding:0 20px;}
+      .nav-links{margin-left:18px;gap:14px;}
+      .wrap{padding:0 20px;}
+      .hero h1{font-size:38px;}
+      .hero-figure{height:280px;}
+      .steps-grid{grid-template-columns:1fr;}
+      .step,.step:not(:first-child){padding:22px 24px;}
+      .occasion-grid{grid-template-columns:1fr 1fr;}
+      .page-head h1{font-size:24px;}
+      .search-input{width:100%;margin:14px 0 0;}
+      .trust-item{display:flex;width:auto;margin-right:0;}
+      .product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 14px;}
+    }
+  </style>
+</head>
+<body>
+<div id="nav"></div>
+
+<main class="wrap">
+  <!-- 全幅 Hero：主张先行，让"智能穿搭"成为第一屏看得见的事 -->
+  <section class="hero">
+    <div class="hero-copy">
+      <div class="hero-kicker">SMART WARDROBE · 智能穿搭</div>
+      <h1>让衣橱<br>比你更懂你的穿搭</h1>
+      <p>身材档案 · 智能尺码 · 私人衣橱<br>把「买一件衣服」变成「搭出一整套」。</p>
+      <div class="hero-actions">
+        <a class="cta-main" href="#catalog">逛当季精选 →</a>
+        <a class="cta-sub" href="/zones.html" id="heroZones">按风格分区逛</a>
+        <a class="cta-sub" href="/ranking.html" id="heroRanking">看搭配榜单</a>
+        <a class="cta-sub" href="/challenge.html" id="heroChallenge">玩搭配挑战</a>
+        <a class="cta-sub" href="/community.html" id="heroCommunity">逛社区内容流</a>
+        <a class="cta-sub" href="/wardrobe.html" id="heroWardrobe">进入我的衣帽间</a>
+      </div>
+    </div>
+    <div class="hero-figure" aria-label="人像图区示意">
+      <div class="fig-accent"></div>
+      <div class="fig-head"></div>
+      <div class="fig-body"></div>
+      <div class="fig-tag">LOOK · 色块示意</div>
+    </div>
+  </section>
+
+  <!-- 社会证明细线 -->
+  <div class="proof">
+    <span><b id="statProducts">—</b> 精选单品</span><span class="dot">·</span>
+    <span>身材档案建档</span><span class="dot">·</span>
+    <span>智能尺码推荐</span><span class="dot">·</span>
+    <span>真实买家晒单</span><span class="dot">·</span>
+    <span>私人衣橱沉淀</span>
+  </div>
+
+  <!-- 两产线第一眼分流：效率线「快速选对」 / 娱乐线「随便逛逛」 -->
+  <section class="lane-split" id="laneSplit" aria-label="两条动线分流">
+    <div class="lane-card" id="laneEfficiency">
+      <div class="eyebrow">效率线 · 选对</div>
+      <h3>快速选对</h3>
+      <p>身材档案 · 智能尺码 · 衣橱搭配，直奔合适。</p>
+      <div class="lane-actions">
+        <a class="btn btn-rose btn-sm" href="#catalog" id="laneEfficiencyCta">去选衣 →</a>
+        <a class="btn btn-ghost btn-sm" href="/product.html?id=1#recoBox" id="laneSizeRecommend">尺码推荐</a>
+      </div>
+    </div>
+    <div class="lane-card" id="laneBrowse">
+      <div class="eyebrow">娱乐线 · 逛看</div>
+      <h3>随便逛逛</h3>
+      <p>分区美图 · 搭配榜单 · 社区种草 · 进行中挑战。</p>
+      <div class="lane-actions">
+        <a class="btn btn-ghost btn-sm" href="/browse.html" id="laneBrowseCta">开始纯逛 →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 智能穿搭 4 步：本轮叙事核心 -->
+  <section class="block steps-block">
+    <div class="block-h"><h2>智能穿搭，4 步就懂你</h2><span class="en">How It Works</span></div>
+    <div class="steps-grid">
+      <article class="step">
+        <div class="step-top"><span class="step-num">01</span>
+          <svg viewBox="0 0 48 48" width="42" height="42" aria-hidden="true"><path d="M24 6v6M18 12h12l4 8-6 4v18H20V24l-6-4 4-8z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M14 20h20" stroke="currentColor" stroke-width="1.2"/></svg>
+        </div>
+        <h3>建立身材档案</h3>
+        <p>记下身高、体重与穿衣偏好，让推荐有据可依。</p>
+      </article>
+      <article class="step">
+        <div class="step-top"><span class="step-num">02</span>
+          <svg viewBox="0 0 48 48" width="42" height="42" aria-hidden="true"><rect x="5" y="17" width="38" height="14" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M13 17v7M21 17v10M29 17v7M37 17v10" stroke="currentColor" stroke-width="1.2"/></svg>
+        </div>
+        <h3>智能尺码推荐</h3>
+        <p>按真实档案算合身码，不再靠猜大一号。</p>
+      </article>
+      <article class="step">
+        <div class="step-top"><span class="step-num">03</span>
+          <svg viewBox="0 0 48 48" width="42" height="42" aria-hidden="true"><rect x="6" y="6" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="26" y="6" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="6" y="26" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M26 34h16M34 26v16" stroke="currentColor" stroke-width="1.5"/></svg>
+        </div>
+        <h3>试搭看效果</h3>
+        <p>衣墙里挑几件，实时 LOOK 立刻呈现整套。</p>
+      </article>
+      <article class="step">
+        <div class="step-top"><span class="step-num">04</span>
+          <svg viewBox="0 0 48 48" width="42" height="42" aria-hidden="true"><path d="M18 8h12M24 8v6M12 38h24l-3-18H15l-3 18z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M18 26h12" stroke="currentColor" stroke-width="1.2"/></svg>
+        </div>
+        <h3>晒单沉淀衣橱</h3>
+        <p>穿过晒过自动入库，越搭越接近你的风格。</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- 杀手锏三卡：只做入口引导，功能由目标页承接 -->
+  <section class="block killer-block">
+    <div class="block-h"><h2>再把三个杀手锏摆到台面上</h2><span class="en">Try The Difference</span></div>
+    <div class="killer-grid">
+      <a class="killer-card" href="/wardrobe.html">
+        <div class="killer-visual" aria-hidden="true">
+          <svg viewBox="0 0 48 48" width="46" height="46"><circle cx="24" cy="24" r="14" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M24 15v9l6 4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+        </div>
+        <div class="killer-no">01 / TODAY</div>
+        <h3>今天穿什么</h3>
+        <p>一键从你的衣橱抽一套，出门前不再纠结。</p>
+        <span class="killer-link">打开衣帽间 →</span>
+      </a>
+      <a class="killer-card" href="/wardrobe.html">
+        <div class="killer-visual" aria-hidden="true">
+          <svg viewBox="0 0 48 48" width="46" height="46"><rect x="7" y="10" width="34" height="28" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 24h34M24 10v28" stroke="currentColor" stroke-width="1.2"/></svg>
+        </div>
+        <div class="killer-no">02 / LOOK</div>
+        <h3>实时 LOOK 搭配</h3>
+        <p>边挑边看整套效果，颜色协调度同步算给你看。</p>
+        <span class="killer-link">去搭配画布 →</span>
+      </a>
+      <a class="killer-card" href="/product.html?id=1#btnStylist">
+        <div class="killer-visual" aria-hidden="true">
+          <svg viewBox="0 0 48 48" width="46" height="46"><path d="M24 6l4 10 11 1-8 8 2 11-9-5-9 5 2-11-8-8 11-1 4-10z" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+        </div>
+        <div class="killer-no">03 / STYLIST</div>
+        <h3>AI 造型师</h3>
+        <p>规则版智能推荐，按身材与场合给出成套建议。</p>
+        <span class="killer-link">让造型师出手 →</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- 按场合挑选：场景名 + 一句穿搭提示，仍是色块拼贴 -->
+  <section class="block">
+    <div class="block-h"><h2>按场合挑选</h2><span class="en">Shop by Occasion</span></div>
+    <div class="occasion-grid">
+      <div class="occasion"><span class="oc-name">通勤</span><span class="oc-tip">西装外套 + 直筒裤，利落不费力</span><span class="oc-num">01</span></div>
+      <div class="occasion"><span class="oc-name">约会</span><span class="oc-tip">针织上衣 + 半裙，柔和有层次</span><span class="oc-num">02</span></div>
+      <div class="occasion"><span class="oc-name">休闲</span><span class="oc-tip">白 T + 阔腿裤，舒服也显比例</span><span class="oc-num">03</span></div>
+      <div class="occasion"><span class="oc-name">度假</span><span class="oc-tip">连衣裙 + 配饰，一套就够上镜</span><span class="oc-num">04</span></div>
+    </div>
+  </section>
+
+  <!-- 本期灵感 -->
+  <section class="editorial">
+    <div class="editorial-media"></div>
+    <div class="editorial-copy">
+      <div class="en">The Edit · 本期灵感</div>
+      <h2>每一件，都能搭出一整套</h2>
+      <p>不是让你多买一件，而是让已有的每一件<br>都在衣橱里找到位置。<br>填档案、看尺码、试着搭——剩下的交给衣橱。</p>
+      <a class="link" href="#catalog">探索本期精选 →</a>
+    </div>
+  </section>
+
+  <!-- 当季精选（A视觉 + B效率：左筛选信任栏 + 大图留白网格） -->
+  <section id="catalog">
+    <div class="page-head">
+      <div>
+        <div class="en">The Collection</div>
+        <h1>当季精选</h1>
+        <p id="resultMeta">正在加载商品…</p>
+      </div>
+      <div class="search-wrap">
+        <input class="search-input" id="searchInput" placeholder="搜索：衬衫 / 阔腿裤 / 托特包" autocomplete="off">
+        <div class="suggest-box" id="suggestBox"></div>
+      </div>
+    </div>
+
+    <div class="catalog-layout">
+      <!-- B效率：信任信号 + 风格细分（风格 chips 由 JS 注入 #filterBar） -->
+      <aside class="filter-rail">
+        <div class="rail-h">Why CLOSET</div>
+        <div class="trust-item">
+          <span class="ti">尺</span>
+          <span><b>智能尺码推荐</b><small>基于真实身材档案</small></span>
+        </div>
+        <div class="trust-item">
+          <span class="ti">评</span>
+          <span><b>真实买家评价</b><small>穿过的才有发言权</small></span>
+        </div>
+        <div class="trust-item">
+          <span class="ti">送</span>
+          <span><b>现货 24h 发货</b><small>下单即安排，不久等</small></span>
+        </div>
+        <div class="rail-filter">
+          <div class="rail-h">风格 · Style</div>
+          <div class="filter-bar" id="filterBar"></div>
+        </div>
+        <div class="rail-filter">
+          <div class="rail-h">组合筛选 · Filter</div>
+          <div class="filter-extra">
+            <div class="price-row"><input class="input" id="minPrice" type="number" min="0" step="10" placeholder="最低价"><span>—</span><input class="input" id="maxPrice" type="number" min="0" step="10" placeholder="最高价"></div>
+            <select class="input" id="colorFilter"><option value="">全部颜色</option></select>
+            <select class="input" id="seasonFilter"><option value="">全部季节</option><option value="SPRING">春</option><option value="SUMMER">夏</option><option value="AUTUMN">秋</option><option value="WINTER">冬</option><option value="ALL">四季</option></select>
+            <select class="input" id="sizeFilter"><option value="">全部尺码</option><option value="XS">XS</option><option value="S">S</option><option value="M">M</option><option value="L">L</option><option value="XL">XL</option><option value="均码">均码</option></select>
+            <button class="btn btn-ghost btn-sm" id="resetFilter">清除筛选</button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- 顶部品类 Tab（#catGroup，由 JS 注入）+ 大图留白商品网格 -->
+      <div class="catalog-main">
+        <div class="cat-tabs" id="catGroup"></div>
+        <div class="product-grid" id="grid"></div>
+        <div class="loadmore-wrap">
+          <button class="btn btn-ghost" id="loadMore" style="display:none">加载更多 ↓</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="foot-note">
+    <span>CLOSET © 2026 · 零第三方付费 API · 图片本地存储</span>
+    <span>游客可浏览商品与收藏心动单品；衣帽间与订单需登录后使用</span>
+  </div>
+</main>
+
+<script src="/assets/js/api.js"></script>
+<script src="/assets/js/ui.js"></script>
+<script>
+(async function () {
+  const session = await UI.renderNav();
+  const role = session && session.user ? session.user.role : 'GUEST';
+  // 衣帽间入口只对普通用户展示：游客需先登录，商家/管理员不参与消费流程
+  const heroWardrobe = document.getElementById('heroWardrobe');
+  if (heroWardrobe) heroWardrobe.style.display = role === 'USER' ? '' : 'none';
+
+  const state = { category: '', styleTagId: '', colorCode: '', season: '', sizeLabel: '',
+    minPrice: '', maxPrice: '', keyword: '', page: 1, size: 12, total: 0 };
+  const grid = document.getElementById('grid');
+  const catGroup = document.getElementById('catGroup');
+  const filterBar = document.getElementById('filterBar');
+  const loadMore = document.getElementById('loadMore');
+
+  /* 筛选/分页状态写回 URL：刷新、分享、从详情返回都能保留筛选条件 */
+  const urlParams = new URLSearchParams(location.search);
+  state.category = urlParams.get('category') || '';
+  state.styleTagId = urlParams.get('style') || '';
+  state.colorCode = urlParams.get('color') || '';
+  state.season = urlParams.get('season') || '';
+  state.sizeLabel = urlParams.get('size') || '';
+  state.minPrice = urlParams.get('minPrice') || '';
+  state.maxPrice = urlParams.get('maxPrice') || '';
+  state.keyword = urlParams.get('q') || '';
+  state.page = Math.max(1, parseInt(urlParams.get('page') || '1', 10) || 1);
+
+  function syncUrl() {
+    const p = new URLSearchParams();
+    if (state.category) p.set('category', state.category);
+    if (state.styleTagId) p.set('style', state.styleTagId);
+    if (state.colorCode) p.set('color', state.colorCode);
+    if (state.season) p.set('season', state.season);
+    if (state.sizeLabel) p.set('size', state.sizeLabel);
+    if (state.minPrice) p.set('minPrice', state.minPrice);
+    if (state.maxPrice) p.set('maxPrice', state.maxPrice);
+    if (state.keyword) p.set('q', state.keyword);
+    if (state.page > 1) p.set('page', String(state.page));
+    const q = p.toString();
+    const next = location.pathname + (q ? '?' + q : '');
+    try { history.replaceState(null, '', next); } catch (e) { /* 老浏览器忽略 */ }
+  }
+
+  let meta;
+  try {
+    meta = await API.meta();
+  } catch (e) {
+    UI.toast(e.message, 'error');
+    return;
+  }
+
+  const catChips = [{ code: '', name: '全部' }].concat(meta.categories);
+  // 品类 → 顶部 Tab（#catGroup），风格 → 侧栏细分（#filterBar），两套筛选原则物理分开
+  catGroup.innerHTML = catChips.map((c) => `<button class="chip ${c.code === state.category ? 'on' : ''}" data-cat="${UI.esc(c.code)}">${UI.esc(c.name)}</button>`).join('');
+  filterBar.innerHTML = `
+    <div style="display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%" id="styleGroup">
+      <button class="chip ${state.styleTagId === '' ? 'on' : ''}" data-style="">全部风格</button>
+      ${meta.styleTags.map((t) => `<button class="chip ${String(t.id) === String(state.styleTagId) ? 'on' : ''}" data-style="${t.id}">${UI.esc(t.name)}</button>`).join('')}
+    </div>`;
+  const colorFilter = document.getElementById('colorFilter');
+  if (colorFilter) {
+    colorFilter.innerHTML = '<option value="">全部颜色</option>' +
+      (meta.colorTags || []).map((t) => `<option value="${UI.esc(t.code)}">${UI.esc(t.name)}</option>`).join('');
+    colorFilter.value = state.colorCode;
+  }
+  const seasonFilter = document.getElementById('seasonFilter');
+  const sizeFilter = document.getElementById('sizeFilter');
+  if (seasonFilter) seasonFilter.value = state.season;
+  if (sizeFilter) sizeFilter.value = state.sizeLabel;
+  const minPriceEl = document.getElementById('minPrice');
+  const maxPriceEl = document.getElementById('maxPrice');
+  if (minPriceEl) minPriceEl.value = state.minPrice;
+  if (maxPriceEl) maxPriceEl.value = state.maxPrice;
+
+  // 搜索框回填 URL 里的关键词
+  const searchInput = document.getElementById('searchInput');
+  if (searchInput && state.keyword) searchInput.value = state.keyword;
+
+  function onFilterClick(e) {
+    const btn = e.target.closest('.chip');
+    if (!btn) return;
+    if (btn.dataset.cat !== undefined) {
+      state.category = btn.dataset.cat;
+      state.page = 1;
+      document.querySelectorAll('#catGroup .chip').forEach((b) => b.classList.toggle('on', b === btn));
+    } else {
+      state.styleTagId = btn.dataset.style;
+      state.page = 1;
+      document.querySelectorAll('#styleGroup .chip').forEach((b) => b.classList.toggle('on', b === btn));
+    }
+    load(true);
+  }
+  catGroup.addEventListener('click', onFilterClick);
+  filterBar.addEventListener('click', onFilterClick);
+
+  let timer = null;
+  document.getElementById('searchInput').addEventListener('input', (e) => {
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      state.keyword = e.target.value.trim();
+      state.page = 1;
+      syncUrl();
+      load(true);
+    }, 320);
+  });
+
+  /* 组合筛选：任一条件变化都重置到第 1 页 */
+  function bindFilter(el, key, parse) {
+    if (!el) return;
+    const handler = () => {
+      state[key] = parse ? parse(el.value) : el.value;
+      state.page = 1;
+      syncUrl();
+      load(true);
+    };
+    el.addEventListener('change', handler);
+    if (el.tagName === 'INPUT') el.addEventListener('blur', handler);
+  }
+  bindFilter(colorFilter, 'colorCode');
+  bindFilter(seasonFilter, 'season');
+  bindFilter(sizeFilter, 'sizeLabel');
+  bindFilter(minPriceEl, 'minPrice');
+  bindFilter(maxPriceEl, 'maxPrice');
+  const resetFilter = document.getElementById('resetFilter');
+  if (resetFilter) resetFilter.onclick = () => {
+    state.colorCode = ''; state.season = ''; state.sizeLabel = ''; state.minPrice = ''; state.maxPrice = '';
+    state.keyword = ''; state.category = ''; state.styleTagId = ''; state.page = 1;
+    if (searchInput) searchInput.value = '';
+    [colorFilter, seasonFilter, sizeFilter, minPriceEl, maxPriceEl].forEach((el) => { if (el) el.value = ''; });
+    document.querySelectorAll('#catGroup .chip').forEach((b) => b.classList.toggle('on', b.dataset.cat === ''));
+    document.querySelectorAll('#styleGroup .chip').forEach((b) => b.classList.toggle('on', b.dataset.style === ''));
+    syncUrl(); load(true);
+  };
+
+  /* 搜索联想：输入停顿后拉取商品名建议，点击即填入并搜索 */
+  const suggestBox = document.getElementById('suggestBox');
+  let suggestTimer = null;
+  searchInput.addEventListener('input', () => {
+    clearTimeout(suggestTimer);
+    const q = searchInput.value.trim();
+    if (!q) { suggestBox.classList.remove('on'); suggestBox.innerHTML = ''; return; }
+    suggestTimer = setTimeout(async () => {
+      try {
+        const words = await API.suggestProducts(q);
+        if (!words || !words.length) { suggestBox.classList.remove('on'); suggestBox.innerHTML = ''; return; }
+        suggestBox.innerHTML = words.map((w) =>
+          `<button class="suggest-item" data-word="${UI.esc(w)}">${UI.esc(w)}</button>`).join('');
+        suggestBox.classList.add('on');
+        suggestBox.querySelectorAll('[data-word]').forEach((btn) => {
+          btn.onclick = () => {
+            searchInput.value = btn.dataset.word;
+            state.keyword = btn.dataset.word.trim();
+            state.page = 1;
+            suggestBox.classList.remove('on');
+            syncUrl(); load(true);
+          };
+        });
+      } catch (e) { suggestBox.classList.remove('on'); }
+    }, 260);
+  });
+  searchInput.addEventListener('blur', () => setTimeout(() => suggestBox.classList.remove('on'), 160));
+
+  loadMore.onclick = () => {
+    state.page += 1;
+    syncUrl();
+    load(false);
+  };
+
+  async function load(reset) {
+    if (reset) grid.innerHTML = UI.skeletonGrid(8);
+    const params = { page: state.page, size: state.size };
+    if (state.category) params.category = state.category;
+    if (state.styleTagId) params.styleTagId = state.styleTagId;
+    if (state.colorCode) params.colorCode = state.colorCode;
+    if (state.season) params.season = state.season;
+    if (state.sizeLabel) params.sizeLabel = state.sizeLabel;
+    if (state.minPrice) params.minPrice = state.minPrice;
+    if (state.maxPrice) params.maxPrice = state.maxPrice;
+    if (state.keyword) params.keyword = state.keyword;
+
+    try {
+      const data = await API.products(params);
+      state.total = data.total;
+      document.getElementById('resultMeta').textContent =
+        `共 ${data.total} 件单品 · 第 ${data.page} 页`;
+      const statEl = document.getElementById('statProducts');
+      if (statEl && statEl.textContent === '—') statEl.textContent = data.total + ' 件';
+
+      const html = data.list.map(card).join('');
+      if (reset) grid.innerHTML = html || emptyState();
+      else grid.insertAdjacentHTML('beforeend', html);
+
+      loadMore.style.display = data.page * data.size < data.total ? 'inline-flex' : 'none';
+      if (reset && data.total === 0) loadMore.style.display = 'none';
+      syncUrl();
+    } catch (e) {
+      if (reset) grid.innerHTML = emptyState(e.message);
+      UI.toast(e.message, 'error');
+    }
+  }
+
+  function card(p) {
+    const cat = UI.categoryName(p.category);
+    return `
+      <article class="product-card" onclick="location.href='/product.html?id=${p.id}'">
+        <div class="pc-media">
+          <img src="${UI.esc(p.coverUrl)}" alt="${UI.esc(p.name)}" loading="lazy">
+          <span class="pc-tag">${UI.esc(cat)}</span>
+          <span class="pc-hover">查看详情 →</span>
+        </div>
+        <div class="pc-body">
+          <div class="pc-name">${UI.esc(p.name)}</div>
+          <div class="pc-sub">${UI.esc(p.subtitle || '')}</div>
+          <div class="pc-price">${UI.money(p.price)} <small>· 已售 ${p.sales || 0}</small></div>
+        </div>
+      </article>`;
+  }
+
+  function emptyState(msg) {
+    return `<div class="empty" style="grid-column:1/-1">${UI.esc(msg || '这个筛选条件下还没有单品，换个条件试试')}</div>`;
+  }
+
+  /**
+   * 首屏加载：按 URL 里的 page 逐页补齐历史已加载的条目，
+   * 保证"返回列表保留筛选 + 滚动位置语义"一致；page 上限 10 防滥用。
+   */
+  async function loadDeep() {
+    const target = Math.min(Math.max(parseInt(urlParams.get('page') || '1', 10) || 1, 1), 10);
+    state.page = 1;
+    await load(true);
+    for (let i = 2; i <= target; i++) {
+      state.page = i;
+      await load(false);
+    }
+  }
+
+  loadDeep();
+})();
+</script>
+</body>
+</html>

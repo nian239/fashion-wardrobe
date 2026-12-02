@@ -1,0 +1,83 @@
+<Slide style={{ width: '1280px', height: '720px', padding: '60px', background: '#FAF6F1', fontFamily: 'Microsoft YaHei', display: 'flex', flexDirection: 'column' }}>
+
+    {/* 页眉 */}
+    <Box style={{ flexDirection: 'row', alignItems: 'center', height: 64, gap: 18 }}>
+        <Box style={{ width: 4, height: 44, borderRadius: 2, background: '#B05F5C' }} />
+        <Text style={{ fontFamily: 'SimSun', fontSize: 36, fontWeight: 'bold', color: '#2E2A27', flex: 1 }}>滑卡选出四件，Canvas 拼成一张</Text>
+        <Text style={{ fontSize: 14, color: '#8A8078' }}>02 · 核心机制　08 / 16</Text>
+    </Box>
+    <Box style={{ height: 1, background: '#E6DAD2', marginTop: 20 }} />
+
+    {/* 主体 */}
+    <Box style={{ flexDirection: 'row', gap: 32, flex: 1, marginTop: 32 }}>
+
+        {/* 左：深色画布示意 */}
+        <Box style={{ width: 700, height: 515, background: '#2E2A27', borderRadius: 8, padding: 24, flexDirection: 'row', gap: 28 }}>
+
+            {/* 画布 900×1200 → 353×450 */}
+            <Box style={{ width: 353, height: 450, background: '#3B3532', borderRadius: 6, position: 'relative' }}>
+                <Box style={{ position: 'absolute', left: 22, top: 36, width: 150, height: 224, background: '#B05F5C', borderRadius: 4 }} />
+                <Box style={{ position: 'absolute', left: 180, top: 36, width: 135, height: 224, background: '#C97B77', borderRadius: 4 }} />
+                <Box style={{ position: 'absolute', left: 22, top: 268, width: 135, height: 143, background: '#D9A39E', borderRadius: 4 }} />
+                <Box style={{ position: 'absolute', left: 165, top: 268, width: 150, height: 143, background: '#E8C7BE', borderRadius: 4 }} />
+            </Box>
+
+            {/* 图例 */}
+            <Box style={{ flex: 1, flexDirection: 'column', justifyContent: 'center' }}>
+                <Text style={{ fontSize: 15, letterSpacing: 2, color: '#B8ADA4' }}>画布 900 × 1200</Text>
+                <Box style={{ height: 1, background: '#4A4340', marginTop: 14, marginBottom: 10 }} />
+                <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 12, height: 84 }}>
+                    <Box style={{ width: 10, height: 10, borderRadius: 3, background: '#B05F5C' }} />
+                    <Box style={{ flexDirection: 'column', gap: 4 }}>
+                        <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#FAF6F1' }}>上装 TOP</Text>
+                        <Text style={{ fontSize: 14, color: '#B8ADA4' }}>60, 96 · 400 × 596</Text>
+                    </Box>
+                </Box>
+                <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 12, height: 84 }}>
+                    <Box style={{ width: 10, height: 10, borderRadius: 3, background: '#C97B77' }} />
+                    <Box style={{ flexDirection: 'column', gap: 4 }}>
+                        <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#FAF6F1' }}>下装 BOTTOM</Text>
+                        <Text style={{ fontSize: 14, color: '#B8ADA4' }}>480, 96 · 360 × 596</Text>
+                    </Box>
+                </Box>
+                <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 12, height: 84 }}>
+                    <Box style={{ width: 10, height: 10, borderRadius: 3, background: '#D9A39E' }} />
+                    <Box style={{ flexDirection: 'column', gap: 4 }}>
+                        <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#FAF6F1' }}>包袋 BAG</Text>
+                        <Text style={{ fontSize: 14, color: '#B8ADA4' }}>60, 716 · 360 × 380</Text>
+                    </Box>
+                </Box>
+                <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 12, height: 84 }}>
+                    <Box style={{ width: 10, height: 10, borderRadius: 3, background: '#E8C7BE' }} />
+                    <Box style={{ flexDirection: 'column', gap: 4 }}>
+                        <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#FAF6F1' }}>配饰 ACCESSORY</Text>
+                        <Text style={{ fontSize: 14, color: '#B8ADA4' }}>440, 716 · 400 × 380</Text>
+                    </Box>
+                </Box>
+            </Box>
+
+        </Box>
+
+        {/* 右：三步 */}
+        <Box style={{ flex: 1, flexDirection: 'column', justifyContent: 'space-between' }}>
+            <Box style={{ flexDirection: 'column', gap: 10 }}>
+                <Text style={{ fontFamily: 'SimSun', fontSize: 20, fontWeight: 'bold', color: '#B05F5C' }}>01　滑卡选品</Text>
+                <Text style={{ fontSize: 18, lineHeight: 1.7, color: '#5A524C' }}>右滑加入、左滑跳过，指针位移超过 90px 才判定，避免误触与回弹。</Text>
+            </Box>
+            <Box style={{ flexDirection: 'column', gap: 10 }}>
+                <Text style={{ fontFamily: 'SimSun', fontSize: 20, fontWeight: 'bold', color: '#B05F5C' }}>02　候选排序</Text>
+                <Text style={{ fontSize: 18, lineHeight: 1.7, color: '#5A524C' }}>拿房间里的上装颜色当锚点：同色 86 分、无记录 50 分、当季再 +6。</Text>
+            </Box>
+            <Box style={{ flexDirection: 'column', gap: 10 }}>
+                <Text style={{ fontFamily: 'SimSun', fontSize: 20, fontWeight: 'bold', color: '#B05F5C' }}>03　翻页游标</Text>
+                <Text style={{ fontSize: 18, lineHeight: 1.7, color: '#5A524C' }}>游标是 base64 编码的「分数 : 主键」，按分倒序翻十页也不会重复或漏件。</Text>
+            </Box>
+            <Box style={{ flexDirection: 'column', gap: 10 }}>
+                <Text style={{ fontFamily: 'SimSun', fontSize: 20, fontWeight: 'bold', color: '#B05F5C' }}>04　合成导出</Text>
+                <Text style={{ fontSize: 18, lineHeight: 1.7, color: '#5A524C' }}>四个区各自 contain 等比缩放后圆角裁切，一次成图，直接存回衣帽间。</Text>
+            </Box>
+        </Box>
+
+    </Box>
+
+</Slide>

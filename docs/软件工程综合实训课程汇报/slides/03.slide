@@ -1,0 +1,59 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF', padding: 0 }}>
+  <Box style={{ width: 1280, height: 64, background: '#1E4FA8', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingLeft: 60, paddingRight: 60 }}>
+    <Text style={{ fontSize: 30, fontWeight: 'bold', color: '#FFFFFF' }}>项目概述：三大痛点与技术选型</Text>
+    <Text style={{ fontSize: 16, color: 'rgba(255,255,255,0.82)' }}>01 · 项目概述与需求分析</Text>
+  </Box>
+  <Box style={{ width: 1280, height: 576, padding: '20px 60px 0', flexDirection: 'column' }}>
+    <Box style={{ width: 1160, background: '#E8EFF8', padding: '12px 20px', flexDirection: 'row', alignItems: 'center', gap: 18 }}>
+      <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#1E4FA8' }}>项目定位</Text>
+      <Text style={{ fontSize: 19, color: '#1A2230' }}>面向女性用户的服饰购物与穿搭平台——用身材档案把尺码选对，用风格房间把搭配玩起来</Text>
+    </Box>
+    <Box style={{ width: 1160, flexDirection: 'row', gap: 24, marginTop: 20, height: 416 }}>
+      <Box style={{ width: 700, flexDirection: 'column', gap: 12 }}>
+        <Box style={{ flex: 1, border: '1px solid #D6DCE5', borderRadius: 4, padding: '12px 16px', flexDirection: 'row', alignItems: 'center', gap: 16 }}>
+          <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#1A2230', width: 120 }}>尺码不确定</Text>
+          <Text style={{ fontSize: 16, color: '#4A5568', lineHeight: 1.5, width: 240 }}>各品牌尺码表口径不一，线上选购退换货率高</Text>
+          <Text style={{ fontSize: 16, color: '#1E4FA8', lineHeight: 1.5, width: 264 }}>SKU 绑定结构化尺码规格，与身材档案逐维区间比对，输出推荐尺码与匹配度</Text>
+        </Box>
+        <Box style={{ flex: 1, border: '1px solid #D6DCE5', borderRadius: 4, padding: '12px 16px', flexDirection: 'row', alignItems: 'center', gap: 16 }}>
+          <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#1A2230', width: 120 }}>搭配决策慢</Text>
+          <Text style={{ fontSize: 16, color: '#4A5568', lineHeight: 1.5, width: 240 }}>看中单品不知道配什么，浏览决策链路长</Text>
+          <Text style={{ fontSize: 16, color: '#1E4FA8', lineHeight: 1.5, width: 264 }}>衣帽间按风格分房间，滑卡逐类搭配，候选按颜色协调度排序</Text>
+        </Box>
+        <Box style={{ flex: 1, border: '1px solid #D6DCE5', borderRadius: 4, padding: '12px 16px', flexDirection: 'row', alignItems: 'center', gap: 16 }}>
+          <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#1A2230', width: 120 }}>注册门槛</Text>
+          <Text style={{ fontSize: 16, color: '#4A5568', lineHeight: 1.5, width: 240 }}>决策前不想注册，「随便逛逛」的体验被打断</Text>
+          <Text style={{ fontSize: 16, color: '#1E4FA8', lineHeight: 1.5, width: 264 }}>游客凭 guestId 直接建房间、收藏、搭配，登录后自动合并数据</Text>
+        </Box>
+      </Box>
+      <Box style={{ width: 436, flexDirection: 'column' }}>
+        <Text style={{ fontSize: 22, fontWeight: 'bold', color: '#1A2230' }}>技术选型</Text>
+        <Table
+          style={{ width: 436, height: 308, marginTop: 10 }}
+          defaultTextStyle={{ fontSize: 16, color: '#1A2230' }}
+          defaultCellStyle={{ border: { left: { width: 1, color: '#D6DCE5' }, right: { width: 1, color: '#D6DCE5' }, top: { width: 1, color: '#D6DCE5' }, bottom: { width: 1, color: '#D6DCE5' } } }}
+          cells={[
+            [{ text: '后端', textStyle: { bold: true, color: '#1E4FA8' }, cellStyle: { background: { color: '#F7F9FC' } } }, 'Spring Boot 3.2.5 · JDK 17 · 三层架构'],
+            [{ text: '持久层', textStyle: { bold: true, color: '#1E4FA8' }, cellStyle: { background: { color: '#F7F9FC' } } }, 'MyBatis 3 注解式 Mapper'],
+            [{ text: '数据库', textStyle: { bold: true, color: '#1E4FA8' }, cellStyle: { background: { color: '#F7F9FC' } } }, 'MySQL 8.0 · utf8mb4'],
+            [{ text: '认证', textStyle: { bold: true, color: '#1E4FA8' }, cellStyle: { background: { color: '#F7F9FC' } } }, '自写 JWT（HS256）· HttpOnly Cookie'],
+            [{ text: '前端', textStyle: { bold: true, color: '#1E4FA8' }, cellStyle: { background: { color: '#F7F9FC' } } }, '原生 HTML/CSS/JS 多页 · 零构建'],
+            [{ text: '密码', textStyle: { bold: true, color: '#1E4FA8' }, cellStyle: { background: { color: '#F7F9FC' } } }, 'BCrypt（spring-security-crypto）'],
+          ]}
+        />
+        <Text style={{ fontSize: 15, color: '#4A5568', lineHeight: 1.5, marginTop: 8 }}>
+          技术约束：零第三方付费 API 与 API Key；图片本地存储；支付为模拟状态机；搭配预览为前端 Canvas 二维拼图
+        </Text>
+      </Box>
+    </Box>
+    <Box style={{ width: 1160, background: '#E8EFF8', padding: '12px 20px', marginTop: 20 }}>
+      <Text style={{ fontSize: 18, color: '#1A2230' }}>
+        核心思路：<span style={{ fontWeight: 'bold', color: '#1E4FA8' }}>把尺码选对</span>（身材档案 × 结构化尺码表）＋ <span style={{ fontWeight: 'bold', color: '#1E4FA8' }}>把搭配玩起来</span>（风格房间 × 滑卡 × 颜色协调）
+      </Text>
+    </Box>
+  </Box>
+  <Box style={{ position: 'absolute', top: 670, left: 60, width: 1160, flexDirection: 'row', justifyContent: 'space-between' }}>
+    <Text style={{ fontSize: 14, color: '#8B97A8' }}>女性服饰电商与智能穿搭衣帽间系统 · 课程汇报</Text>
+    <Text style={{ fontSize: 14, color: '#8B97A8' }}>03 / 16</Text>
+  </Box>
+</Slide>

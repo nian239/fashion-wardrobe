@@ -1,0 +1,100 @@
+server:
+  port: ${APP_PORT:8080}
+  shutdown: graceful
+  compression:
+    enabled: true
+
+spring:
+  application:
+    name: fashion-wardrobe
+  datasource:
+    # 真实 MySQL 8.0；createDatabaseIfNotExist 让首次启动自动创建库
+    url: ${DB_URL:jdbc:mysql://127.0.0.1:3306/fashion?createDatabaseIfNotExist=true&useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true&rewriteBatchedStatements=true}
+    driver-class-name: ${DB_DRIVER:com.mysql.cj.jdbc.Driver}
+    username: ${DB_USER:root}
+    password: ${DB_PASSWORD:root}
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+      connection-timeout: 5000
+      max-lifetime: 1800000
+      # 连接泄漏检测：超过该时长的连接未归还会被打日志，便于发现慢查询拖垮连接池
+      leak-detection-threshold: ${APP_HIKARI_LEAK_THRESHOLD_MS:60000}
+      pool-name: clo-hikari
+  sql:
+    init:
+      # 幂等建表：schema.sql 全部使用 CREATE TABLE IF NOT EXISTS
+      mode: always
+      schema-locations: classpath:schema.sql
+      encoding: UTF-8
+      continue-on-error: false
+  servlet:
+    multipart:
+      max-file-size: 8MB
+      max-request-size: 12MB
+  jackson:
+    default-property-inclusion: non_null
+    time-zone: Asia/Shanghai
+    date-format: yyyy-MM-dd HH:mm:ss
+  # AI 顾问：DeepSeek。**禁止明文 Key 进代码**，只从环境变量注入；
+  # 未注入时后端自动走纯规则兜底（离线可用），可用 APP_AI_REQUIRE_KEY=true 让生产缺 key 时启动即失败。
+  ai:
+    retry:
+      max-attempts: 1
+    deepseek:
+      api-key: ${DEEPSEEK_API_KEY:offline-no-key-configured}
+      base-url: ${DEEPSEEK_BASE_URL:https://api.deepseek.com}
+      chat:
+        options:
+          model: ${DEEPSEEK_MODEL:deepseek-chat}
+          temperature: 0.2
+          max-tokens: 600
+  lifecycle:
+    timeout-per-shutdown-phase: 20s
+
+mybatis:
+  configuration:
+    map-underscore-to-camel-case: true
+    default-enum-type-handler: org.apache.ibatis.type.EnumTypeHandler
+    jdbc-type-for-null: 'NULL'
+    # 单条 SQL 超时上限（秒）：避免慢查询长期占用连接
+    default-statement-timeout: ${APP_MYBATIS_STATEMENT_TIMEOUT:10}
+
+app:
+  upload-dir: ${APP_UPLOAD_DIR:./data/upload}
+  jwt:
+    # 生产必须通过环境变量注入，长度 < 32 字节启动直接失败
+    secret: ${APP_JWT_SECRET:fashion-wardrobe-dev-secret-key-please-change-32bytes}
+    # 访问令牌有效期（分钟）：默认 120，配合滑动续期
+    ttl-minutes: ${APP_JWT_TTL_MINUTES:120}
+    # 滑动续期阈值：剩余寿命低于该比例时自动下发新令牌（0 表示关闭）
+    renew-threshold-ratio: ${APP_JWT_RENEW_THRESHOLD:0.34}
+    issuer: fashion-wardrobe
+  cookie:
+    # 生产 HTTPS 置 true；本地 HTTP 调试保持 false
+    secure: ${APP_COOKIE_SECURE:false}
+    same-site: ${APP_COOKIE_SAME_SITE:Lax}
+  cors:
+    allowed-origins: ${APP_CORS_ORIGINS:http://localhost:8080,http://127.0.0.1:8080}
+  # 同源校验（CSRF 纵深防御）：有 Origin/Referer 时严格白名单；无 Origin 的非浏览器客户端放行
+  csrf:
+    enabled: ${APP_CSRF_ENABLED:true}
+  # 滑动窗口限流（阈值默认放宽，保证回归脚本与演示账号不被锁死）
+  rate-limit:
+    enabled: ${APP_RATE_LIMIT_ENABLED:true}
+    login-per-window: ${APP_RATE_LIMIT_LOGIN:120}
+    register-per-window: ${APP_RATE_LIMIT_REGISTER:60}
+    upload-per-window: ${APP_RATE_LIMIT_UPLOAD:120}
+    ai-chat-per-window: ${APP_RATE_LIMIT_AI_CHAT:40}
+    window-seconds: ${APP_RATE_LIMIT_WINDOW:300}
+  ai:
+    # 生产置 true：缺 DEEPSEEK_API_KEY 时启动直接失败；本地默认 false，走离线规则兜底
+    require-key: ${APP_AI_REQUIRE_KEY:false}
+
+logging:
+  level:
+    root: INFO
+    com.example.fashion: INFO
+    org.springframework.jdbc.core: WARN
+  pattern:
+    console: "%d{HH:mm:ss.SSS} %-5level [%X{requestId}] %logger{36} - %msg%n"

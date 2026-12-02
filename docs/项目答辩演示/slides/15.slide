@@ -1,0 +1,68 @@
+<Slide style={{ width: '1280px', height: '720px', padding: '60px', background: '#FAF6F1', fontFamily: 'Microsoft YaHei', display: 'flex', flexDirection: 'column' }}>
+
+    {/* 页眉 */}
+    <Box style={{ flexDirection: 'row', alignItems: 'center', height: 64, gap: 18 }}>
+        <Box style={{ width: 4, height: 44, borderRadius: 2, background: '#B05F5C' }} />
+        <Text style={{ fontFamily: 'SimSun', fontSize: 36, fontWeight: 'bold', color: '#2E2A27', flex: 1 }}>没做的写清去处，做不了的留好退路</Text>
+        <Text style={{ fontSize: 14, color: '#8A8078' }}>04 · 验证与交付　15 / 16</Text>
+    </Box>
+    <Box style={{ height: 1, background: '#E6DAD2', marginTop: 20 }} />
+
+    {/* 主体 */}
+    <Box style={{ flexDirection: 'row', gap: 40, flex: 1, marginTop: 30 }}>
+
+        {/* 左：预留表去处 */}
+        <Box style={{ width: 620, flexDirection: 'column' }}>
+            <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 10 }}>
+                <Box style={{ width: 8, height: 8, borderRadius: 4, background: '#B05F5C' }} />
+                <Text style={{ fontSize: 15, letterSpacing: 2, color: '#8A8078' }}>六张预留表，各有去处</Text>
+            </Box>
+
+            <Box style={{ flexDirection: 'row', alignItems: 'center', height: 84, borderBottom: '1px solid #E6DAD2' }}>
+                <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#2E2A27', width: 230 }}>outfit_post 等 2 张</Text>
+                <Text style={{ fontSize: 15, lineHeight: 1.7, color: '#5A524C', flex: 1 }}>社区：先接图片上传，再补内容审核</Text>
+            </Box>
+            <Box style={{ flexDirection: 'row', alignItems: 'center', height: 84, borderBottom: '1px solid #E6DAD2' }}>
+                <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#2E2A27', width: 230 }}>order_review</Text>
+                <Text style={{ fontSize: 15, lineHeight: 1.7, color: '#5A524C', flex: 1 }}>评价：挂订单完成态，完成 N 天后可评</Text>
+            </Box>
+            <Box style={{ flexDirection: 'row', alignItems: 'center', height: 84, borderBottom: '1px solid #E6DAD2' }}>
+                <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#2E2A27', width: 230 }}>notification</Text>
+                <Text style={{ fontSize: 15, lineHeight: 1.7, color: '#5A524C', flex: 1 }}>通知：站内信优先，短信需第三方资质</Text>
+            </Box>
+            <Box style={{ flexDirection: 'row', alignItems: 'center', height: 84, borderBottom: '1px solid #E6DAD2' }}>
+                <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#2E2A27', width: 230 }}>audit_record</Text>
+                <Text style={{ fontSize: 15, lineHeight: 1.7, color: '#5A524C', flex: 1 }}>审计：管理员的每次写操作留痕</Text>
+            </Box>
+            <Box style={{ flexDirection: 'row', alignItems: 'center', height: 84 }}>
+                <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#2E2A27', width: 230 }}>challenge_activity</Text>
+                <Text style={{ fontSize: 15, lineHeight: 1.7, color: '#5A524C', flex: 1 }}>活动：搭配挑战，依赖社区先成型</Text>
+            </Box>
+        </Box>
+
+        {/* 右：降级预案 */}
+        <Box style={{ flex: 1, flexDirection: 'column', gap: 20 }}>
+            <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+                <Box style={{ width: 8, height: 8, borderRadius: 4, background: '#C9B8AF' }} />
+                <Text style={{ fontSize: 15, letterSpacing: 2, color: '#8A8078' }}>三条降级线</Text>
+            </Box>
+
+            <Box style={{ background: '#FFFFFF', border: '1px solid #E6DAD2', borderRadius: 8, padding: 20, flexDirection: 'column', gap: 8 }}>
+                <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#2E2A27' }}>配色记录缺失</Text>
+                <Text style={{ fontSize: 15, lineHeight: 1.7, color: '#5A524C' }}>矩阵里查不到就给 50 分中性值，不抛异常、不阻断搭配</Text>
+            </Box>
+
+            <Box style={{ background: '#FFFFFF', border: '1px solid #E6DAD2', borderRadius: 8, padding: 20, flexDirection: 'column', gap: 8 }}>
+                <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#2E2A27' }}>身材档案不全</Text>
+                <Text style={{ fontSize: 15, lineHeight: 1.7, color: '#5A524C' }}>退回中间码并提示完善档案，不硬算出一个假精确</Text>
+            </Box>
+
+            <Box style={{ background: '#FFFFFF', border: '1px solid #E6DAD2', borderRadius: 8, padding: 20, flexDirection: 'column', gap: 8 }}>
+                <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#2E2A27' }}>图片要上云</Text>
+                <Text style={{ fontSize: 15, lineHeight: 1.7, color: '#5A524C' }}>换掉上传实现即可，业务层拿到的始终是同一个 URL</Text>
+            </Box>
+        </Box>
+
+    </Box>
+
+</Slide>

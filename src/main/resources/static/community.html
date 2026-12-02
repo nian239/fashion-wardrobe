@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>社区内容流 · 衣橱 CLOSET</title>
+  <link rel="stylesheet" href="/assets/css/app.css">
+  <link rel="stylesheet" href="/assets/css/inner-skin.css">
+  <link rel="stylesheet" href="/assets/css/pages.css">
+  <style>
+    .post-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+    .post-card { display: block; border: 1px solid var(--line-soft); border-radius: var(--r-md); box-shadow: var(--shadow-sm); background: var(--paper); color: inherit; text-decoration: none; overflow: hidden; transition: box-shadow .2s, transform .2s; }
+    .post-card:hover { box-shadow: var(--shadow-md); transform: translateY(-3px); } }
+    .post-card .pc-media { height: 150px; background: var(--rose-soft); display: flex; align-items: center; justify-content: center; color: var(--rose-deep); font-size: 28px; }
+    .post-card .pc-media img { width: 100%; height: 100%; object-fit: cover; }
+    .post-card .pc-body { padding: 12px 14px; }
+    .post-card .pc-title { font-size: 14px; font-weight: 500; margin-bottom: 8px; }
+    .post-card .pc-meta { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); }
+    .filter-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .filter-row select { min-width: 180px; }
+    .filter-row .spacer { flex: 1; }
+    .my-post { display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--line); padding: 10px 0; }
+    .my-post:last-child { border-bottom: 0; }
+    .product-picks { max-height: 190px; overflow: auto; border: 1px solid var(--line); padding: 10px; }
+    .creator-badge { display: inline-block; margin-left: 6px; padding: 1px 6px; border: 1px solid var(--rose); color: var(--rose-deep); font-size: 10px; }
+  </style>
+</head>
+<body>
+<div id="nav"></div>
+<main class="wrap">
+  <div class="page-head">
+    <div>
+      <div class="eyebrow">COMMUNITY</div>
+      <h1>社区内容流</h1>
+      <p>种草分享与搭配讨论按分区聚合；点赞和评论不进排行榜。</p>
+    </div>
+  </div>
+
+  <section class="card card-pad" style="margin-bottom:18px">
+    <div class="tabs" id="feedTabs">
+      <button class="on" type="button" data-tab="hot">热门</button>
+      <button type="button" data-tab="follow">关注分区</button>
+      <button type="button" data-tab="similar">相似身材</button>
+    </div>
+    <div class="filter-row">
+      <select class="input" id="zoneFilter" aria-label="分区筛选"><option value="">全部分区</option></select>
+      <div class="spacer"></div>
+      <button class="btn btn-rose btn-sm" type="button" id="btnCreatePost" hidden>发布帖子</button>
+      <button class="btn btn-ghost btn-sm" type="button" id="btnFromOutfit" hidden>一键转分享</button>
+    </div>
+  </section>
+
+  <div id="feedSummary" class="hint-line"></div>
+  <div id="feedList" class="post-grid" style="margin-top:12px"><div class="skeleton" style="height:160px"></div></div>
+
+  <section class="card card-pad" id="myPostPanel" hidden style="margin-top:24px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <h3 style="font-size:15px">我的帖子管理</h3>
+      <span class="hint-line" id="myPostCount"></span>
+    </div>
+    <div id="myPostList"><div class="empty">加载中…</div></div>
+  </section>
+</main>
+<div id="toast"></div>
+<script src="/assets/js/api.js"></script>
+<script src="/assets/js/ui.js"></script>
+<script>
+(async function () {
+  await UI.renderNav();
+  const role = await UI.role();
+  const isUser = role === 'USER';
+  const auditText = { PENDING: '待审核', APPROVED: '已通过', REJECTED: '已拒绝' };
+  let activeTab = 'hot';
+  let zones = [];
+  let productCache = null;
+
+  const zoneFilter = document.getElementById('zoneFilter');
+  const feedList = document.getElementById('feedList');
+
+  if (isUser) {
+    document.getElementById('btnCreatePost').hidden = false;
+    document.getElementById('btnFromOutfit').hidden = false;
+    document.getElementById('myPostPanel').hidden = false;
+    await loadMine();
+  }
+
+  try {
+    zones = await API.zones();
+    zones.forEach((z) => {
+      const opt = document.createElement('option');
+      opt.value = z.id;
+      opt.textContent = z.name;
+      zoneFilter.appendChild(opt);
+    });
+  } catch (e) { /* 分区不可用时仍可看全量内容流 */ }
+
+  document.querySelectorAll('#feedTabs button').forEach((btn) => {
+    btn.onclick = () => {
+      document.querySelectorAll('#feedTabs button').forEach((b) => b.classList.toggle('on', b === btn));
+      activeTab = btn.dataset.tab;
+      loadFeed();
+    };
+  });
+  zoneFilter.onchange = loadFeed;
+  document.getElementById('btnCreatePost').onclick = () => openPostModal(null);
+  document.getElementById('btnFromOutfit').onclick = openFromOutfitModal;
+  await loadFeed();
+
+  async function loadFeed() {
+    feedList.innerHTML = '<div class="skeleton" style="height:160px"></div>';
+    const zoneId = zoneFilter.value ? Number(zoneFilter.value) : null;
+    try {
+      const data = await API.communityFeed({ zoneId, tab: activeTab, page: 1, size: 20 });
+      const zoneMap = {};
+      (data.zones || []).forEach((z) => { zoneMap[z.zoneId] = z.postCount; });
+      document.getElementById('feedSummary').textContent = '共 ' + data.total + ' 条内容 · '
+        + (data.zones || []).map((z) => z.zoneName + ' ' + z.postCount).join(' / ');
+      if (!data.list || !data.list.length) {
+        feedList.innerHTML = '<div class="empty">'
+          + (data.reason === 'LOGIN_REQUIRED' ? '登录后查看你关注分区的帖子' :
+             data.reason === 'PROFILE_INCOMPLETE' ? '完善身材档案后查看相似内容流' : '这里还没有帖子') + '</div>';
+        return;
+      }
+      feedList.innerHTML = data.list.map((p) => `
+        <a class="post-card" href="/post.html?id=${p.id}" data-post-id="${p.id}">
+          <div class="pc-media">${p.coverUrl ? '<img src="' + UI.esc(p.coverUrl) + '" alt="">' : '✧'}</div>
+          <div class="pc-body">
+            <div class="pc-title">${UI.esc(p.title || '未命名帖子')}</div>
+            <div class="pc-meta"><span>${UI.esc(p.nicknameMasked || '用户***')}${p.creator ? '<span class="creator-badge" data-badge-code="CREATOR">种草姬</span>' : ''}</span><span>♥ ${p.likeCount || 0}</span></div>
+            <div class="pc-meta" style="margin-top:6px"><span>${UI.esc(p.zoneName || '未分区')}</span><span>${UI.esc(p.timeText || '')}</span></div>
+          </div>
+        </a>`).join('');
+    } catch (e) {
+      if (e && e.code === 40100) {
+        feedList.innerHTML = '<div class="empty">请先登录后再查看该内容流</div>';
+        return;
+      }
+      feedList.innerHTML = '<div class="empty">加载失败：' + UI.esc(e.message || '请稍后重试') + '</div>';
+    }
+  }
+
+  async function loadMine() {
+    try {
+      const data = await API.myCommunityPosts({ page: 1, size: 30 });
+      document.getElementById('myPostCount').textContent = '共 ' + data.total + ' 条';
+      if (!data.list.length) {
+        document.getElementById('myPostList').innerHTML = '<div class="empty">还没有发过帖子</div>';
+        return;
+      }
+      document.getElementById('myPostList').innerHTML = data.list.map((p) => `
+        <div class="my-post" data-mine-id="${p.id}">
+          <div>
+            <a href="/post.html?id=${p.id}">${UI.esc(p.title || '未命名帖子')}</a>
+            <span class="status-pill">${UI.esc(auditText[p.auditStatus] || p.auditStatus || '')}</span>
+            ${p.auditStatus === 'REJECTED' && p.rejectReason ? '<div class="hint-line">拒绝理由：' + UI.esc(p.rejectReason) + '</div>' : ''}
+          </div>
+          <div>
+            <button type="button" class="linkbtn" data-post-edit="${p.id}">编辑</button>
+            <button type="button" class="linkbtn" data-post-del="${p.id}">删除</button>
+          </div>
+        </div>`).join('');
+      document.querySelectorAll('[data-post-edit]').forEach((b) => {
+        b.onclick = () => openPostModal(Number(b.dataset.postEdit));
+      });
+      document.querySelectorAll('[data-post-del]').forEach((b) => {
+        b.onclick = async () => {
+          const ok = await UI.confirm('确定删除这条帖子？', '删除');
+          if (!ok) return;
+          try {
+            await API.deleteCommunityPost(Number(b.dataset.postDel));
+            UI.toast('帖子已删除');
+            await loadMine();
+            await loadFeed();
+          } catch (e) { UI.toast(e.message, 'error'); }
+        };
+      });
+    } catch (e) {
+      document.getElementById('myPostList').innerHTML = '<div class="empty">' + UI.esc(e.message || '加载失败') + '</div>';
+    }
+  }
+
+  async function ensureProducts() {
+    if (productCache) return productCache;
+    const data = await API.products({ status: 'ON_SALE', page: 1, size: 30 });
+    productCache = (data && data.list) || [];
+    return productCache;
+  }
+
+  async function openPostModal(postId) {
+    if (!isUser) { UI.toast('请先登录后再发帖', 'error'); return; }
+    let detail = null;
+    try {
+      if (postId) detail = await API.communityPost(postId);
+      await ensureProducts();
+    } catch (e) { UI.toast(e.message, 'error'); return; }
+    const checked = new Set((detail && detail.products || []).map((p) => p.id));
+    const zoneOptions = () => zones.map((z) =>
+      '<option value="' + z.id + '" ' + (detail && detail.zoneId === z.id ? 'selected' : '') + '>' + UI.esc(z.name) + '</option>').join('');
+    UI.modal(`
+      <h3>${postId ? '编辑帖子' : '发布帖子'}</h3>
+      <div class="field"><label>标题 *</label><input class="input" id="postTitle" maxlength="100" value="${UI.esc((detail && detail.title) || '')}" placeholder="一句话说清你的分享"></div>
+      <div class="field"><label>正文 *</label><textarea class="input" id="postContent" maxlength="1000" style="min-height:90px" placeholder="写下搭配思路 or 想讨论的问题">${UI.esc((detail && detail.content) || '')}</textarea></div>
+      <div class="field"><label>封面地址（可选，站内路径）</label><input class="input" id="postCover" value="${UI.esc((detail && detail.coverUrl) || '')}" placeholder="/upload/xxx.jpg"></div>
+      <div class="grid-2">
+        <div class="field"><label>类型</label>
+          <select class="input" id="postType">
+            <option value="SHARE" ${!detail || detail.postType === 'SHARE' ? 'selected' : ''}>种草分享</option>
+            <option value="DISCUSS" ${detail && detail.postType === 'DISCUSS' ? 'selected' : ''}>搭配讨论</option>
+          </select>
+        </div>
+        <div class="field"><label>分区（可选）</label>
+          <select class="input" id="postZone"><option value="">不关联分区</option>${zoneOptions()}</select>
+        </div>
+      </div>
+      <div class="field" id="productPickerWrap">
+        <label>拆解单品（SHARE 必选 1-8 件）</label>
+        <div class="product-picks" id="productPicker">
+          ${productCache.map((p) => '<label style="display:block;padding:3px 0"><input type="checkbox" data-product-id="' + p.id + '" ' + (checked.has(p.id) ? 'checked' : '') + '> ' + UI.esc(p.name) + '</label>').join('') || '暂无可选商品'}
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-ghost" type="button" id="postCancel">取消</button>
+        <button class="btn btn-rose" type="button" id="btnSubmitPost">${postId ? '保存修改' : '发布帖子'}</button>
+      </div>`, (mask) => {
+      const typeEl = mask.querySelector('#postType');
+      const picker = mask.querySelector('#productPickerWrap');
+      const sync = () => { picker.hidden = typeEl.value !== 'SHARE'; };
+      typeEl.onchange = sync;
+      sync();
+      mask.querySelector('#postCancel').onclick = UI.close;
+      mask.querySelector('#btnSubmitPost').onclick = async () => {
+        const type = typeEl.value;
+        const productIds = type === 'SHARE'
+          ? Array.from(mask.querySelectorAll('#productPicker input:checked')).map((el) => Number(el.dataset.productId))
+          : [];
+        const payload = {
+          title: mask.querySelector('#postTitle').value.trim(),
+          content: mask.querySelector('#postContent').value.trim(),
+          coverUrl: mask.querySelector('#postCover').value.trim() || null,
+          postType: type,
+          zoneId: mask.querySelector('#postZone').value ? Number(mask.querySelector('#postZone').value) : null,
+          productIds
+        };
+        const restore = UI.busy(mask.querySelector('#btnSubmitPost'), '提交中…');
+        try {
+          if (postId) await API.updateCommunityPost(postId, payload);
+          else await API.createCommunityPost(payload);
+          UI.close();
+          UI.toast(postId ? '帖子已更新' : '帖子已发布');
+          await loadFeed();
+          await loadMine();
+        } catch (e) { UI.handleApiError(e); } finally { restore(); }
+      };
+    });
+  }
+
+  async function openFromOutfitModal() {
+    if (!isUser) { UI.toast('请先登录后再分享', 'error'); return; }
+    let outfits;
+    try { outfits = await API.outfits(); } catch (e) { UI.toast(e.message, 'error'); return; }
+    if (!outfits || !outfits.length) {
+      UI.toast('还没有可分享的衣橱搭配', 'error');
+      return;
+    }
+    UI.modal(`
+      <h3>一键转分享</h3>
+      <p class="sub">把衣橱搭配与对应商品一键转成种草分享；无对应商品的衣物会自动跳过。</p>
+      <div class="field"><label>选择搭配</label>
+        <select class="input" id="outfitSelect">${outfits.map((o) => '<option value="' + o.id + '">' + UI.esc(o.outfitName || ('搭配 ' + o.id)) + '</option>').join('')}</select>
+      </div>
+      <div class="field"><label>关联分区（可选）</label>
+        <select class="input" id="outfitZone"><option value="">不关联分区</option>${zones.map((z) => '<option value="' + z.id + '">' + UI.esc(z.name) + '</option>').join('')}</select>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-ghost" type="button" id="outfitCancel">取消</button>
+        <button class="btn btn-rose" type="button" id="btnConfirmFromOutfit">转为分享帖</button>
+      </div>`, (mask) => {
+      mask.querySelector('#outfitCancel').onclick = UI.close;
+      mask.querySelector('#btnConfirmFromOutfit').onclick = async () => {
+        const outfitId = Number(mask.querySelector('#outfitSelect').value);
+        const zoneValue = mask.querySelector('#outfitZone').value;
+        try {
+          await API.createPostFromOutfit(outfitId, { zoneId: zoneValue ? Number(zoneValue) : null });
+          UI.close();
+          UI.toast('已转为分享帖');
+          await loadFeed();
+          await loadMine();
+        } catch (e) { UI.toast(e.message, 'error'); }
+      };
+    });
+  }
+})();
+</script>
+</body>
+</html>

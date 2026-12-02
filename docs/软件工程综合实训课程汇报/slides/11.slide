@@ -1,0 +1,59 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF', padding: 0 }}>
+  <Box style={{ width: 1280, height: 64, background: '#1E4FA8', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingLeft: 60, paddingRight: 60 }}>
+    <Text style={{ fontSize: 30, fontWeight: 'bold', color: '#FFFFFF' }}>关键实现②：订单状态机与并发安全</Text>
+    <Text style={{ fontSize: 16, color: 'rgba(255,255,255,0.82)' }}>03 · 详细设计与关键实现</Text>
+  </Box>
+  <Box style={{ width: 1280, height: 576, padding: '20px 60px 0', flexDirection: 'column' }}>
+    <Box style={{ width: 1160, background: '#E8EFF8', padding: '12px 20px', flexDirection: 'row', alignItems: 'center', gap: 18 }}>
+      <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#1E4FA8' }}>交易闭环</Text>
+      <Text style={{ fontSize: 19, color: '#1A2230' }}>乐观锁扣库存 + 状态迁移前置校验，双防线防超卖、防脏状态</Text>
+    </Box>
+    <Box style={{ width: 1160, flexDirection: 'row', gap: 24, marginTop: 16, height: 436 }}>
+      <Box style={{ width: 560, flexDirection: 'column', alignItems: 'center' }}>
+        <Image src="assets/order_state.png" style={{ width: 560, height: 269 }} />
+        <Text style={{ fontSize: 14, color: '#8B97A8', marginTop: 6 }}>图 6-1　订单状态机图（引自项目测试报告）</Text>
+        <Box style={{ width: 560, background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 4, padding: '12px 16px', marginTop: 12 }}>
+          <Text style={{ fontSize: 16, color: '#1A2230', lineHeight: 1.55 }}>
+            每步迁移均带 <span style={{ fontWeight: 'bold', color: '#1E4FA8' }}>WHERE status = 期望前置状态</span>；重复支付返回 40900；模拟支付回调任务约 5 秒推进 PAID → 待发货；取消订单自动回补库存
+          </Text>
+        </Box>
+      </Box>
+      <Box style={{ width: 576, flexDirection: 'column', alignItems: 'center' }}>
+        <svg width={576} height={290} viewBox='0 0 576 290'>
+          <defs>
+            <marker id='arr5' markerWidth='8' markerHeight='8' refX='7' refY='4' orient='auto'><path d='M0,0 L8,4 L0,8 z' fill='#1E4FA8' /></marker>
+          </defs>
+          <rect x='118' y='8' width='340' height='44' rx='4' fill='#FFFFFF' stroke='#1E4FA8' strokeWidth='1.5' />
+          <text x='288' y='36' textAnchor='middle' fontSize='15' fontFamily='Microsoft YaHei' fill='#1A2230'>① 下单请求：确定 SKU 与购买数量</text>
+          <rect x='118' y='74' width='340' height='44' rx='4' fill='#FFFFFF' stroke='#1E4FA8' strokeWidth='1.5' />
+          <text x='288' y='102' textAnchor='middle' fontSize='15' fontFamily='Microsoft YaHei' fill='#1A2230'>② 读取 SKU 当前库存与版本号</text>
+          <rect x='118' y='140' width='340' height='44' rx='4' fill='#FFFFFF' stroke='#1E4FA8' strokeWidth='1.5' />
+          <text x='288' y='162' textAnchor='middle' fontSize='15' fontFamily='Microsoft YaHei' fill='#1A2230'>③ UPDATE stock - 1, version + 1</text>
+          <text x='288' y='180' textAnchor='middle' fontSize='14' fontFamily='Microsoft YaHei' fill='#4A5568'>WHERE id = ? AND version = ?</text>
+          <rect x='118' y='206' width='340' height='44' rx='4' fill='#1E4FA8' />
+          <text x='288' y='234' textAnchor='middle' fontSize='15' fontWeight='bold' fontFamily='Microsoft YaHei' fill='#FFFFFF'>④ 更新成功 → 创建订单（待支付）</text>
+          <line x1='288' y1='54' x2='288' y2='70' stroke='#1E4FA8' strokeWidth='1.5' markerEnd='url(#arr5)' />
+          <line x1='288' y1='120' x2='288' y2='136' stroke='#1E4FA8' strokeWidth='1.5' markerEnd='url(#arr5)' />
+          <line x1='288' y1='186' x2='288' y2='202' stroke='#1E4FA8' strokeWidth='1.5' markerEnd='url(#arr5)' />
+          <path d='M458 162 L514 162 L514 96 L462 96' fill='none' stroke='#D9534F' strokeWidth='1.3' strokeDasharray='5,4' markerEnd='url(#arr5)' />
+          <text x='520' y='134' textAnchor='middle' fontSize='14' fontFamily='Microsoft YaHei' fill='#D9534F'>版本冲突</text>
+          <text x='520' y='154' textAnchor='middle' fontSize='14' fontFamily='Microsoft YaHei' fill='#D9534F'>重试 ≤3 次</text>
+        </svg>
+        <Box style={{ width: 576, background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 4, padding: '12px 16px', marginTop: 12 }}>
+          <Text style={{ fontSize: 16, color: '#1A2230', lineHeight: 1.55 }}>
+            扣库存用 <span style={{ fontWeight: 'bold', color: '#1E4FA8' }}>product_sku.version 做 CAS</span>：并发下只有一个请求能更新成功，失败方重试而不是阻塞
+          </Text>
+        </Box>
+      </Box>
+    </Box>
+    <Box style={{ width: 1160, background: '#E8EFF8', padding: '12px 20px', marginTop: 10 }}>
+      <Text style={{ fontSize: 18, color: '#1A2230' }}>
+        实测覆盖：下单 → 支付 → 重复支付拦截（40900）→ <span style={{ fontWeight: 'bold', color: '#1E4FA8' }}>他人订单不可见（40300）</span>，冒烟断言全部通过
+      </Text>
+    </Box>
+  </Box>
+  <Box style={{ position: 'absolute', top: 670, left: 60, width: 1160, flexDirection: 'row', justifyContent: 'space-between' }}>
+    <Text style={{ fontSize: 14, color: '#8B97A8' }}>女性服饰电商与智能穿搭衣帽间系统 · 课程汇报</Text>
+    <Text style={{ fontSize: 14, color: '#8B97A8' }}>11 / 16</Text>
+  </Box>
+</Slide>

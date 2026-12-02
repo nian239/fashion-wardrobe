@@ -1,0 +1,88 @@
+<Slide style={{ width: '1280px', height: '720px', padding: '60px', background: '#FAF6F1', fontFamily: 'Microsoft YaHei', display: 'flex', flexDirection: 'column' }}>
+
+    {/* 页眉 */}
+    <Box style={{ flexDirection: 'row', alignItems: 'center', height: 64, gap: 18 }}>
+        <Box style={{ width: 4, height: 44, borderRadius: 2, background: '#B05F5C' }} />
+        <Text style={{ fontFamily: 'SimSun', fontSize: 36, fontWeight: 'bold', color: '#2E2A27', flex: 1 }}>游客与用户，共用同一套表和同一份代码</Text>
+        <Text style={{ fontSize: 14, color: '#8A8078' }}>02 · 核心机制　09 / 16</Text>
+    </Box>
+    <Box style={{ height: 1, background: '#E6DAD2', marginTop: 20 }} />
+
+    {/* 主体 */}
+    <Box style={{ flexDirection: 'row', gap: 32, flex: 1, marginTop: 32 }}>
+
+        {/* 左：双身份字段 */}
+        <Box style={{ width: 700, height: 515, background: '#FFFFFF', border: '1px solid #E6DAD2', borderRadius: 8, padding: 28, flexDirection: 'column' }}>
+
+            <Text style={{ fontSize: 15, letterSpacing: 2, color: '#8A8078' }}>所有业务表都带这组字段</Text>
+
+            <Box style={{ flexDirection: 'row', gap: 14, marginTop: 16 }}>
+                <Box style={{ flex: 1, background: '#F2E7E0', borderRadius: 6, padding: 14 }}>
+                    <Text style={{ fontSize: 14, color: '#8A8078' }}>owner_type</Text>
+                    <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#7A3B39', marginTop: 6 }}>USER / GUEST</Text>
+                </Box>
+                <Box style={{ flex: 1, background: '#F2E7E0', borderRadius: 6, padding: 14 }}>
+                    <Text style={{ fontSize: 14, color: '#8A8078' }}>owner_id</Text>
+                    <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#7A3B39', marginTop: 6 }}>userId / guestId</Text>
+                </Box>
+            </Box>
+
+            <Box style={{ height: 1, background: '#E6DAD2', marginTop: 22, marginBottom: 6 }} />
+            <Text style={{ fontSize: 15, letterSpacing: 2, color: '#8A8078', marginBottom: 4 }}>挂在这组字段下的四张表</Text>
+
+            <Box style={{ flexDirection: 'row', alignItems: 'center', height: 74, borderBottom: '1px solid #F2E7E0' }}>
+                <Text style={{ fontSize: 17, fontWeight: 'bold', color: '#2E2A27', width: 210 }}>wardrobe_room</Text>
+                <Text style={{ fontSize: 16, color: '#5A524C', flex: 1 }}>房间：一个人的多套场景，通勤、约会、度假</Text>
+            </Box>
+            <Box style={{ flexDirection: 'row', alignItems: 'center', height: 74, borderBottom: '1px solid #F2E7E0' }}>
+                <Text style={{ fontSize: 17, fontWeight: 'bold', color: '#2E2A27', width: 210 }}>wardrobe_item</Text>
+                <Text style={{ fontSize: 16, color: '#5A524C', flex: 1 }}>单品：按上装、下装、包、配饰四类归档</Text>
+            </Box>
+            <Box style={{ flexDirection: 'row', alignItems: 'center', height: 74, borderBottom: '1px solid #F2E7E0' }}>
+                <Text style={{ fontSize: 17, fontWeight: 'bold', color: '#2E2A27', width: 210 }}>wardrobe_outfit</Text>
+                <Text style={{ fontSize: 16, color: '#5A524C', flex: 1 }}>搭配：四区成品图 + 配饰 ID 数组（JSON 存储）</Text>
+            </Box>
+            <Box style={{ flexDirection: 'row', alignItems: 'center', height: 74 }}>
+                <Text style={{ fontSize: 17, fontWeight: 'bold', color: '#2E2A27', width: 210 }}>user_wishlist</Text>
+                <Text style={{ fontSize: 16, color: '#5A524C', flex: 1 }}>收藏：按商品去重，迁移时跳过重复项</Text>
+            </Box>
+
+        </Box>
+
+        {/* 右：迁移顺序 */}
+        <Box style={{ flex: 1, flexDirection: 'column', justifyContent: 'space-between' }}>
+
+            <Box style={{ flexDirection: 'column', gap: 10 }}>
+                <Text style={{ fontSize: 15, letterSpacing: 2, color: '#8A8078' }}>登录那一刻按序迁移</Text>
+                <Box style={{ height: 1, background: '#E6DAD2', marginTop: 6 }} />
+            </Box>
+
+            <Box style={{ flexDirection: 'column', gap: 22 }}>
+                <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
+                    <Text style={{ fontFamily: 'SimSun', fontSize: 26, fontWeight: 'bold', color: '#B05F5C', width: 46 }}>01</Text>
+                    <Text style={{ fontSize: 20, color: '#2E2A27' }}>房间先落地</Text>
+                </Box>
+                <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
+                    <Text style={{ fontFamily: 'SimSun', fontSize: 26, fontWeight: 'bold', color: '#B05F5C', width: 46 }}>02</Text>
+                    <Text style={{ fontSize: 20, color: '#2E2A27' }}>单品跟着房间走</Text>
+                </Box>
+                <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
+                    <Text style={{ fontFamily: 'SimSun', fontSize: 26, fontWeight: 'bold', color: '#B05F5C', width: 46 }}>03</Text>
+                    <Text style={{ fontSize: 20, color: '#2E2A27' }}>搭配引用的 ID 才有效</Text>
+                </Box>
+                <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
+                    <Text style={{ fontFamily: 'SimSun', fontSize: 26, fontWeight: 'bold', color: '#B05F5C', width: 46 }}>04</Text>
+                    <Text style={{ fontSize: 20, color: '#2E2A27' }}>收藏最后合并去重</Text>
+                </Box>
+            </Box>
+
+            <Box style={{ background: '#F2E7E0', borderRadius: 8, padding: 18, flexDirection: 'column', gap: 8 }}>
+                <Text style={{ fontSize: 16, lineHeight: 1.7, color: '#7A3B39' }}>四步在同一个事务里；迁完才删游客残留</Text>
+                <Text style={{ fontSize: 14, lineHeight: 1.7, color: '#8A8078' }}>中间任何一步失败就整体回滚，不会留下半份数据</Text>
+            </Box>
+
+        </Box>
+
+    </Box>
+
+</Slide>

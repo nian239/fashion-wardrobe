@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>购物车 · 衣橱 CLOSET</title>
+  <link rel="stylesheet" href="/assets/css/app.css">
+  <link rel="stylesheet" href="/assets/css/inner-skin.css">
+  <style>
+    .cart-layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 26px; align-items: start; }
+    .cart-row { display: grid; grid-template-columns: 92px minmax(0, 1fr) auto; gap: 16px; padding: 16px 0; border-bottom: 1px solid var(--line); align-items: center; }
+    .cart-row:last-child { border-bottom: none; }
+    .cart-thumb { width: 92px; height: 115px; border-radius: var(--r-sm); overflow: hidden; background: #f1e9e0; }
+    .cart-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .qty { display: inline-flex; align-items: center; border: 1px solid var(--line); border-radius: var(--r-sm); overflow: hidden; }
+    .qty button { width: 30px; height: 30px; border: none; background: #fff; cursor: pointer; color: var(--ink-soft); }
+    .qty button:hover { background: #f5ede5; }
+    .qty span { min-width: 34px; text-align: center; font-size: 13px; }
+    .summary { position: sticky; top: calc(var(--nav-h) + 20px); }
+    .sum-row { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 10px; color: var(--ink-soft); }
+    .sum-total { font-size: 22px; color: var(--rose-deep); font-weight: 600; }
+    @media (max-width: 960px) { .cart-layout { grid-template-columns: 1fr; } .summary { position: static; } }
+  </style>
+  <link rel="stylesheet" href="/assets/css/pages.css">
+</head>
+<body>
+<div id="nav"></div>
+<main class="wrap">
+  <div class="page-head">
+    <div>
+      <div class="eyebrow">CHECKOUT</div>
+      <h1>购物车</h1>
+      <p id="cartMeta">正在加载…</p>
+    </div>
+  </div>
+  <div class="cart-layout">
+    <section class="card card-pad" id="cartList">
+      <div class="skeleton" style="height:120px;margin-bottom:12px"></div>
+      <div class="skeleton" style="height:120px"></div>
+    </section>
+    <aside class="card card-pad summary">
+      <div class="co-head"><span class="co-kicker">CHECKOUT</span><h3>确认订单</h3></div>
+      <div class="co-sec">
+        <div class="co-sec-title"><span class="co-num">01</span> 收货信息</div>
+        <div class="field"><label>选择收货地址</label>
+          <select class="input" id="addrSelect"><option value="">手动填写 / 未选择</option></select>
+        </div>
+        <div class="co-field-row">
+          <div class="field"><label>收货人</label><input class="input" id="rName" placeholder="姓名"></div>
+          <div class="field"><label>手机号</label><input class="input" id="rPhone" placeholder="11 位手机号"></div>
+        </div>
+        <div class="field"><label>收货地址</label><textarea class="input" id="rAddr" placeholder="省市区 + 详细地址" style="min-height:64px"></textarea></div>
+      </div>
+      <div class="co-sec">
+        <div class="co-sec-title"><span class="co-num">02</span> 费用明细</div>
+        <div class="sum-row"><span>商品件数</span><span id="sumCount">0</span></div>
+        <div class="sum-row"><span>商品金额</span><span id="sumAmount">¥0</span></div>
+        <div class="sum-row" id="discountRow" style="display:none"><span>满减优惠</span><span id="sumDiscount" style="color:var(--rose-deep)">-¥0</span></div>
+        <div id="savedBadge" class="saved-pill" style="display:none"></div>
+        <div id="tierHint" class="hint-line" style="margin:0 0 8px"></div>
+        <div class="sum-row co-total">
+          <span>应付合计</span><span class="sum-total" id="sumTotal">¥0</span>
+        </div>
+      </div>
+      <button class="btn btn-rose btn-block" id="btnSubmit">提交订单 · 模拟支付</button>
+      <p class="co-note">下单后进入「待付款」，支付为本地模拟状态机，不接入任何真实支付渠道。</p>
+    </aside>
+  </div>
+</main>
+
+<script src="/assets/js/api.js"></script>
+<script src="/assets/js/ui.js"></script>
+<script>
+(async function () {
+  await UI.renderNav();
+  const session = await UI.guard(['USER']);
+  if (!session) return;
+
+  const listEl = document.getElementById('cartList');
+  let cart = { items: [], totalAmount: 0, count: 0 };
+
+  async function load() {
+    try {
+      cart = await API.cart();
+      paint();
+    } catch (e) {
+      listEl.innerHTML = `<div class="empty">${UI.esc(e.message)}</div>`;
+    }
+  }
+
+  function paint() {
+    document.getElementById('cartMeta').textContent =
+      cart.items.length ? `共 ${cart.count} 件商品` : '购物车还是空的';
+    document.getElementById('sumCount').textContent = cart.count;
+    const subtotal = cart.subtotal != null ? cart.subtotal : cart.totalAmount;
+    const discount = cart.discount || 0;
+    document.getElementById('sumAmount').textContent = UI.money(subtotal);
+    document.getElementById('sumTotal').textContent = UI.money(cart.payable != null ? cart.payable : cart.totalAmount);
+    document.getElementById('discountRow').style.display = discount > 0 ? 'flex' : 'none';
+    document.getElementById('sumDiscount').textContent = '-' + UI.money(discount);
+    const saved = document.getElementById('savedBadge');
+    saved.textContent = cart.savedText || '';
+    saved.style.display = cart.savedText ? 'inline-block' : 'none';
+    document.getElementById('tierHint').textContent = cart.nextTierHint || '';
+    document.getElementById('btnSubmit').disabled = !cart.items.length;
+
+    if (!cart.items.length) {
+      listEl.innerHTML = `<div class="empty">购物车是空的<br><a href="/index.html" style="color:var(--rose)">去逛逛 →</a></div>`;
+      return;
+    }
+
+    listEl.innerHTML = cart.items.map((it) => `
+      <div class="cart-row" data-id="${it.id}">
+        <div class="cart-thumb"><img src="${UI.esc(it.imageUrl)}" alt=""></div>
+        <div class="cr-info">
+          <a class="cr-name" href="/product.html?id=${it.productId}">${UI.esc(it.productName)}</a>
+          <div class="cr-meta">尺码 ${UI.esc(it.sizeLabel)} <span class="cr-dot">·</span> 库存 ${it.stock}</div>
+          <div class="cr-price">${UI.money(it.price)}</div>
+        </div>
+        <div class="cr-side">
+          <div class="qty">
+            <button data-act="minus">−</button><span>${it.quantity}</span><button data-act="plus">＋</button>
+          </div>
+          <button class="cr-del" data-act="del">移除</button>
+        </div>
+      </div>`).join('');
+
+    listEl.querySelectorAll('.cart-row').forEach((row) => {
+      const id = Number(row.dataset.id);
+      const item = cart.items.find((i) => i.id === id);
+      row.querySelector('[data-act="minus"]').onclick = () => changeQty(item, item.quantity - 1);
+      row.querySelector('[data-act="plus"]').onclick = () => changeQty(item, item.quantity + 1);
+      row.querySelector('[data-act="del"]').onclick = async () => {
+        try { await API.removeCart(id); await load(); UI.loadCartBadge(); UI.toast('已移除'); }
+        catch (e) { UI.toast(e.message, 'error'); }
+      };
+    });
+  }
+
+  async function changeQty(item, qty) {
+    if (qty < 1) { UI.toast('数量至少 1 件', 'error'); return; }
+    try {
+      await API.updateCart(item.id, qty);
+      await load();
+      UI.loadCartBadge();
+    } catch (e) { UI.toast(e.message, 'error'); }
+  }
+
+  // 幂等键：同一次下单动作（含用户重试）复用同一个 key，服务端据此去重，避免重复下单
+  let orderIdemKey = API.idempotencyKey();
+  document.getElementById('btnSubmit').onclick = async () => {
+    const name = document.getElementById('rName').value.trim();
+    const phone = document.getElementById('rPhone').value.trim();
+    const addr = document.getElementById('rAddr').value.trim();
+    if (!name || !phone || !addr) { UI.toast('请完整填写收货信息', 'error'); return; }
+    if (!/^1\d{10}$/.test(phone)) { UI.toast('手机号格式不正确', 'error'); return; }
+
+    const btn = document.getElementById('btnSubmit');
+    btn.disabled = true;
+    btn.textContent = '提交中…';
+    try {
+      const orders = await API.createOrder({ receiverName: name, receiverPhone: phone, receiverAddress: addr },
+        { idempotencyKey: orderIdemKey });
+      orderIdemKey = API.idempotencyKey();
+      UI.toast(`已生成 ${orders.length} 张订单，去支付吧`);
+      setTimeout(() => location.href = '/orders.html', 700);
+    } catch (e) {
+      UI.handleApiError(e);
+      btn.disabled = false;
+      btn.textContent = '提交订单（模拟支付）';
+    }
+  };
+
+  /* 地址簿一键回填：保留手动填写路径，地址接口失败时静默降级 */
+  function fillAddress(a) {
+    document.getElementById('rName').value = a.receiver || '';
+    document.getElementById('rPhone').value = a.phone || '';
+    document.getElementById('rAddr').value = a.fullAddress || a.detail || '';
+  }
+
+  async function loadAddresses() {
+    const sel = document.getElementById('addrSelect');
+    try {
+      const data = await API.addresses();
+      const list = (data && data.list) || [];
+      sel.innerHTML = '<option value="">手动填写 / 未选择</option>' + list.map((a) => `
+        <option value="${a.id}" ${a.isDefault ? 'selected' : ''}>
+          ${a.isDefault ? '【默认】' : ''}${UI.esc(a.receiver)} ${UI.esc(a.phone)} · ${UI.esc(a.fullAddress || a.detail)}
+        </option>`).join('');
+      const def = list.find((a) => a.isDefault);
+      if (def) fillAddress(def);
+      sel.onchange = () => {
+        const a = list.find((x) => x.id === Number(sel.value));
+        if (a) fillAddress(a);
+      };
+    } catch (e) { /* 地址簿不可用时保留手动填写，不打扰下单 */ }
+  }
+
+  await loadAddresses();
+  await load();
+})();
+</script>
+</body>
+</html>

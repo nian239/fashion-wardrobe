@@ -1,0 +1,64 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF', padding: 0 }}>
+  <Box style={{ width: 1280, height: 64, background: '#1E4FA8', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingLeft: 60, paddingRight: 60 }}>
+    <Text style={{ fontSize: 30, fontWeight: 'bold', color: '#FFFFFF' }}>关键实现①：游客身份与登录数据合并</Text>
+    <Text style={{ fontSize: 16, color: 'rgba(255,255,255,0.82)' }}>03 · 详细设计与关键实现</Text>
+  </Box>
+  <Box style={{ width: 1280, height: 576, padding: '20px 60px 0', flexDirection: 'column' }}>
+    <Box style={{ width: 1160, background: '#E8EFF8', padding: '12px 20px', flexDirection: 'row', alignItems: 'center', gap: 18 }}>
+      <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#1E4FA8' }}>guestId 合并</Text>
+      <Text style={{ fontSize: 19, color: '#1A2230' }}>游客免注册体验全流程，登录后数据无损迁移到正式账号</Text>
+    </Box>
+    <Box style={{ width: 1160, marginTop: 16 }}>
+      <svg width={1160} height={210} viewBox='0 0 1160 210'>
+        <defs>
+          <marker id='arr4' markerWidth='8' markerHeight='8' refX='7' refY='4' orient='auto'><path d='M0,0 L8,4 L0,8 z' fill='#1E4FA8' /></marker>
+        </defs>
+        <rect x='20' y='30' width='215' height='70' rx='4' fill='#FFFFFF' stroke='#1E4FA8' strokeWidth='1.5' />
+        <text x='127' y='58' textAnchor='middle' fontSize='16' fontWeight='bold' fontFamily='Microsoft YaHei' fill='#1A2230'>游客体验</text>
+        <text x='127' y='82' textAnchor='middle' fontSize='14' fontFamily='Microsoft YaHei' fill='#4A5568'>guestId Cookie 标识会话</text>
+        <rect x='275' y='30' width='215' height='70' rx='4' fill='#FFFFFF' stroke='#1E4FA8' strokeWidth='1.5' />
+        <text x='382' y='58' textAnchor='middle' fontSize='16' fontWeight='bold' fontFamily='Microsoft YaHei' fill='#1A2230'>登录成功</text>
+        <text x='382' y='82' textAnchor='middle' fontSize='14' fontFamily='Microsoft YaHei' fill='#4A5568'>拦截器解析 guestId</text>
+        <rect x='530' y='30' width='240' height='70' rx='4' fill='#1E4FA8' />
+        <text x='650' y='58' textAnchor='middle' fontSize='16' fontWeight='bold' fontFamily='Microsoft YaHei' fill='#FFFFFF'>事务开始 · 按序合并</text>
+        <text x='650' y='82' textAnchor='middle' fontSize='14' fontFamily='Microsoft YaHei' fill='#FFFFFF'>房间 → 衣物 → 搭配 → 收藏</text>
+        <rect x='810' y='30' width='170' height='70' rx='4' fill='#FFFFFF' stroke='#1E4FA8' strokeWidth='1.5' />
+        <text x='895' y='58' textAnchor='middle' fontSize='16' fontWeight='bold' fontFamily='Microsoft YaHei' fill='#1A2230'>收藏去重</text>
+        <text x='895' y='82' textAnchor='middle' fontSize='14' fontFamily='Microsoft YaHei' fill='#4A5568'>NOT EXISTS 跳过重复</text>
+        <rect x='1020' y='30' width='120' height='70' rx='4' fill='#FFFFFF' stroke='#1E4FA8' strokeWidth='1.5' />
+        <text x='1080' y='58' textAnchor='middle' fontSize='16' fontWeight='bold' fontFamily='Microsoft YaHei' fill='#1A2230'>清理会话</text>
+        <text x='1080' y='82' textAnchor='middle' fontSize='14' fontFamily='Microsoft YaHei' fill='#4A5568'>标记合并去向</text>
+        <line x1='237' y1='65' x2='271' y2='65' stroke='#1E4FA8' strokeWidth='1.5' markerEnd='url(#arr4)' />
+        <line x1='492' y1='65' x2='526' y2='65' stroke='#1E4FA8' strokeWidth='1.5' markerEnd='url(#arr4)' />
+        <line x1='772' y1='65' x2='806' y2='65' stroke='#1E4FA8' strokeWidth='1.5' markerEnd='url(#arr4)' />
+        <line x1='982' y1='65' x2='1016' y2='65' stroke='#1E4FA8' strokeWidth='1.5' markerEnd='url(#arr4)' />
+        <rect x='530' y='140' width='360' height='44' rx='4' fill='#F7F9FC' stroke='#D6DCE5' />
+        <text x='710' y='167' textAnchor='middle' fontSize='15' fontFamily='Microsoft YaHei' fill='#4A5568'>合并完成：事务提交，返回 merged 统计（rooms / items / outfits / wishlist）</text>
+        <path d='M1080 102 L1080 162 L894 162' fill='none' stroke='#8B97A8' strokeWidth='1.2' strokeDasharray='5,4' markerEnd='url(#arr4)' />
+      </svg>
+    </Box>
+    <Box style={{ width: 1160, flexDirection: 'row', gap: 16, marginTop: 16, height: 148 }}>
+      <Box style={{ flex: 1, border: '1px solid #D6DCE5', borderRadius: 4, padding: '14px 18px', flexDirection: 'column', justifyContent: 'center', gap: 8 }}>
+        <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#1E4FA8' }}>单事务一致性</Text>
+        <Text style={{ fontSize: 16, color: '#4A5568', lineHeight: 1.55 }}>四类数据在一个事务内按序迁移，任一步失败整体回滚，不出现「半合并」状态</Text>
+      </Box>
+      <Box style={{ flex: 1, border: '1px solid #D6DCE5', borderRadius: 4, padding: '14px 18px', flexDirection: 'column', justifyContent: 'center', gap: 8 }}>
+        <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#1E4FA8' }}>去重防冲突</Text>
+        <Text style={{ fontSize: 16, color: '#4A5568', lineHeight: 1.55 }}>收藏合并用 NOT EXISTS 子查询跳过重复项，避免唯一键冲突导致整体回滚</Text>
+      </Box>
+      <Box style={{ flex: 1, border: '1px solid #D6DCE5', borderRadius: 4, padding: '14px 18px', flexDirection: 'column', justifyContent: 'center', gap: 8 }}>
+        <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#1E4FA8' }}>端到端可验证</Text>
+        <Text style={{ fontSize: 16, color: '#4A5568', lineHeight: 1.55 }}>冒烟用例 S8 实测：合并后 merged.rooms = 1，用户房间总数 ≥ 2</Text>
+      </Box>
+    </Box>
+    <Box style={{ width: 1160, background: '#E8EFF8', padding: '12px 20px', marginTop: 14 }}>
+      <Text style={{ fontSize: 18, color: '#1A2230' }}>
+        数据隔离基础：衣帽间 / 收藏按 <span style={{ fontWeight: 'bold', color: '#1E4FA8' }}>owner_type（USER / GUEST）+ owner_id</span> 双条件归属
+      </Text>
+    </Box>
+  </Box>
+  <Box style={{ position: 'absolute', top: 670, left: 60, width: 1160, flexDirection: 'row', justifyContent: 'space-between' }}>
+    <Text style={{ fontSize: 14, color: '#8B97A8' }}>女性服饰电商与智能穿搭衣帽间系统 · 课程汇报</Text>
+    <Text style={{ fontSize: 14, color: '#8B97A8' }}>10 / 16</Text>
+  </Box>
+</Slide>

@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>个人中心 · 衣橱 CLOSET</title>
+  <link rel="stylesheet" href="/assets/css/app.css">
+  <link rel="stylesheet" href="/assets/css/inner-skin.css">
+  <style>
+    /* ---------- 个人资料横幅 ---------- */
+    .pc-hero { display: flex; align-items: center; gap: 20px; margin-bottom: 22px; }
+    .pc-avatar {
+      width: 66px; height: 66px; border-radius: 50%; flex: none;
+      background: var(--rose-grad); color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--serif); font-size: 27px; font-weight: 700;
+      box-shadow: 0 8px 22px rgba(156,72,61,.24);
+      cursor: pointer; overflow: hidden; position: relative;
+    }
+    .pc-avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+    .pc-avatar small { position: absolute; bottom: 0; left: 0; right: 0; font-size: 10px; text-align: center; background: rgba(0,0,0,.32); }
+    .pc-identity { flex: 1; min-width: 0; }
+    .pc-name {
+      font-family: var(--serif); font-size: 25px; font-weight: 700;
+      margin: 0 0 6px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    }
+    .pc-meta { font-size: 12.5px; color: var(--muted); margin: 0; letter-spacing: .02em; }
+    .pc-hero .pc-edit { flex: none; }
+
+    /* ---------- 数据速览 ---------- */
+    .pc-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 24px; }
+    .pc-stat {
+      border: 1px solid var(--line-soft); border-radius: var(--r-md);
+      background: var(--paper); box-shadow: var(--shadow-sm);
+      padding: 18px 18px 16px; text-align: left; cursor: pointer;
+      transition: box-shadow .18s, transform .18s, border-color .18s;
+    }
+    .pc-stat:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); border-color: var(--rose-soft); }
+    .pc-stat b {
+      display: block; font-family: var(--serif); font-size: 27px; font-weight: 700;
+      color: var(--ink); line-height: 1.1; font-variant-numeric: tabular-nums;
+    }
+    .pc-stat small { display: block; font-size: 12px; color: var(--muted); margin-top: 5px; }
+    .pc-stat.pc-stat-alert b { color: var(--rose-deep); }
+
+    /* ---------- tabs ---------- */
+    .tabs { display: flex; gap: 8px; margin-bottom: 22px; flex-wrap: wrap; }
+    .tabs button {
+      padding: 9px 16px; border-radius: 999px; border: 1px solid var(--line);
+      background: transparent; cursor: pointer; font-size: 13px; color: var(--ink-soft);
+      transition: color .16s, border-color .16s, background .16s, box-shadow .16s;
+    }
+    .tabs button:hover { border-color: var(--rose); color: var(--rose-deep); }
+    .tabs button.on {
+      background: var(--rose-grad); color: #fff; border-color: transparent;
+      box-shadow: 0 6px 16px rgba(156,72,61,.22);
+    }
+    .panel { display: none; }
+    .panel.on { display: block; }
+
+    /* ---------- 身材档案 ---------- */
+    .pref-group { display: flex; gap: 10px; }
+    .pref { flex: 1; border: 1px solid var(--line); border-radius: var(--r-sm); padding: 12px; text-align: center; cursor: pointer; transition: all .16s; }
+    .pref.on { border-color: var(--rose); background: var(--rose-soft); }
+    .pref b { display: block; font-size: 13px; }
+    .pref small { color: var(--muted); font-size: 11px; }
+
+    /* ---------- 收藏 / 地址 ---------- */
+    .wish-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 16px; }
+    .wish-card { border: 1px solid var(--line-soft); border-radius: var(--r-md); overflow: hidden; background: var(--paper); box-shadow: var(--shadow-sm); }
+    .wish-card img { width: 100%; aspect-ratio: 4/5; object-fit: cover; }
+    .wish-card .wc-body { padding: 10px 12px; }
+    .hint-line { font-size: 12px; color: var(--muted); margin-top: 10px; }
+    .addr-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
+    .addr-card { border: 1px solid var(--line-soft); border-radius: var(--r-md); padding: 14px 16px; background: var(--paper); box-shadow: var(--shadow-sm); }
+    .addr-card.is-default { border-color: var(--rose); background: var(--rose-soft); }
+    .addr-card .addr-name { font-size: 14px; font-weight: 500; }
+    .addr-card .addr-detail { font-size: 12px; color: var(--ink-soft); margin-top: 6px; line-height: 1.6; }
+    .addr-card .addr-ops { display: flex; gap: 12px; margin-top: 12px; flex-wrap: wrap; }
+
+    /* ---------- 我的订单 ---------- */
+    .order-filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .order-filters .chip {
+      padding: 7px 15px; border-radius: 999px; border: 1px solid var(--line);
+      background: transparent; cursor: pointer; font-size: 12.5px; color: var(--ink-soft); transition: .16s;
+    }
+    .order-filters .chip:hover { border-color: var(--rose); color: var(--rose-deep); }
+    .order-filters .chip.on { background: var(--rose-soft); border-color: var(--rose); color: var(--rose-deep); font-weight: 600; }
+    .pc-order {
+      border: 1px solid var(--line-soft); border-radius: var(--r-md);
+      padding: 16px 18px; margin-bottom: 12px; background: var(--paper); box-shadow: var(--shadow-sm);
+      transition: box-shadow .18s;
+    }
+    .pc-order:hover { box-shadow: var(--shadow-md); }
+    .pc-order-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; font-size: 12px; color: var(--muted); flex-wrap: wrap; }
+    .pc-order-head .oh-no { font-variant-numeric: tabular-nums; letter-spacing: .02em; }
+    .pc-order-body { display: flex; align-items: center; gap: 14px; }
+    .pc-order-thumbs { display: flex; gap: 8px; flex: none; }
+    .pc-order-thumbs img { width: 48px; height: 60px; object-fit: cover; border-radius: 8px; background: #f1e9e0; }
+    .pc-order-summary { flex: 1; min-width: 0; font-size: 13px; line-height: 1.7; color: var(--ink-soft); }
+    .pc-order-summary b { font-family: var(--serif); font-size: 15px; color: var(--rose-deep); }
+    .pc-order-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
+
+    /* ---------- 账号设置 ---------- */
+    .settings-card { max-width: 480px; }
+
+    @media (max-width: 720px) {
+      .pc-stats { grid-template-columns: repeat(2, 1fr); }
+      .pc-hero { flex-wrap: wrap; }
+      .pc-order-body { flex-direction: column; align-items: flex-start; }
+    }
+    @media (max-width: 480px) {
+      .pc-stats { grid-template-columns: 1fr 1fr; gap: 10px; }
+      .pc-name { font-size: 22px; }
+    }
+  </style>
+  <link rel="stylesheet" href="/assets/css/pages.css">
+</head>
+<body>
+<div id="nav"></div>
+<main class="wrap">
+  <!-- 个人资料横幅 -->
+  <section class="card card-pad pc-hero">
+    <div class="pc-avatar" id="pcAvatar" title="点击更换头像">我</div>
+    <input type="file" id="pcAvatarFile" accept="image/jpeg,image/png,image/webp" hidden>
+    <div class="pc-identity">
+      <h1 class="pc-name"><span id="pcName">加载中…</span></h1>
+      <p class="pc-meta" id="pcMeta">正在读取账号信息…</p>
+    </div>
+    <button class="btn btn-ghost btn-sm pc-edit" id="btnEditProfile">编辑资料</button>
+  </section>
+
+  <!-- 数据速览 -->
+  <div class="pc-stats">
+    <button class="pc-stat" data-goto="orders"><b id="statOrders">-</b><small>我的订单</small></button>
+    <button class="pc-stat" data-goto="wish"><b id="statWish">-</b><small>收藏单品</small></button>
+    <button class="pc-stat" data-goto="history"><b id="statHistory">-</b><small>浏览足迹</small></button>
+    <button class="pc-stat" data-goto="badges"><b id="statBadges">-</b><small>已获徽章</small></button>
+  </div>
+
+  <div class="tabs">
+    <button class="on" data-panel="orders">我的订单</button>
+    <button data-panel="body">身材档案</button>
+    <button data-panel="wish">我的收藏</button>
+    <button data-panel="address">收货地址</button>
+    <button data-panel="history">浏览足迹</button>
+    <button data-panel="posts">我的发帖</button>
+    <button data-panel="badges">徽章墙</button>
+    <button data-panel="settings">账号设置</button>
+  </div>
+
+  <!-- 我的订单 -->
+  <section class="panel on" id="panel-orders">
+    <div class="card card-pad">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;flex-wrap:wrap">
+        <h3 style="font-size:15px;margin:0">我的订单</h3>
+        <a class="btn btn-ghost btn-sm" href="/orders.html">全部订单 / 售后 →</a>
+      </div>
+      <div class="order-filters" id="orderFilters">
+        <button class="chip on" data-status="">全部</button>
+        <button class="chip" data-status="PENDING_PAYMENT">待付款</button>
+        <button class="chip" data-status="PENDING_SHIPMENT">待发货</button>
+        <button class="chip" data-status="SHIPPED">待收货</button>
+        <button class="chip" data-status="COMPLETED">已完成</button>
+      </div>
+      <div id="orderBox"><div class="empty">加载中…</div></div>
+    </div>
+  </section>
+
+  <!-- 身材档案 -->
+  <section class="panel" id="panel-body">
+    <div class="card card-pad">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px">
+        <h3 style="font-size:15px;margin:0">基础尺寸（cm / kg）</h3>
+        <span id="completeTag" class="status-pill">未填写</span>
+      </div>
+      <div class="grid-3">
+        <div class="field"><label>身高</label><input class="input" id="height" type="number" step="0.1" placeholder="165"></div>
+        <div class="field"><label>体重</label><input class="input" id="weight" type="number" step="0.1" placeholder="52"></div>
+        <div class="field"><label>肩宽</label><input class="input" id="shoulder" type="number" step="0.1" placeholder="37"></div>
+        <div class="field"><label>胸围</label><input class="input" id="bust" type="number" step="0.1" placeholder="86"></div>
+        <div class="field"><label>腰围</label><input class="input" id="waist" type="number" step="0.1" placeholder="66"></div>
+        <div class="field"><label>臀围</label><input class="input" id="hip" type="number" step="0.1" placeholder="90"></div>
+      </div>
+      <div class="field">
+        <label>体型（自选，用于文案与后续体型推荐）</label>
+        <select class="input" id="bodyType">
+          <option value="">未选择</option>
+          <option value="HOURGLASS">沙漏型 · 胸臀接近、腰细</option>
+          <option value="PEAR">梨型 · 臀胯偏宽</option>
+          <option value="APPLE">苹果型 · 腰腹偏丰满</option>
+          <option value="RECTANGLE">直筒型 · 三围差异小</option>
+          <option value="INVERTED_TRIANGLE">倒三角 · 肩背偏宽</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>穿着偏好（影响第二层加权）</label>
+        <div class="pref-group" id="prefGroup">
+          <div class="pref" data-pref="LOOSE"><b>宽松</b><small>偏大一码更舒服</small></div>
+          <div class="pref on" data-pref="FIT"><b>正常</b><small>按标准尺码</small></div>
+          <div class="pref" data-pref="TIGHT"><b>修身</b><small>贴身显线条</small></div>
+        </div>
+      </div>
+      <div style="display:flex;gap:12px;align-items:center;margin-top:20px;flex-wrap:wrap">
+        <button class="btn btn-rose" id="btnSave">保存档案</button>
+        <span class="hint-line">胸/腰/臀三项齐全才会启用精准推荐，否则降级为通用推荐</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 我的收藏 -->
+  <section class="panel" id="panel-wish">
+    <div class="card card-pad">
+      <h3 style="font-size:15px;margin-bottom:16px">我的收藏</h3>
+      <div id="wishBox"><div class="empty">加载中…</div></div>
+      <p class="hint-line">「收藏」与「衣帽间衣物」是两张独立的表：同一件衣服可以既收藏又想搭配，互不影响。</p>
+    </div>
+  </section>
+
+  <!-- 收货地址 -->
+  <section class="panel" id="panel-address">
+    <div class="card card-pad">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px">
+        <h3 style="font-size:15px;margin:0">收货地址</h3>
+        <button class="btn btn-rose btn-sm" id="btnAddAddr">新增地址</button>
+      </div>
+      <div id="addrBox"><div class="empty">加载中…</div></div>
+      <p class="hint-line">最多保存 10 个地址；设为默认后，购物车结算会自动选中它。</p>
+    </div>
+  </section>
+
+  <!-- 浏览足迹 -->
+  <section class="panel" id="panel-history">
+    <div class="card card-pad">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px">
+        <h3 style="font-size:15px;margin:0">浏览足迹</h3>
+        <button class="btn btn-ghost btn-sm" id="btnClearHistory">清空足迹</button>
+      </div>
+      <div id="historyBox"><div class="empty">加载中…</div></div>
+    </div>
+  </section>
+
+  <!-- 我的发帖 -->
+  <section class="panel" id="panel-posts">
+    <div class="card card-pad">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px">
+        <h3 style="font-size:15px;margin:0">我的发帖</h3>
+        <a class="btn btn-ghost btn-sm" href="/community.html">去社区</a>
+      </div>
+      <div id="myCommunityList"><div class="empty">加载中…</div></div>
+    </div>
+  </section>
+
+  <!-- 徽章墙 -->
+  <section class="panel" id="panel-badges">
+    <div class="card card-pad">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px">
+        <h3 style="font-size:15px;margin:0">徽章墙 · 图鉴收集</h3>
+        <span id="badgeSummary" style="font-size:12px;color:var(--muted)"></span>
+      </div>
+      <div id="badgeWall"><div class="empty">加载中…</div></div>
+      <h4 style="font-size:14px;margin:20px 0 10px">全量图鉴</h4>
+      <div id="badgeCatalog"><div class="empty">加载中…</div></div>
+    </div>
+  </section>
+
+  <!-- 账号设置 -->
+  <section class="panel" id="panel-settings">
+    <div class="card card-pad settings-card">
+      <h3 style="font-size:15px;margin-bottom:4px">账号设置</h3>
+      <p class="hint-line" style="margin:0 0 18px">修改昵称与手机号，保存后立即生效。</p>
+      <div class="field"><label>昵称</label><input class="input" id="setNickname" maxlength="20" placeholder="怎么称呼你"></div>
+      <div class="field"><label>手机号</label><input class="input" id="setPhone" maxlength="11" placeholder="11 位手机号"></div>
+      <button class="btn btn-rose" id="btnSaveProfile">保存修改</button>
+    </div>
+  </section>
+</main>
+
+<script src="/assets/js/api.js"></script>
+<script src="/assets/js/ui.js"></script>
+<script>
+(async function () {
+  await UI.renderNav();
+  const session = await UI.guard(['USER']);
+  if (!session) return;
+
+  const user = (session && session.user) || {};
+  let pref = 'FIT';
+
+  /* ---------------- 资料横幅 ---------------- */
+  const displayName = user.nickname || user.username || '我';
+
+  function maskPhone(p) {
+    return p && p.length >= 7 ? p.slice(0, 3) + '****' + p.slice(-4) : (p || '');
+  }
+
+  function paintIdentity() {
+    const avatar = document.getElementById('pcAvatar');
+    if (user.avatarUrl) {
+      avatar.innerHTML = '<img src="' + UI.esc(user.avatarUrl) + '" alt="头像"><small>更换</small>';
+    } else {
+      avatar.textContent = (displayName || '我').slice(0, 1).toUpperCase();
+    }
+    document.getElementById('pcName').textContent = displayName;
+    const meta = [];
+    if (user.phone) meta.push('手机 ' + maskPhone(user.phone));
+    if (user.username) meta.push('账号 ' + user.username);
+    document.getElementById('pcMeta').textContent = meta.length ? meta.join('  ·  ') : '欢迎回来';
+  }
+  paintIdentity();
+
+  // 头像会同步显示在其他用户看到的评价卡片上
+  document.getElementById('pcAvatar').onclick = () => document.getElementById('pcAvatarFile').click();
+  document.getElementById('pcAvatarFile').onchange = async (ev) => {
+    const file = ev.target.files && ev.target.files[0];
+    if (!file) return;
+    try {
+      const res = await API.uploadUserAvatar(file);
+      user.avatarUrl = res.url;
+      paintIdentity();
+      UI.toast('头像已更新');
+    } catch (e) { UI.toast(e.message || '头像上传失败', 'error'); }
+    ev.target.value = '';
+  };
+
+  /* ---------------- 数据速览 ---------------- */
+  function setStat(id, val) {
+    const el = document.getElementById(id);
+    if (el) el.textContent = val == null ? '-' : val;
+  }
+  try {
+    const [ordersRes, wishRes, historyRes, badgeRes] = await Promise.allSettled([
+      API.orders(1, 1), API.wishlist(), API.history(), API.myBadges()
+    ]);
+    if (ordersRes.status === 'fulfilled') setStat('statOrders', ordersRes.value.total ?? (ordersRes.value.list || []).length);
+    if (wishRes.status === 'fulfilled') setStat('statWish', (wishRes.value || []).length);
+    if (historyRes.status === 'fulfilled') setStat('statHistory', ((historyRes.value && historyRes.value.list) || []).length);
+    if (badgeRes.status === 'fulfilled') setStat('statBadges', (badgeRes.value.earned || []).length);
+  } catch (e) { /* 静默 */ }
+
+  /* ---------------- tab 切换 ---------------- */
+  function activatePanel(name) {
+    document.querySelectorAll('.tabs button').forEach((b) => b.classList.toggle('on', b.dataset.panel === name));
+    document.querySelectorAll('.panel').forEach((p) => p.classList.toggle('on', p.id === 'panel-' + name));
+    if (name === 'orders') loadOrders(currentOrderStatus);
+    if (name === 'wish') loadWishlist();
+    if (name === 'address') loadAddresses();
+    if (name === 'history') loadHistory();
+    if (name === 'posts') loadMyCommunityPosts();
+    if (name === 'badges') loadBadges();
+    if (name === 'settings') paintSettings();
+  }
+
+  document.querySelectorAll('.tabs button').forEach((btn) => {
+    btn.onclick = () => activatePanel(btn.dataset.panel);
+  });
+
+  // 数据速览点击 → 切到对应 tab
+  document.querySelectorAll('.pc-stat[data-goto]').forEach((el) => {
+    el.onclick = () => {
+      activatePanel(el.dataset.goto);
+      document.querySelector('.tabs').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    };
+  });
+
+  /* ---------------- 我的订单 ---------------- */
+  let currentOrderStatus = '';
+  document.querySelectorAll('#orderFilters .chip').forEach((chip) => {
+    chip.onclick = () => {
+      currentOrderStatus = chip.dataset.status || '';
+      document.querySelectorAll('#orderFilters .chip').forEach((c) => c.classList.toggle('on', c === chip));
+      loadOrders(currentOrderStatus);
+    };
+  });
+
+  async function loadOrders(status) {
+    const box = document.getElementById('orderBox');
+    box.innerHTML = '<div class="skeleton" style="height:96px"></div>';
+    try {
+      const data = await API.orders(1, 20);
+      let list = (data && data.list) || [];
+      if (status) list = list.filter((o) => o.status === status);
+      if (!list.length) {
+        box.innerHTML = UI.empty(
+          status ? '该状态下暂无订单' : '还没有订单',
+          status ? '切换上方筛选查看其他订单。' : '去挑一件喜欢的单品，开启你的第一笔订单。',
+          '<a class="btn btn-rose btn-sm" href="/index.html">去逛商品</a>'
+        );
+        return;
+      }
+      box.innerHTML = list.map((o) => {
+        const items = (o.items || []).slice(0, 4).map((it) =>
+          `<img src="${UI.esc(it.coverUrl || it.image || '')}" alt="${UI.esc(it.productName || '')}" onerror="this.style.visibility='hidden'">`
+        ).join('');
+        const first = (o.items && o.items[0]) || {};
+        return `
+          <div class="pc-order">
+            <div class="pc-order-head">
+              <span class="oh-no">订单号 ${UI.esc(o.orderNo || ('#' + o.id))}</span>
+              <span>${UI.esc(String(o.createdAt || '').replace('T', ' ').slice(0, 16))} · ${UI.statusPill(o.status)}</span>
+            </div>
+            <div class="pc-order-body">
+              <div class="pc-order-thumbs">${items || ''}</div>
+              <div class="pc-order-summary">
+                ${UI.esc(first.productName || '订单商品')}${(o.itemCount || 0) > 1 ? ` 等 ${o.itemCount} 件` : ''}
+                <br>合计 <b>${UI.money(o.totalAmount)}</b>
+              </div>
+            </div>
+            <div class="pc-order-actions">
+              <a class="btn btn-ghost btn-sm" href="/orders.html">查看详情</a>
+            </div>
+          </div>`;
+      }).join('');
+    } catch (e) {
+      box.innerHTML = UI.error(e.message || '订单加载失败', () => loadOrders(status));
+      UI.bindErrorRetry(box, () => loadOrders(status));
+    }
+  }
+
+  /* ---------------- 编辑资料 ---------------- */
+  document.getElementById('btnEditProfile').onclick = () => {
+    UI.modal(`
+      <h3>编辑资料</h3>
+      <p class="sub">昵称与手机号会立即更新到你的账号。</p>
+      <div class="field"><label>昵称</label><input class="input" id="edNick" maxlength="20" value="${UI.esc(user.nickname || '')}" placeholder="怎么称呼你"></div>
+      <div class="field"><label>手机号</label><input class="input" id="edPhone" maxlength="11" value="${UI.esc(user.phone || '')}" placeholder="11 位手机号"></div>
+      <div class="modal-foot">
+        <button class="btn btn-ghost" id="edCancel">取消</button>
+        <button class="btn btn-rose" id="edOk">保存</button>
+      </div>`, (mask) => {
+      mask.querySelector('#edCancel').onclick = UI.close;
+      mask.querySelector('#edOk').onclick = async () => {
+        const nickname = mask.querySelector('#edNick').value.trim();
+        const phone = mask.querySelector('#edPhone').value.trim();
+        if (phone && !/^1\d{10}$/.test(phone)) { UI.toast('手机号格式不正确', 'error'); return; }
+        try {
+          const data = await API.saveProfile({ nickname: nickname || null, phone: phone || null });
+          if (data && data.user) Object.assign(user, data.user);
+          UI.close();
+          UI.toast('资料已更新');
+          paintIdentity();
+          UI.refreshMe();
+        } catch (e) { UI.toast(e.message, 'error'); }
+      };
+    });
+  };
+
+  /* ---------------- 账号设置 ---------------- */
+  function paintSettings() {
+    document.getElementById('setNickname').value = user.nickname || '';
+    document.getElementById('setPhone').value = user.phone || '';
+  }
+  document.getElementById('btnSaveProfile').onclick = async () => {
+    const nickname = document.getElementById('setNickname').value.trim();
+    const phone = document.getElementById('setPhone').value.trim();
+    if (phone && !/^1\d{10}$/.test(phone)) { UI.toast('手机号格式不正确', 'error'); return; }
+    try {
+      const data = await API.saveProfile({ nickname: nickname || null, phone: phone || null });
+      if (data && data.user) Object.assign(user, data.user);
+      UI.toast('已保存');
+      paintIdentity();
+      UI.refreshMe();
+    } catch (e) { UI.toast(e.message, 'error'); }
+  };
+
+  /* ---------------- 身材档案 ---------------- */
+  document.querySelectorAll('.pref').forEach((el) => {
+    el.onclick = () => {
+      pref = el.dataset.pref;
+      document.querySelectorAll('.pref').forEach((p) => p.classList.toggle('on', p === el));
+    };
+  });
+
+  try {
+    const data = await API.bodyProfile();
+    const p = data.profile || {};
+    ['height', 'weight', 'bust', 'waist', 'hip', 'shoulder'].forEach((k) => {
+      if (p[k] != null) document.getElementById(k).value = p[k];
+    });
+    if (p.bodyType) document.getElementById('bodyType').value = p.bodyType;
+    if (p.fitPreference) {
+      pref = p.fitPreference;
+      document.querySelectorAll('.pref').forEach((el) => el.classList.toggle('on', el.dataset.pref === pref));
+    }
+    paintComplete(data.complete);
+  } catch (e) { /* 未填写过档案时静默 */ }
+
+  function paintComplete(complete) {
+    const tag = document.getElementById('completeTag');
+    tag.textContent = complete ? '档案完整 · 精准推荐已启用' : '缺少三围 · 当前为通用推荐';
+    tag.className = 'status-pill ' + (complete ? 'ok' : 'warn');
+  }
+
+  document.getElementById('btnSave').onclick = async () => {
+    const num = (id) => {
+      const v = document.getElementById(id).value.trim();
+      return v === '' ? null : Number(v);
+    };
+    const payload = {
+      height: num('height'), weight: num('weight'), shoulder: num('shoulder'),
+      bust: num('bust'), waist: num('waist'), hip: num('hip'),
+      bodyType: document.getElementById('bodyType').value || null,
+      fitPreference: pref
+    };
+    if (payload.bust == null || payload.waist == null || payload.hip == null) {
+      UI.toast('请至少填写胸围、腰围、臀围', 'error');
+      return;
+    }
+    try {
+      const data = await API.saveBodyProfile(payload);
+      paintComplete(data.complete);
+      UI.toast('档案已保存，商品页会按新数据推荐尺码');
+      const redirect = new URLSearchParams(location.search).get('redirect');
+      if (redirect && redirect.indexOf('/') === 0 && redirect.indexOf('//') !== 0) {
+        setTimeout(() => { location.href = redirect; }, 400);
+      }
+    } catch (e) { UI.toast(e.message, 'error'); }
+  };
+
+  /* ---------------- 我的收藏 ---------------- */
+  async function loadWishlist() {
+    const box = document.getElementById('wishBox');
+    try {
+      const list = await API.wishlist();
+      if (!list.length) {
+        box.innerHTML = '<div class="empty">还没有收藏的单品<br><a href="/index.html" style="color:var(--rose)">去逛逛 →</a></div>';
+        return;
+      }
+      box.innerHTML = `<div class="wish-grid">${list.map((p) => `
+        <div class="wish-card">
+          <a href="/product.html?id=${p.productId}"><img src="${UI.esc(p.coverUrl)}" alt="${UI.esc(p.name)}"></a>
+          <div class="wc-body">
+            <div style="font-size:13px">${UI.esc(p.name)}</div>
+            <div style="font-size:12px;color:var(--rose-deep);margin:4px 0 8px">${UI.money(p.price)}</div>
+            <button class="btn btn-ghost btn-sm" data-remove="${p.productId}" style="width:100%">取消收藏</button>
+          </div>
+        </div>`).join('')}</div>`;
+      box.querySelectorAll('[data-remove]').forEach((btn) => {
+        btn.onclick = async () => {
+          try {
+            await API.removeWishlist(Number(btn.dataset.remove));
+            UI.toast('已取消收藏');
+            loadWishlist();
+          } catch (e) { UI.toast(e.message, 'error'); }
+        };
+      });
+    } catch (e) {
+      box.innerHTML = `<div class="empty">${UI.esc(e.message)}</div>`;
+    }
+  }
+
+  /* ---------------- 收货地址 ---------------- */
+  async function loadAddresses() {
+    const box = document.getElementById('addrBox');
+    box.innerHTML = '<div class="skeleton" style="height:120px"></div>';
+    try {
+      const data = await API.addresses();
+      const list = (data && data.list) || [];
+      if (!list.length) {
+        box.innerHTML = UI.empty('还没有收货地址', '添加常用地址后，下单时可以一键填入',
+          '<button class="btn btn-rose btn-sm" data-addr-add>添加第一个地址</button>');
+      } else {
+        box.innerHTML = `<div class="addr-list">${list.map((a) => `
+          <div class="addr-card ${a.isDefault ? 'is-default' : ''}" data-addr-id="${a.id}">
+            <div class="addr-name">${UI.esc(a.receiver)} ${UI.esc(a.phone)}
+              ${a.isDefault ? '<span class="status-pill ok">默认</span>' : ''}</div>
+            <div class="addr-detail">${UI.esc(a.fullAddress || a.detail || '-')}</div>
+            <div class="addr-ops">
+              <button class="linkbtn" data-addr-act="edit" data-id="${a.id}">编辑</button>
+              ${a.isDefault ? '' : `<button class="linkbtn" data-addr-act="default" data-id="${a.id}">设为默认</button>`}
+              <button class="linkbtn" data-addr-act="del" data-id="${a.id}" style="color:var(--rose-deep)">删除</button>
+            </div>
+          </div>`).join('')}</div>`;
+      }
+      box.querySelectorAll('[data-addr-add]').forEach((b) => { b.onclick = () => openAddressModal(null); });
+      box.querySelectorAll('[data-addr-act]').forEach((b) => {
+        b.onclick = () => addressAction(b.dataset.addrAct, Number(b.dataset.id));
+      });
+    } catch (e) {
+      box.innerHTML = UI.error(e.message, loadAddresses);
+      UI.bindErrorRetry(box, loadAddresses);
+    }
+  }
+
+  async function addressAction(act, id) {
+    if (act === 'edit') {
+      try {
+        const data = await API.addresses();
+        const a = ((data && data.list) || []).find((x) => x.id === id);
+        if (a) openAddressModal(a);
+      } catch (e) { UI.toast(e.message, 'error'); }
+      return;
+    }
+    if (act === 'default') {
+      try { await API.setDefaultAddress(id); UI.toast('已设为默认地址'); await loadAddresses(); }
+      catch (e) { UI.toast(e.message, 'error'); }
+      return;
+    }
+    if (act === 'del') {
+      const ok = await UI.confirm('确定删除这个收货地址？', '删除');
+      if (!ok) return;
+      try { await API.deleteAddress(id); UI.toast('地址已删除'); await loadAddresses(); }
+      catch (e) { UI.toast(e.message, 'error'); }
+    }
+  }
+
+  function openAddressModal(a) {
+    const v = (k) => UI.esc((a && a[k]) || '');
+    UI.modal(`
+      <h3>${a ? '编辑收货地址' : '新增收货地址'}</h3>
+      <div class="grid-2">
+        <div class="field"><label>收货人 *</label><input class="input" id="adReceiver" maxlength="40" value="${v('receiver')}" placeholder="姓名"></div>
+        <div class="field"><label>手机号 *</label><input class="input" id="adPhone" maxlength="11" value="${v('phone')}" placeholder="11 位手机号"></div>
+        <div class="field"><label>省 / 自治区</label><input class="input" id="adProvince" maxlength="40" value="${v('province')}" placeholder="如：浙江省"></div>
+        <div class="field"><label>市</label><input class="input" id="adCity" maxlength="40" value="${v('city')}" placeholder="如：杭州市"></div>
+        <div class="field"><label>区 / 县</label><input class="input" id="adDistrict" maxlength="40" value="${v('district')}" placeholder="如：西湖区"></div>
+        <div class="field"><label>详细地址 *</label><input class="input" id="adDetail" maxlength="255" value="${v('detail')}" placeholder="街道、门牌号"></div>
+      </div>
+      <label style="font-size:12px;color:var(--ink-soft);display:flex;align-items:center;gap:8px">
+        <input type="checkbox" id="adDefault" ${a && a.isDefault ? 'checked' : ''}>设为默认地址
+      </label>
+      <div class="modal-foot">
+        <button class="btn btn-ghost" id="adCancel">取消</button>
+        <button class="btn btn-rose" id="adOk">保存</button>
+      </div>`, (mask) => {
+      const val = (id) => mask.querySelector('#' + id).value.trim();
+      mask.querySelector('#adCancel').onclick = UI.close;
+      mask.querySelector('#adOk').onclick = async () => {
+        const payload = {
+          receiver: val('adReceiver'), phone: val('adPhone'),
+          province: val('adProvince') || null, city: val('adCity') || null, district: val('adDistrict') || null,
+          detail: val('adDetail'), isDefault: mask.querySelector('#adDefault').checked
+        };
+        if (!payload.receiver || !payload.detail) { UI.toast('请填写收货人与详细地址', 'error'); return; }
+        if (!/^1\d{10}$/.test(payload.phone)) { UI.toast('手机号格式不正确', 'error'); return; }
+        const restore = UI.busy(mask.querySelector('#adOk'), '保存中…');
+        try {
+          if (a) await API.updateAddress(a.id, payload);
+          else await API.createAddress(payload);
+          UI.close();
+          UI.toast(a ? '地址已更新' : '地址已添加');
+          await loadAddresses();
+        } catch (e) { UI.handleApiError(e); } finally { restore(); }
+      };
+    });
+  }
+
+  document.getElementById('btnAddAddr').onclick = () => openAddressModal(null);
+
+  /* ---------------- 浏览足迹 ---------------- */
+  async function loadHistory() {
+    const box = document.getElementById('historyBox');
+    box.innerHTML = '<div class="empty">加载中…</div>';
+    try {
+      const data = await API.history();
+      const list = (data && data.list) || [];
+      box.innerHTML = list.length
+        ? list.map((h) => `<div data-history-id="${h.productId}">
+            <a href="/product.html?id=${h.productId}">${UI.esc(h.productName || ('商品 ' + h.productId))}</a>
+            <span>${UI.esc(h.viewedAt || '')}</span>
+            <button type="button" data-history-del="${h.productId}">删除</button>
+          </div>`).join('')
+        : '<div class="empty">还没有浏览记录，去逛逛 →</div>';
+      box.querySelectorAll('[data-history-del]').forEach((b) => {
+        b.onclick = async () => {
+          try { await API.deleteHistory(Number(b.dataset.historyDel)); await loadHistory(); }
+          catch (e) { UI.toast(e.message, 'error'); }
+        };
+      });
+    } catch (e) {
+      box.innerHTML = `<div class="empty">${UI.esc(e.message)}</div>`;
+    }
+  }
+
+  /* ---------------- 徽章墙 ---------------- */
+  async function loadBadges() {
+    try {
+      const data = await API.myBadges();
+      document.getElementById('badgeSummary').textContent = `已获 ${data.earned.length} / ${data.catalog.length}`;
+      document.getElementById('badgeWall').innerHTML = data.earned.map((b) =>
+        `<div class="ch-badge" data-badge-code="${UI.esc(b.code)}" style="border:1px solid var(--line);padding:10px 14px;margin:0 8px 8px 0;display:inline-block;border-radius:var(--r-sm)">
+          <b>${UI.esc(b.name)}</b><div style="font-size:11px;color:var(--muted)">${UI.esc(b.source)} · ${UI.esc(String(b.grantedAt || '').slice(0, 10))}</div>
+        </div>`).join('') || '<div class="empty">还没有徽章，去挑战或收藏试试</div>';
+      document.getElementById('badgeCatalog').innerHTML = data.catalog.map((b) =>
+        `<div data-catalog-code="${UI.esc(b.code)}" style="border-bottom:1px solid var(--line-soft);padding:8px 0;font-size:12px">
+          <b>${UI.esc(b.name)}</b> · ${b.earned ? '已获得' : `${b.progress}/${b.target}`} · ${UI.esc(b.description || '')}
+        </div>`).join('');
+    } catch (e) {
+      document.getElementById('badgeWall').innerHTML = `<div class="empty">加载失败：${UI.esc(e.message)}</div>`;
+    }
+  }
+
+  /* ---------------- 我的发帖 ---------------- */
+  async function loadMyCommunityPosts() {
+    const box = document.getElementById('myCommunityList');
+    box.innerHTML = '<div class="empty">加载中…</div>';
+    const auditText = { PENDING: '待审核', APPROVED: '已通过', REJECTED: '已拒绝' };
+    try {
+      const data = await API.myCommunityPosts({ page: 1, size: 30 });
+      if (!data.list.length) {
+        box.innerHTML = '<div class="empty">还没有发帖，<a href="/community.html" style="color:var(--rose)">去社区发布 →</a></div>';
+        return;
+      }
+      box.innerHTML = data.list.map((p) => `
+        <div class="my-post-row" data-community-post="${p.id}" style="padding:10px 0;border-bottom:1px solid var(--line)">
+          <a href="/post.html?id=${p.id}">${UI.esc(p.title || '未命名帖子')}</a>
+          <span class="status-pill">${UI.esc(auditText[p.auditStatus] || p.auditStatus || '')}</span>
+          ${p.auditStatus === 'REJECTED' && p.rejectReason ? '<div class="hint-line">拒绝理由：' + UI.esc(p.rejectReason) + '</div>' : ''}
+        </div>`).join('');
+    } catch (e) {
+      box.innerHTML = '<div class="empty">' + UI.esc(e.message || '加载失败') + '</div>';
+    }
+  }
+
+  document.getElementById('btnClearHistory').onclick = async () => {
+    const ok = await UI.confirm('清空全部浏览足迹？', '清空');
+    if (!ok) return;
+    try { await API.clearHistory(); UI.toast('足迹已清空'); await loadHistory(); }
+    catch (e) { UI.toast(e.message, 'error'); }
+  };
+
+  // 首屏：#hash 指定则直达对应面板，否则默认加载订单
+  const initialPanel = (location.hash || '').replace('#', '');
+  if (initialPanel && document.getElementById('panel-' + initialPanel)) {
+    activatePanel(initialPanel);
+  } else {
+    loadOrders('');
+  }
+  window.addEventListener('hashchange', () => {
+    const h = (location.hash || '').replace('#', '');
+    if (h && document.getElementById('panel-' + h)) activatePanel(h);
+  });
+})();
+</script>
+</body>
+</html>

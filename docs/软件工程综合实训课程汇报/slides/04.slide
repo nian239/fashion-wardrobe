@@ -1,0 +1,45 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF', padding: 0 }}>
+  <Box style={{ width: 1280, height: 64, background: '#1E4FA8', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingLeft: 60, paddingRight: 60 }}>
+    <Text style={{ fontSize: 30, fontWeight: 'bold', color: '#FFFFFF' }}>需求分析：角色与权限边界</Text>
+    <Text style={{ fontSize: 16, color: 'rgba(255,255,255,0.82)' }}>01 · 项目概述与需求分析</Text>
+  </Box>
+  <Box style={{ width: 1280, height: 576, padding: '20px 60px 0', flexDirection: 'column' }}>
+    <Box style={{ width: 1160, background: '#E8EFF8', padding: '12px 20px', flexDirection: 'row', alignItems: 'center', gap: 18 }}>
+      <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#1E4FA8' }}>角色矩阵</Text>
+      <Text style={{ fontSize: 19, color: '#1A2230' }}>四角色分层授权：游客免注册体验核心玩法，用户 / 商家 / 管理员逐层扩展</Text>
+    </Box>
+    <Box style={{ width: 1160, flexDirection: 'row', gap: 24, marginTop: 16, height: 418, alignItems: 'center' }}>
+      <Box style={{ width: 600, flexDirection: 'column', justifyContent: 'center' }}>
+        <Table
+          style={{ width: 600, height: 380 }}
+          defaultTextStyle={{ fontSize: 16, color: '#1A2230' }}
+          defaultCellStyle={{ border: { left: { width: 1, color: '#D6DCE5' }, right: { width: 1, color: '#D6DCE5' }, top: { width: 1, color: '#D6DCE5' }, bottom: { width: 1, color: '#D6DCE5' } } }}
+          cells={[
+            [
+              { text: '角色', textStyle: { bold: true }, cellStyle: { background: { color: '#F7F9FC' } } },
+              { text: '核心功能', textStyle: { bold: true }, cellStyle: { background: { color: '#F7F9FC' } } },
+              { text: '关键约束', textStyle: { bold: true }, cellStyle: { background: { color: '#F7F9FC' } } },
+            ],
+            [{ text: '游客', textStyle: { bold: true, color: '#1E4FA8' } }, '浏览商品、建房间、双收藏、滑卡搭配、保存搭配', { text: '不可下单', textStyle: { bold: true, color: '#D9534F' } }],
+            ['普通用户', '游客全部 + 身材档案、尺码推荐、购物车、模拟下单', '登录后合并游客数据'],
+            ['商家', '店铺维护、发布商品（含 SKU 尺码表）、查看订单、发货', '账号由管理员创建'],
+            ['管理员', '商品审核、用户启停、标签 / 配色矩阵 / 推荐参数、商家开户', '全局配置权限'],
+          ]}
+        />
+      </Box>
+      <Box style={{ width: 536, flexDirection: 'column', alignItems: 'center' }}>
+        <Image src="assets/usecase_guest.png" style={{ width: 480, height: 312 }} />
+        <Text style={{ fontSize: 14, color: '#8B97A8', marginTop: 8 }}>图 2-1　游客用例图（引自项目设计报告）</Text>
+      </Box>
+    </Box>
+    <Box style={{ width: 1160, background: '#E8EFF8', padding: '12px 20px', marginTop: 14 }}>
+      <Text style={{ fontSize: 18, color: '#1A2230' }}>
+        权限实现：<span style={{ fontWeight: 'bold', color: '#1E4FA8' }}>@RequireAuth 注解 + JWT 拦截器</span>统一判定；衣帽间 / 收藏按 <span style={{ fontWeight: 'bold', color: '#1E4FA8' }}>owner_type + owner_id</span> 双条件隔离数据
+      </Text>
+    </Box>
+  </Box>
+  <Box style={{ position: 'absolute', top: 670, left: 60, width: 1160, flexDirection: 'row', justifyContent: 'space-between' }}>
+    <Text style={{ fontSize: 14, color: '#8B97A8' }}>女性服饰电商与智能穿搭衣帽间系统 · 课程汇报</Text>
+    <Text style={{ fontSize: 14, color: '#8B97A8' }}>04 / 16</Text>
+  </Box>
+</Slide>

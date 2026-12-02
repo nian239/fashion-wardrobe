@@ -1,0 +1,55 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF', padding: 0 }}>
+  <Box style={{ width: 1280, height: 64, background: '#1E4FA8', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingLeft: 60, paddingRight: 60 }}>
+    <Text style={{ fontSize: 30, fontWeight: 'bold', color: '#FFFFFF' }}>展望：预留扩展与已知局限</Text>
+    <Text style={{ fontSize: 16, color: 'rgba(255,255,255,0.82)' }}>05 · 总结与展望</Text>
+  </Box>
+  <Box style={{ width: 1280, height: 576, padding: '20px 60px 0', flexDirection: 'column' }}>
+    <Box style={{ width: 1160, background: '#E8EFF8', padding: '12px 20px', flexDirection: 'row', alignItems: 'center', gap: 18 }}>
+      <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#1E4FA8' }}>迭代路线</Text>
+      <Text style={{ fontSize: 19, color: '#1A2230' }}>表结构与状态值先行预留，后续迭代不改现有表、不动调用方</Text>
+    </Box>
+    <Box style={{ width: 1160, flexDirection: 'row', gap: 24, marginTop: 16, height: 430 }}>
+      <Box style={{ width: 660, flexDirection: 'column' }}>
+        <Table
+          style={{ width: 660, height: 300 }}
+          defaultTextStyle={{ fontSize: 16, color: '#1A2230' }}
+          defaultCellStyle={{ border: { left: { width: 1, color: '#D6DCE5' }, right: { width: 1, color: '#D6DCE5' }, top: { width: 1, color: '#D6DCE5' }, bottom: { width: 1, color: '#D6DCE5' } } }}
+          cells={[
+            [
+              { text: '扩展功能', textStyle: { bold: true }, cellStyle: { background: { color: '#F7F9FC' } } },
+              { text: '预留方式', textStyle: { bold: true }, cellStyle: { background: { color: '#F7F9FC' } } },
+              { text: '后续成本', textStyle: { bold: true }, cellStyle: { background: { color: '#F7F9FC' } } },
+            ],
+            ['商家入驻审核', 'merchant.status 状态机已建', '补审核接口，不改表'],
+            ['穿搭社区', 'outfit_post 等表 + community 空包', '新增 controller / service'],
+            ['退款与超时取消', 'REFUNDING 状态与字段已就位', '补状态迁移与定时任务'],
+            ['历史尺码策略', 'HistoryStrategy supports()=false', '填入加权逻辑，零改动'],
+            ['订单评价', 'order_review 表已建', '收货后写入并聚合评分'],
+          ]}
+        />
+        <Text style={{ fontSize: 16, color: '#4A5568', lineHeight: 1.55, marginTop: 14 }}>
+          近期计划：补 <span style={{ fontWeight: 'bold', color: '#1E4FA8' }}>200 并发下单压测</span>验证乐观锁；打通退款链路；社区先做搭配分享最小闭环
+        </Text>
+      </Box>
+      <Box style={{ width: 476, border: '1px solid #D6DCE5', borderRadius: 4, padding: '16px 20px', flexDirection: 'column', gap: 8, justifyContent: 'center' }}>
+        <Text style={{ fontSize: 22, fontWeight: 'bold', color: '#D9534F' }}>已知局限（如实报告）</Text>
+        <Text style={{ fontSize: 16, color: '#4A5568', lineHeight: 1.6 }}>
+          · 未做 JMeter 级并发压测；<br />
+          · Canvas 拼图为固定四区域，无智能抠图；<br />
+          · 支付为本地状态机模拟，非真实支付；<br />
+          · 滑卡为 CSS Transform 手势版，复杂动效有按钮版降级；<br />
+          · JWT 禁用账号后已签发令牌存在滞后生效窗口
+        </Text>
+      </Box>
+    </Box>
+    <Box style={{ width: 1160, background: '#E8EFF8', padding: '12px 20px', marginTop: 12 }}>
+      <Text style={{ fontSize: 18, color: '#1A2230' }}>
+        设计取向：<span style={{ fontWeight: 'bold', color: '#1E4FA8' }}>预留优先于实现</span>——为未做的功能预置表、状态与接口位，保证演进平滑
+      </Text>
+    </Box>
+  </Box>
+  <Box style={{ position: 'absolute', top: 670, left: 60, width: 1160, flexDirection: 'row', justifyContent: 'space-between' }}>
+    <Text style={{ fontSize: 14, color: '#8B97A8' }}>女性服饰电商与智能穿搭衣帽间系统 · 课程汇报</Text>
+    <Text style={{ fontSize: 14, color: '#8B97A8' }}>15 / 16</Text>
+  </Box>
+</Slide>

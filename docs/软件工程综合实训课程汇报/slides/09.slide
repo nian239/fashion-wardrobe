@@ -1,0 +1,69 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF', padding: 0 }}>
+  <Box style={{ width: 1280, height: 64, background: '#1E4FA8', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingLeft: 60, paddingRight: 60 }}>
+    <Text style={{ fontSize: 30, fontWeight: 'bold', color: '#FFFFFF' }}>详细设计：滑卡搭配与颜色协调</Text>
+    <Text style={{ fontSize: 16, color: 'rgba(255,255,255,0.82)' }}>03 · 详细设计与关键实现</Text>
+  </Box>
+  <Box style={{ width: 1280, height: 576, padding: '20px 60px 0', flexDirection: 'column' }}>
+    <Box style={{ width: 1160, background: '#E8EFF8', padding: '12px 20px', flexDirection: 'row', alignItems: 'center', gap: 18 }}>
+      <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#1E4FA8' }}>搭配引擎</Text>
+      <Text style={{ fontSize: 19, color: '#1A2230' }}>颜色协调矩阵驱动候选排序，Canvas 固定版式合成整套预览</Text>
+    </Box>
+    <Box style={{ width: 1160, flexDirection: 'row', gap: 24, marginTop: 12, height: 428 }}>
+      <Box style={{ width: 600, flexDirection: 'column', gap: 12 }}>
+        <Box style={{ flex: 1, border: '1px solid #D6DCE5', borderRadius: 4, padding: '12px 18px', flexDirection: 'column', justifyContent: 'center', gap: 6 }}>
+          <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#1E4FA8' }}>颜色协调矩阵（color_harmony）</Text>
+          <Text style={{ fontSize: 16, color: '#4A5568', lineHeight: 1.55 }}>
+            字段 color_a / color_b / harmony_score，(color_a, color_b) 唯一；<br />
+            初始化 30 条常用组合，管理员后台可增改；<br />
+            实测滑卡首项：「黑色直筒西裤 · 协调度 95」
+          </Text>
+        </Box>
+        <Box style={{ flex: 1, border: '1px solid #D6DCE5', borderRadius: 4, padding: '12px 18px', flexDirection: 'column', justifyContent: 'center', gap: 6 }}>
+          <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#1E4FA8' }}>滑卡交互（Pointer Events 手势）</Text>
+          <Text style={{ fontSize: 16, color: '#4A5568', lineHeight: 1.55 }}>
+            右滑 = 加入这套（落库为衣物并进入下一步），左滑 = 下一张；<br />
+            候选按颜色协调度 + 当季加权排序；<br />
+            降级方案：按钮版「上一张 / 下一张 + 加入这套」，语义一致
+          </Text>
+        </Box>
+        <Box style={{ flex: 1, border: '1px solid #D6DCE5', borderRadius: 4, padding: '12px 18px', flexDirection: 'column', justifyContent: 'center', gap: 6 }}>
+          <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#1E4FA8' }}>搭配保存</Text>
+          <Text style={{ fontSize: 16, color: '#4A5568', lineHeight: 1.55 }}>
+            搭配引用房间内衣物 item id；Canvas 合成 900×1200 PNG 预览图；<br />
+            预览图上传本地存储目录（零外链），保存后进入房间搭配列表
+          </Text>
+        </Box>
+      </Box>
+      <Box style={{ width: 536, flexDirection: 'column', alignItems: 'center' }}>
+        <svg width={536} height={330} viewBox='0 0 536 330'>
+          <rect x='148' y='6' width='240' height='310' rx='6' fill='#FFFFFF' stroke='#1E4FA8' strokeWidth='1.5' />
+          <rect x='150' y='8' width='236' height='96' rx='4' fill='#E8EFF8' />
+          <text x='268' y='62' textAnchor='middle' fontSize='18' fontWeight='bold' fontFamily='Microsoft YaHei' fill='#1E4FA8'>上装</text>
+          <rect x='150' y='108' width='236' height='100' rx='4' fill='#F7F9FC' stroke='#D6DCE5' />
+          <text x='268' y='164' textAnchor='middle' fontSize='18' fontWeight='bold' fontFamily='Microsoft YaHei' fill='#1E4FA8'>下装</text>
+          <rect x='150' y='212' width='116' height='102' rx='4' fill='#F7F9FC' stroke='#D6DCE5' />
+          <text x='208' y='268' textAnchor='middle' fontSize='18' fontWeight='bold' fontFamily='Microsoft YaHei' fill='#1E4FA8'>包袋</text>
+          <rect x='270' y='212' width='116' height='102' rx='4' fill='#F7F9FC' stroke='#D6DCE5' />
+          <text x='328' y='268' textAnchor='middle' fontSize='18' fontWeight='bold' fontFamily='Microsoft YaHei' fill='#1E4FA8'>首饰</text>
+          <text x='268' y='304' textAnchor='middle' fontSize='14' fontFamily='Microsoft YaHei' fill='#8B97A8'>预览画布 900 × 1200</text>
+          <line x1='100' y1='56' x2='146' y2='56' stroke='#8B97A8' strokeWidth='1.2' strokeDasharray='4,3' />
+          <text x='96' y='60' textAnchor='end' fontSize='14' fontFamily='Microsoft YaHei' fill='#8B97A8'>图层 1</text>
+          <line x1='100' y1='158' x2='146' y2='158' stroke='#8B97A8' strokeWidth='1.2' strokeDasharray='4,3' />
+          <text x='96' y='162' textAnchor='end' fontSize='14' fontFamily='Microsoft YaHei' fill='#8B97A8'>图层 2</text>
+          <line x1='100' y1='263' x2='146' y2='263' stroke='#8B97A8' strokeWidth='1.2' strokeDasharray='4,3' />
+          <text x='96' y='267' textAnchor='end' fontSize='14' fontFamily='Microsoft YaHei' fill='#8B97A8'>图层 3-4</text>
+        </svg>
+        <Text style={{ fontSize: 14, color: '#8B97A8', marginTop: 6 }}>Canvas 固定四区域叠放合成，不做智能抠图</Text>
+      </Box>
+    </Box>
+    <Box style={{ width: 1160, background: '#E8EFF8', padding: '12px 20px', marginTop: 10 }}>
+      <Text style={{ fontSize: 18, color: '#1A2230' }}>
+        双收藏设计：<span style={{ fontWeight: 'bold', color: '#1E4FA8' }}>同一商品可同时「想买」与「放入衣帽间」</span>，两张表完全独立、删除互不影响
+      </Text>
+    </Box>
+  </Box>
+  <Box style={{ position: 'absolute', top: 670, left: 60, width: 1160, flexDirection: 'row', justifyContent: 'space-between' }}>
+    <Text style={{ fontSize: 14, color: '#8B97A8' }}>女性服饰电商与智能穿搭衣帽间系统 · 课程汇报</Text>
+    <Text style={{ fontSize: 14, color: '#8B97A8' }}>09 / 16</Text>
+  </Box>
+</Slide>

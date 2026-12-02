@@ -1,0 +1,86 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF', padding: 0 }}>
+  <Box style={{ width: 1280, height: 64, background: '#1E4FA8', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingLeft: 60, paddingRight: 60 }}>
+    <Text style={{ fontSize: 30, fontWeight: 'bold', color: '#FFFFFF' }}>需求分析：两条核心业务流程</Text>
+    <Text style={{ fontSize: 16, color: 'rgba(255,255,255,0.82)' }}>01 · 项目概述与需求分析</Text>
+  </Box>
+  <Box style={{ width: 1280, height: 576, padding: '20px 60px 0', flexDirection: 'column' }}>
+    <Box style={{ width: 1160, background: '#E8EFF8', padding: '12px 20px', flexDirection: 'row', alignItems: 'center', gap: 18 }}>
+      <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#1E4FA8' }}>流程主线</Text>
+      <Text style={{ fontSize: 19, color: '#1A2230' }}>滑卡搭配走「体验」线，尺码推荐走「决策」线，两条链路覆盖衣帽间与商品域</Text>
+    </Box>
+    <Box style={{ width: 1160, marginTop: 16, flexDirection: 'column' }}>
+      <Text style={{ fontSize: 22, fontWeight: 'bold', color: '#1E4FA8' }}>流程一　衣帽间滑卡搭配</Text>
+      <svg width={1160} height={150} viewBox='0 0 1160 160' style={{ marginTop: 6 }}>
+        <defs>
+          <marker id='arr1' markerWidth='8' markerHeight='8' refX='7' refY='4' orient='auto'><path d='M0,0 L8,4 L0,8 z' fill='#1E4FA8' /></marker>
+        </defs>
+        <rect x='20' y='10' width='250' height='50' rx='4' fill='#FFFFFF' stroke='#1E4FA8' strokeWidth='1.5' />
+        <text x='145' y='41' textAnchor='middle' fontSize='17' fontFamily='Microsoft YaHei' fill='#1A2230'>进入衣帽间</text>
+        <rect x='310' y='10' width='250' height='50' rx='4' fill='#FFFFFF' stroke='#1E4FA8' strokeWidth='1.5' />
+        <text x='435' y='41' textAnchor='middle' fontSize='17' fontFamily='Microsoft YaHei' fill='#1A2230'>新建或选择风格房间</text>
+        <rect x='600' y='10' width='250' height='50' rx='4' fill='#FFFFFF' stroke='#1E4FA8' strokeWidth='1.5' />
+        <text x='725' y='41' textAnchor='middle' fontSize='17' fontFamily='Microsoft YaHei' fill='#1A2230'>选择一件上装</text>
+        <rect x='890' y='10' width='250' height='50' rx='4' fill='#E8EFF8' stroke='#1E4FA8' strokeWidth='1.5' />
+        <text x='1015' y='41' textAnchor='middle' fontSize='17' fontFamily='Microsoft YaHei' fill='#1A2230'>下装候选滑卡</text>
+        <line x1='272' y1='35' x2='306' y2='35' stroke='#1E4FA8' strokeWidth='1.5' markerEnd='url(#arr1)' />
+        <line x1='562' y1='35' x2='596' y2='35' stroke='#1E4FA8' strokeWidth='1.5' markerEnd='url(#arr1)' />
+        <line x1='852' y1='35' x2='886' y2='35' stroke='#1E4FA8' strokeWidth='1.5' markerEnd='url(#arr1)' />
+        <path d='M1015 62 L1015 78 L145 78 L145 92' fill='none' stroke='#8B97A8' strokeWidth='1.2' strokeDasharray='5,4' markerEnd='url(#arr1)' />
+        <rect x='20' y='94' width='250' height='50' rx='4' fill='#E8EFF8' stroke='#1E4FA8' strokeWidth='1.5' />
+        <text x='145' y='125' textAnchor='middle' fontSize='17' fontFamily='Microsoft YaHei' fill='#1A2230'>包袋候选滑卡</text>
+        <rect x='310' y='94' width='250' height='50' rx='4' fill='#E8EFF8' stroke='#1E4FA8' strokeWidth='1.5' />
+        <text x='435' y='125' textAnchor='middle' fontSize='17' fontFamily='Microsoft YaHei' fill='#1A2230'>首饰候选滑卡</text>
+        <rect x='600' y='94' width='250' height='50' rx='4' fill='#FFFFFF' stroke='#1E4FA8' strokeWidth='1.5' />
+        <text x='725' y='125' textAnchor='middle' fontSize='17' fontFamily='Microsoft YaHei' fill='#1A2230'>Canvas 四区域合成预览</text>
+        <rect x='890' y='94' width='250' height='50' rx='4' fill='#FFFFFF' stroke='#1E4FA8' strokeWidth='1.5' />
+        <text x='1015' y='125' textAnchor='middle' fontSize='17' fontFamily='Microsoft YaHei' fill='#1A2230'>上传预览图 · 保存搭配</text>
+        <line x1='272' y1='119' x2='306' y2='119' stroke='#1E4FA8' strokeWidth='1.5' markerEnd='url(#arr1)' />
+        <line x1='562' y1='119' x2='596' y2='119' stroke='#1E4FA8' strokeWidth='1.5' markerEnd='url(#arr1)' />
+        <line x1='852' y1='119' x2='886' y2='119' stroke='#1E4FA8' strokeWidth='1.5' markerEnd='url(#arr1)' />
+      </svg>
+      <Text style={{ fontSize: 15, color: '#8B97A8', marginTop: 4 }}>右滑 = 加入这套（落库为衣物），左滑 = 下一张；候选按颜色协调度 + 当季加权排序</Text>
+    </Box>
+    <Box style={{ width: 1160, marginTop: 14, flexDirection: 'column' }}>
+      <Text style={{ fontSize: 22, fontWeight: 'bold', color: '#1E4FA8' }}>流程二　尺码智能推荐</Text>
+      <svg width={1160} height={150} viewBox='0 0 1160 160' style={{ marginTop: 6 }}>
+        <defs>
+          <marker id='arr2' markerWidth='8' markerHeight='8' refX='7' refY='4' orient='auto'><path d='M0,0 L8,4 L0,8 z' fill='#1E4FA8' /></marker>
+        </defs>
+        <rect x='20' y='8' width='190' height='34' rx='4' fill='#E8EFF8' stroke='#1E4FA8' strokeWidth='1.2' />
+        <text x='115' y='30' textAnchor='middle' fontSize='15' fontFamily='Microsoft YaHei' fill='#1A2230'>身材档案（user_body_profile）</text>
+        <rect x='20' y='63' width='190' height='34' rx='4' fill='#E8EFF8' stroke='#1E4FA8' strokeWidth='1.2' />
+        <text x='115' y='85' textAnchor='middle' fontSize='15' fontFamily='Microsoft YaHei' fill='#1A2230'>SKU 尺码规格（size_spec）</text>
+        <rect x='20' y='118' width='190' height='34' rx='4' fill='#E8EFF8' stroke='#1E4FA8' strokeWidth='1.2' />
+        <text x='115' y='140' textAnchor='middle' fontSize='15' fontFamily='Microsoft YaHei' fill='#1A2230'>推荐参数（后台可调）</text>
+        <line x1='212' y1='25' x2='246' y2='66' stroke='#1E4FA8' strokeWidth='1.2' markerEnd='url(#arr2)' />
+        <line x1='212' y1='80' x2='246' y2='80' stroke='#1E4FA8' strokeWidth='1.2' markerEnd='url(#arr2)' />
+        <line x1='212' y1='135' x2='246' y2='94' stroke='#1E4FA8' strokeWidth='1.2' markerEnd='url(#arr2)' />
+        <rect x='250' y='50' width='200' height='60' rx='4' fill='#FFFFFF' stroke='#1E4FA8' strokeWidth='1.5' />
+        <text x='350' y='75' textAnchor='middle' fontSize='16' fontWeight='bold' fontFamily='Microsoft YaHei' fill='#1E4FA8'>① 硬性过滤</text>
+        <text x='350' y='98' textAnchor='middle' fontSize='15' fontFamily='Microsoft YaHei' fill='#4A5568'>合身 / 偏紧 / 偏松 / 不可穿</text>
+        <rect x='480' y='50' width='200' height='60' rx='4' fill='#FFFFFF' stroke='#1E4FA8' strokeWidth='1.5' />
+        <text x='580' y='75' textAnchor='middle' fontSize='16' fontWeight='bold' fontFamily='Microsoft YaHei' fill='#1E4FA8'>② 偏好加权</text>
+        <text x='580' y='98' textAnchor='middle' fontSize='15' fontFamily='Microsoft YaHei' fill='#4A5568'>宽松 / 正常 / 修身（±8 分）</text>
+        <rect x='710' y='50' width='170' height='60' rx='4' fill='#FFFFFF' stroke='#1E4FA8' strokeWidth='1.5' />
+        <text x='795' y='75' textAnchor='middle' fontSize='16' fontWeight='bold' fontFamily='Microsoft YaHei' fill='#1E4FA8'>③ 综合排序</text>
+        <text x='795' y='98' textAnchor='middle' fontSize='15' fontFamily='Microsoft YaHei' fill='#4A5568'>状态 → 有货 → 匹配分</text>
+        <rect x='910' y='42' width='240' height='76' rx='4' fill='#1E4FA8' />
+        <text x='1030' y='72' textAnchor='middle' fontSize='16' fontWeight='bold' fontFamily='Microsoft YaHei' fill='#FFFFFF'>输出推荐结果</text>
+        <text x='1030' y='98' textAnchor='middle' fontSize='15' fontFamily='Microsoft YaHei' fill='#FFFFFF'>推荐尺码 + 匹配度 + 明细</text>
+        <line x1='452' y1='80' x2='476' y2='80' stroke='#1E4FA8' strokeWidth='1.5' markerEnd='url(#arr2)' />
+        <line x1='682' y1='80' x2='706' y2='80' stroke='#1E4FA8' strokeWidth='1.5' markerEnd='url(#arr2)' />
+        <line x1='882' y1='80' x2='906' y2='80' stroke='#1E4FA8' strokeWidth='1.5' markerEnd='url(#arr2)' />
+      </svg>
+      <Text style={{ fontSize: 15, color: '#8B97A8', marginTop: 4 }}>档案不完整时自动降级：输出通用推荐并引导完善档案（degrade = true）</Text>
+    </Box>
+    <Box style={{ width: 1160, background: '#E8EFF8', padding: '12px 20px', marginTop: 10 }}>
+      <Text style={{ fontSize: 18, color: '#1A2230' }}>
+        两条链路均由<span style={{ fontWeight: 'bold', color: '#1E4FA8' }}>可插拔策略</span>驱动：尺码推荐为策略族串联，搭配候选为加权器叠加，新增策略不改调用方
+      </Text>
+    </Box>
+  </Box>
+  <Box style={{ position: 'absolute', top: 670, left: 60, width: 1160, flexDirection: 'row', justifyContent: 'space-between' }}>
+    <Text style={{ fontSize: 14, color: '#8B97A8' }}>女性服饰电商与智能穿搭衣帽间系统 · 课程汇报</Text>
+    <Text style={{ fontSize: 14, color: '#8B97A8' }}>05 / 16</Text>
+  </Box>
+</Slide>

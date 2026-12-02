@@ -1,0 +1,234 @@
+/* ============================================================
+   内层统一皮肤 skin —— Warm Editorial · 暖调编辑感（白底版）
+   在 app.css 之后引入，只覆盖视觉（变量 + 组件外观），不动布局与结构。
+   与首页 index.html / login.html 的内联设计语言保持一致：
+   衬线标题、白底、玫瑰陶土主色、圆角、柔和暖棕投影、细腻层次。
+   ============================================================ */
+
+:root {
+  --ink: #29221d;
+  --ink-soft: #57493f;
+  --muted: #99897c;
+  --line: #e9ddd0;
+  --line-soft: #f0e6db;
+  --cream: #ffffff;
+  --paper: #fffdf9;
+  --rose: #c06a5c;
+  --rose-deep: #9c483d;
+  --rose-soft: #f7e7e2;
+  --rose-grad: linear-gradient(135deg, #cd7261, #9c483d);
+  --sage: #6f8f74;
+  --sage-soft: #e9efe8;
+  --gold: #b98d4f;
+  --gold-soft: #f6ecd9;
+  --shadow-sm: 0 2px 10px rgba(94, 70, 52, .07);
+  --shadow-md: 0 14px 34px rgba(94, 70, 52, .12);
+  --shadow-lg: 0 30px 70px rgba(94, 70, 52, .18);
+  --r-sm: 10px;
+  --r-md: 16px;
+  --r-lg: 24px;
+  --nav-h: 66px;
+  --serif: "Songti SC", "Noto Serif SC", "SimSun", Georgia, serif;
+  --sans: "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", system-ui, -apple-system, sans-serif;
+}
+
+/* ---------- 全局基调 ---------- */
+body {
+  background: #fff;
+  font-family: var(--sans);
+  letter-spacing: .01em;
+}
+:root { font-family: var(--sans); }
+h1, h2, h3, h4 { font-weight: 600; letter-spacing: .01em; font-family: var(--serif); }
+::selection { background: var(--rose-soft); color: var(--rose-deep); }
+
+/* ---------- 顶栏 ---------- */
+.nav {
+  padding: 0 36px;
+  background: rgba(255, 253, 249, .9);
+  backdrop-filter: blur(16px) saturate(1.2);
+  -webkit-backdrop-filter: blur(16px) saturate(1.2);
+  border-bottom: 1px solid var(--line-soft);
+  gap: 24px;
+}
+.brand { font-family: var(--serif); font-weight: 700; font-size: 20px; letter-spacing: .1em; }
+.brand small { font-size: 10px; letter-spacing: .2em; }
+.nav-links { gap: 6px; margin-left: 14px; }
+.nav-links a { border-radius: 999px; padding: 9px 16px; font-size: 14px; letter-spacing: .02em; }
+.nav-links a:hover { background: rgba(192, 106, 92, .1); color: var(--rose-deep); }
+.nav-links a.active { background: var(--ink); color: #fff; }
+.nav-right .linkbtn { border-radius: 8px; font-size: 13px; }
+.cart-pill { border-radius: 999px; background: var(--ink); transition: transform .16s, box-shadow .16s; }
+.cart-pill:hover { transform: translateY(-1px); box-shadow: var(--shadow-sm); background: var(--ink); }
+.cart-pill .badge { border-radius: 999px; background: var(--rose); }
+.notif-bell { border-radius: 999px; }
+.notif-dot { background: var(--rose); }
+
+/* ---------- 容器与页头 ---------- */
+.wrap { max-width: 1400px; padding: 36px 36px 90px; }
+.wrap-narrow { max-width: 1000px; }
+.page-head { margin-bottom: 30px; }
+.page-head h1 { font-family: var(--serif); font-size: 34px; font-weight: 600; letter-spacing: .03em; }
+.page-head p { font-size: 13px; }
+.eyebrow { color: var(--rose); letter-spacing: .24em; font-size: 11px; }
+
+/* ---------- 按钮：全圆角、玫瑰主色、柔和投影 ---------- */
+.btn {
+  border-radius: 999px;
+  font-size: 14px;
+  letter-spacing: .02em;
+  transition: transform .16s, background .18s, border-color .18s, box-shadow .18s;
+}
+.btn:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+.btn:active { transform: translateY(0); }
+.btn-ghost { border-color: #d9c9b9; background: #fff; }
+.btn-ghost:hover { background: var(--rose-soft); border-color: var(--rose); color: var(--rose-deep); }
+.btn-rose, .btn-primary, .btn.btn-rose {
+  background: var(--rose-grad);
+  color: #fff;
+  box-shadow: 0 8px 22px rgba(156, 72, 61, .28);
+}
+.btn-rose:hover { filter: brightness(1.04); box-shadow: 0 12px 28px rgba(156, 72, 61, .36); }
+.btn-sm { font-size: 13px; }
+.pill-btn { border-radius: 999px; }
+
+/* ---------- 卡片：纸白表面、圆角、柔和投影 ---------- */
+.card {
+  background: var(--paper);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-sm);
+}
+.card-pad { padding: 24px; }
+.stat-box, .stat-grid > div, .zone-card, .picker-card {
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--line-soft);
+}
+
+/* ---------- 表单：圆角细线 ---------- */
+.field { margin-bottom: 16px; }
+.field label { font-size: 12px; letter-spacing: .06em; }
+.input, select.input, textarea.input {
+  border-radius: var(--r-sm);
+  border: 1px solid var(--line);
+  padding: 11px 15px;
+  font-size: 14px;
+}
+.input:focus { border-color: var(--rose); box-shadow: 0 0 0 4px rgba(192, 106, 92, .12); }
+.inline-input { border-radius: var(--r-sm); }
+textarea.input { min-height: 90px; }
+.grid-2, .grid-3 { gap: 14px; }
+
+/* ---------- 筛选 chips / 尺码：胶囊，选中玫瑰 ---------- */
+.filter-bar { margin-bottom: 30px; padding-bottom: 20px; border-bottom: 1px solid var(--line-soft); }
+.chip {
+  border-radius: 999px;
+  background: rgba(255, 253, 249, .7);
+  border: 1px solid var(--line);
+  font-size: 13px;
+  letter-spacing: .02em;
+  transition: border-color .18s, color .18s, background .18s, box-shadow .18s;
+}
+.chip:hover { border-color: #cfb39c; color: var(--rose-deep); background: #fff; }
+.chip.on { background: var(--rose-grad); border-color: transparent; color: #fff; box-shadow: 0 6px 16px rgba(156, 72, 61, .26); }
+.search-input { border-radius: 999px; border: 1px solid var(--line); font-size: 13px; }
+.search-input:focus { border-color: var(--rose); box-shadow: 0 0 0 4px rgba(192, 106, 92, .1); }
+.size-chip { border-radius: var(--r-sm); border: 1px solid var(--line); }
+.size-chip:hover { transform: translateY(-1px); border-color: var(--rose); }
+.size-chip.on { border-color: var(--rose); background: var(--rose-soft); box-shadow: 0 4px 12px rgba(156, 72, 61, .14); }
+
+/* ---------- 标签 ---------- */
+.tag { border-radius: 999px; background: var(--rose-soft); color: var(--rose-deep); font-size: 12px; }
+.tag.season { background: var(--sage-soft); color: #4D6A52; }
+.tag.color { background: var(--gold-soft); color: #7C5F2E; }
+.status-pill { border-radius: 999px; }
+.harmony-badge { border-radius: 999px; }
+
+/* ---------- 商品卡：圆角、柔和投影、悬浮微动 ---------- */
+.product-grid { gap: 34px 24px; }
+.pc-media { border-radius: var(--r-md); background: #f1e9e0; aspect-ratio: 3 / 4; box-shadow: var(--shadow-sm); transition: box-shadow .25s, transform .25s; }
+.product-card:hover .pc-media { box-shadow: var(--shadow-md); transform: translateY(-4px); }
+.product-card:hover .pc-media img { transform: scale(1.06); }
+.pc-tag { border-radius: 999px; background: rgba(255, 253, 250, .94); }
+.pc-body { padding: 13px 4px 0; }
+.pc-name { font-size: 15px; font-weight: 600; }
+.pc-price { font-family: var(--serif); font-size: 18px; font-weight: 700; color: var(--rose-deep); }
+
+/* ---------- 商品详情 ---------- */
+.detail { gap: 50px; }
+.detail-media {
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-md);
+  background: #f1e9e0;
+  position: sticky;
+  top: calc(var(--nav-h) + 20px);
+}
+.detail-title { font-family: var(--serif); font-size: 30px; font-weight: 600; }
+.detail-price { font-family: var(--serif); font-size: 32px; font-weight: 700; color: var(--rose-deep); }
+.reco { border-radius: var(--r-lg); background: linear-gradient(135deg, #fdf9f5, #faf3ed); border: 1px solid #f0ded3; padding: 22px; box-shadow: var(--shadow-sm); }
+.reco-size b { font-family: var(--serif); color: var(--rose-deep); }
+.similar-card { background: var(--rose-soft) !important; border: 1px solid var(--line-soft); }
+.action-row { margin-top: 20px; }
+.desc-block { margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--line); }
+.review-section { margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--line); }
+.dim-table th, .dim-table td { border-bottom: 1px solid var(--line-soft); }
+
+/* ---------- 衣帽间 / 工作台：圆角细化，保留信息密度 ---------- */
+.wb-tabs, .notif-tabs, .tabs { border-bottom: 1px solid var(--line); }
+.wb-tabs > *, .notif-tabs > *, .tabs > * { border-radius: var(--r-sm); }
+.room-item { border-radius: var(--r-md); }
+.room-item.on { background: #fff; border-color: var(--rose); box-shadow: var(--shadow-sm); }
+.room-dot { border-radius: 999px; }
+.item-card, .item-row, .outfit-card, .outfit-row, .wb-card, .zone-card {
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--line-soft);
+}
+.wb-chips .chip, .size-pick .size-chip { border-radius: 999px; }
+
+/* ---------- 通知 ---------- */
+.notif-list { border-top: 1px solid var(--line); }
+.notif-item { border-radius: var(--r-md); border-bottom: 1px solid var(--line-soft); }
+.notif-icon { border-radius: var(--r-sm); }
+.notif-dot { background: var(--rose); }
+
+/* ---------- 表格（后台 / 订单）---------- */
+.table-wrap { border: 1px solid var(--line); border-radius: var(--r-md); }
+.table th, .table td { border-bottom: 1px solid var(--line-soft); font-size: 12px; }
+.table th { color: var(--muted); font-weight: 500; letter-spacing: .04em; }
+.side-nav, .admin-layout aside, .admin-layout nav { border-radius: var(--r-md); }
+
+/* ---------- 弹窗 / 提示 / 空态 ---------- */
+.modal { border-radius: var(--r-lg); border: 1px solid var(--line-soft); box-shadow: var(--shadow-lg); }
+.modal-mask, .picker-mask, .deck-mask { background: rgba(41, 34, 29, .5); }
+.toast { border-radius: var(--r-md); box-shadow: var(--shadow-md); border: 1px solid var(--line-soft); }
+.empty, .empty-block { border-radius: var(--r-md); }
+.empty-mark { color: var(--rose); }
+.error-bar { border-radius: var(--r-sm); }
+
+/* ---------- 后台：信息密度不放大，仅统一色调 ---------- */
+.admin-layout .card, .side-nav .on, .dim-table th { letter-spacing: .01em; }
+.step-dot .on, .step-dots .on { background: var(--rose); }
+.step-dot, .step-dots > * { border-radius: var(--r-sm); }
+
+/* ---------- 骨架屏：暖色渐变 ---------- */
+.skeleton {
+  border-radius: var(--r-sm);
+  background: linear-gradient(100deg, #f2ece5 30%, #faf5ef 50%, #f2ece5 70%);
+}
+
+/* ---------- 覆盖页面内联的 !important 暖色块 ---------- */
+.guide-box { background: var(--rose-soft) !important; border: 1px solid var(--line-soft); }
+.similar-card { background: #fff !important; border: 1px solid var(--line-soft); }
+.review-append { background: var(--rose-soft); border-radius: var(--r-sm); }
+.review-reply { background: #f7f2ec; border-radius: var(--r-sm); }
+.review-img { border-radius: var(--r-sm); }
+.fit-dot, .notif-dot, .room-dot, .ni-unread { border-radius: 50%; }
+
+/* ---------- 窄屏 ---------- */
+@media (max-width: 960px) {
+  .wrap { padding: 24px 20px 60px; }
+  .nav { padding: 0 20px; }
+  .detail-media { position: static; }
+}

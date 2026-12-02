@@ -1,0 +1,80 @@
+<Slide style={{ width: '1280px', height: '720px', padding: '60px', background: '#FAF6F1', fontFamily: 'Microsoft YaHei', display: 'flex', flexDirection: 'column' }}>
+
+    {/* 页眉 */}
+    <Box style={{ flexDirection: 'row', alignItems: 'center', height: 64, gap: 18 }}>
+        <Box style={{ width: 4, height: 44, borderRadius: 2, background: '#B05F5C' }} />
+        <Text style={{ fontFamily: 'SimSun', fontSize: 36, fontWeight: 'bold', color: '#2E2A27', flex: 1 }}>六态流转，靠条件更新守住并发</Text>
+        <Text style={{ fontSize: 14, color: '#8A8078' }}>03 · 交易闭环与数据底座　11 / 16</Text>
+    </Box>
+    <Box style={{ height: 1, background: '#E6DAD2', marginTop: 20 }} />
+
+    {/* 主体 */}
+    <Box style={{ flex: 1, marginTop: 30, flexDirection: 'column', justifyContent: 'center', gap: 40 }}>
+
+        {/* 状态链 */}
+        <Box style={{ flexDirection: 'column', gap: 16 }}>
+            <Box style={{ flexDirection: 'row', alignItems: 'center' }}>
+                <Box style={{ width: 200, height: 128, background: '#FFFFFF', border: '1px solid #E6DAD2', borderRadius: 8, padding: 16, flexDirection: 'column', justifyContent: 'center', gap: 5 }}>
+                    <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#2E2A27' }}>待付款</Text>
+                    <Text style={{ fontSize: 14, color: '#8A8078' }}>PENDING_PAYMENT</Text>
+                    <Text style={{ fontSize: 14, color: '#B05F5C' }}>下单即生成</Text>
+                </Box>
+                <Box style={{ width: 40, alignItems: 'center' }}><Text style={{ fontSize: 18, color: '#C9B8AF' }}>→</Text></Box>
+                <Box style={{ width: 200, height: 128, background: '#FFFFFF', border: '1px solid #E6DAD2', borderRadius: 8, padding: 16, flexDirection: 'column', justifyContent: 'center', gap: 5 }}>
+                    <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#2E2A27' }}>已付款</Text>
+                    <Text style={{ fontSize: 14, color: '#8A8078' }}>PAID</Text>
+                    <Text style={{ fontSize: 14, color: '#B05F5C' }}>模拟支付回写</Text>
+                </Box>
+                <Box style={{ width: 40, alignItems: 'center' }}><Text style={{ fontSize: 18, color: '#C9B8AF' }}>→</Text></Box>
+                <Box style={{ width: 200, height: 128, background: '#FFFFFF', border: '1px solid #E6DAD2', borderRadius: 8, padding: 16, flexDirection: 'column', justifyContent: 'center', gap: 5 }}>
+                    <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#2E2A27' }}>待发货</Text>
+                    <Text style={{ fontSize: 14, color: '#8A8078' }}>PENDING_SHIPMENT</Text>
+                    <Text style={{ fontSize: 14, color: '#B05F5C' }}>5 秒后自动推进</Text>
+                </Box>
+                <Box style={{ width: 40, alignItems: 'center' }}><Text style={{ fontSize: 18, color: '#C9B8AF' }}>→</Text></Box>
+                <Box style={{ width: 200, height: 128, background: '#FFFFFF', border: '1px solid #E6DAD2', borderRadius: 8, padding: 16, flexDirection: 'column', justifyContent: 'center', gap: 5 }}>
+                    <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#2E2A27' }}>已发货</Text>
+                    <Text style={{ fontSize: 14, color: '#8A8078' }}>SHIPPED</Text>
+                    <Text style={{ fontSize: 14, color: '#B05F5C' }}>商家填单号</Text>
+                </Box>
+                <Box style={{ width: 40, alignItems: 'center' }}><Text style={{ fontSize: 18, color: '#C9B8AF' }}>→</Text></Box>
+                <Box style={{ width: 200, height: 128, background: '#FFFFFF', border: '1px solid #E6DAD2', borderRadius: 8, padding: 16, flexDirection: 'column', justifyContent: 'center', gap: 5 }}>
+                    <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#2E2A27' }}>已完成</Text>
+                    <Text style={{ fontSize: 14, color: '#8A8078' }}>COMPLETED</Text>
+                    <Text style={{ fontSize: 14, color: '#B05F5C' }}>用户确认收货</Text>
+                </Box>
+            </Box>
+
+            <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
+                <Text style={{ fontSize: 15, letterSpacing: 2, color: '#8A8078', width: 76 }}>旁支</Text>
+                <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 10, border: '1px dashed #C9B8AF', borderRadius: 8, padding: '12px 18px' }}>
+                    <Text style={{ fontSize: 16, color: '#5A524C' }}>已取消 CANCELLED</Text>
+                    <Text style={{ fontSize: 14, color: '#8A8078' }}>待付款 / 已付款均可进入，库存原路退回</Text>
+                </Box>
+                <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 10, border: '1px dashed #C9B8AF', borderRadius: 8, padding: '12px 18px' }}>
+                    <Text style={{ fontSize: 16, color: '#5A524C' }}>退款中 REFUNDING</Text>
+                    <Text style={{ fontSize: 14, color: '#8A8078' }}>仅已付款可进入</Text>
+                </Box>
+            </Box>
+        </Box>
+
+        {/* 代码条 */}
+        <Box style={{ background: '#2E2A27', borderRadius: 8, padding: '28px 28px', flexDirection: 'column', gap: 18 }}>
+            <Box style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 18 }}>
+                <Text style={{ fontSize: 14, color: '#B8ADA4', width: 76 }}>订单迁移</Text>
+                <Text style={{ fontSize: 15, lineHeight: 1.6, color: '#F6E4DE', flex: 1 }}>UPDATE orders SET status = 'PAID' WHERE id = ? AND status = 'PENDING_PAYMENT'</Text>
+            </Box>
+            <Box style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 18 }}>
+                <Text style={{ fontSize: 14, color: '#B8ADA4', width: 76 }}>库存预占</Text>
+                <Text style={{ fontSize: 15, lineHeight: 1.6, color: '#F6E4DE', flex: 1 }}>SET stock = stock - ?, version = version + 1 WHERE id = ? AND version = ? AND stock &gt;= ?</Text>
+            </Box>
+        </Box>
+
+        {/* 结论 */}
+        <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 14, borderTop: '1px solid #E6DAD2', paddingTop: 16 }}>
+            <Text style={{ fontSize: 18, lineHeight: 1.6, color: '#2E2A27', flex: 1 }}>两处都不"先查后改"：影响行数为 0 就是有人抢先一步，直接返回冲突——并发下不靠锁，也不会重复成功</Text>
+        </Box>
+
+    </Box>
+
+</Slide>

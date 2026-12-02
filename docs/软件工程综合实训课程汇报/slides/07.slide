@@ -1,0 +1,63 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF', padding: 0 }}>
+  <Box style={{ width: 1280, height: 64, background: '#1E4FA8', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingLeft: 60, paddingRight: 60 }}>
+    <Text style={{ fontSize: 30, fontWeight: 'bold', color: '#FFFFFF' }}>数据库设计：E-R 模型与关键表</Text>
+    <Text style={{ fontSize: 16, color: 'rgba(255,255,255,0.82)' }}>02 · 概要设计与数据库设计</Text>
+  </Box>
+  <Box style={{ width: 1280, height: 576, padding: '20px 60px 0', flexDirection: 'column' }}>
+    <Box style={{ width: 1160, background: '#E8EFF8', padding: '12px 20px', flexDirection: 'row', alignItems: 'center', gap: 18 }}>
+      <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#1E4FA8' }}>数据底座</Text>
+      <Text style={{ fontSize: 19, color: '#1A2230' }}>围绕「商品—SKU—尺码」「衣帽间—衣物—搭配」「订单—明细」三条主线建模</Text>
+    </Box>
+    <Box style={{ width: 1160, flexDirection: 'row', gap: 24, marginTop: 12, height: 436, alignItems: 'center' }}>
+      <Box style={{ width: 560, flexDirection: 'column', alignItems: 'center' }}>
+        <Image src="assets/er_overall.png" style={{ width: 560, height: 344 }} />
+        <Text style={{ fontSize: 14, color: '#8B97A8', marginTop: 8 }}>图 3-7　系统总体 E-R 图（引自项目设计报告）</Text>
+      </Box>
+      <Box style={{ width: 576, flexDirection: 'column' }}>
+        <Box style={{ flexDirection: 'row', gap: 16 }}>
+          <Box style={{ flex: 1, background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 4, padding: '12px 0', alignItems: 'center' }}>
+            <Text style={{ fontSize: 40, fontWeight: 'bold', color: '#1E4FA8' }}>18</Text>
+            <Text style={{ fontSize: 15, color: '#4A5568', marginTop: 2 }}>在用业务表</Text>
+          </Box>
+          <Box style={{ flex: 1, background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 4, padding: '12px 0', alignItems: 'center' }}>
+            <Text style={{ fontSize: 40, fontWeight: 'bold', color: '#1E4FA8' }}>1</Text>
+            <Text style={{ fontSize: 15, color: '#4A5568', marginTop: 2 }}>系统配置表</Text>
+          </Box>
+          <Box style={{ flex: 1, background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 4, padding: '12px 0', alignItems: 'center' }}>
+            <Text style={{ fontSize: 40, fontWeight: 'bold', color: '#1E4FA8' }}>6</Text>
+            <Text style={{ fontSize: 15, color: '#4A5568', marginTop: 2 }}>预留扩展表</Text>
+          </Box>
+        </Box>
+        <Box style={{ flexDirection: 'column', marginTop: 18 }}>
+          <Box style={{ padding: '10px 4px' }}>
+            <Text style={{ fontSize: 17, color: '#1A2230' }}><span style={{ fontWeight: 'bold', color: '#1E4FA8' }}>size_spec</span>　每 SKU 一行，胸 / 腰 / 臀 / 肩 / 衣长 5 组 min-max 区间</Text>
+          </Box>
+          <Box style={{ width: 576, height: 1, background: '#E5E7EB' }} />
+          <Box style={{ padding: '10px 4px' }}>
+            <Text style={{ fontSize: 17, color: '#1A2230' }}><span style={{ fontWeight: 'bold', color: '#1E4FA8' }}>wardrobe_item</span>　唯一约束 (owner_id, product_id, room_id)</Text>
+          </Box>
+          <Box style={{ width: 576, height: 1, background: '#E5E7EB' }} />
+          <Box style={{ padding: '10px 4px' }}>
+            <Text style={{ fontSize: 17, color: '#1A2230' }}><span style={{ fontWeight: 'bold', color: '#1E4FA8' }}>orders</span>　8 个状态 + 支付 / 发货 / 收货时间戳完整留痕</Text>
+          </Box>
+          <Box style={{ width: 576, height: 1, background: '#E5E7EB' }} />
+          <Box style={{ padding: '10px 4px' }}>
+            <Text style={{ fontSize: 17, color: '#1A2230' }}><span style={{ fontWeight: 'bold', color: '#1E4FA8' }}>color_harmony</span>　颜色协调矩阵，初始化 30 条常用组合</Text>
+          </Box>
+        </Box>
+        <Text style={{ fontSize: 15, color: '#4A5568', marginTop: 16, lineHeight: 1.5 }}>
+          建表幂等：schema.sql 全部使用 CREATE TABLE IF NOT EXISTS，启动重复执行不报错、不清数据
+        </Text>
+      </Box>
+    </Box>
+    <Box style={{ width: 1160, background: '#E8EFF8', padding: '12px 20px', marginTop: 10 }}>
+      <Text style={{ fontSize: 18, color: '#1A2230' }}>
+        设计取舍：<span style={{ fontWeight: 'bold', color: '#1E4FA8' }}>双收藏两表独立</span>（想买 / 放入衣帽间互不影响）；结构化尺码规格是推荐引擎的前提
+      </Text>
+    </Box>
+  </Box>
+  <Box style={{ position: 'absolute', top: 670, left: 60, width: 1160, flexDirection: 'row', justifyContent: 'space-between' }}>
+    <Text style={{ fontSize: 14, color: '#8B97A8' }}>女性服饰电商与智能穿搭衣帽间系统 · 课程汇报</Text>
+    <Text style={{ fontSize: 14, color: '#8B97A8' }}>07 / 16</Text>
+  </Box>
+</Slide>

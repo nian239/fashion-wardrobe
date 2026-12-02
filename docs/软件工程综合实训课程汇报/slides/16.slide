@@ -1,0 +1,11 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF', padding: 0 }}>
+  <Box style={{ position: 'absolute', top: 0, left: 0, width: 1280, height: 10, background: '#1E4FA8' }} />
+  <Box style={{ position: 'absolute', bottom: 0, left: 0, width: 1280, height: 10, background: '#1E4FA8' }} />
+  <Box style={{ width: 1280, height: 720, flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 26 }}>
+    <Text style={{ fontSize: 60, fontWeight: 'bold', color: '#1A2230', letterSpacing: 6 }}>谢谢观看</Text>
+    <Text style={{ fontSize: 24, color: '#4A5568', letterSpacing: 2 }}>恳请各位老师批评指正</Text>
+    <Box style={{ width: 420, height: 1, background: '#D6DCE5', marginTop: 14, marginBottom: 14 }} />
+    <Text style={{ fontSize: 18, color: '#8B97A8' }}>女性服饰电商与智能穿搭衣帽间系统 · 《软件工程综合实训》课程项目汇报</Text>
+    <Text style={{ fontSize: 16, color: '#8B97A8' }}>汇报人：____________　　2026 年 11 月</Text>
+  </Box>
+</Slide>

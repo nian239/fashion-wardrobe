@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>搭配排行榜 · 衣橱 CLOSET</title>
+  <link rel="stylesheet" href="/assets/css/app.css">
+  <link rel="stylesheet" href="/assets/css/pages.css">
+  <style>
+    .rk-row { display: grid; grid-template-columns: 60px 110px 1fr 200px; gap: 12px; align-items: center; border-bottom: 1px solid var(--line-soft); padding: 14px 0; cursor: pointer; }
+    .rk-row:hover { background: var(--rose-soft, #FDF2F0); }
+    .rk-cover { width: 100px; height: 120px; object-fit: cover; border-radius: var(--r-sm); background: #f1e9e0; }
+    .rk-bars { font-size: 12px; color: var(--ink-soft); line-height: 1.8; }
+    .rk-detail { grid-column: 1 / -1; border-top: 1px dashed var(--line-soft, #E8E4DE); padding: 14px 0 6px; }
+    .rk-detail-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-top: 10px; }
+    .rk-detail-items a { display: block; font-size: 12px; color: var(--ink); text-decoration: none; border: 1px solid var(--line-soft, #E8E4DE); padding: 8px 10px; background: #fff; }
+    .rk-detail-items a:hover { border-color: var(--rose); color: var(--rose-deep); }
+    .rk-detail-hint { font-size: 12px; color: var(--muted); }
+    @media (max-width: 980px) { .rk-row { grid-template-columns: 40px 80px 1fr; } .rk-bars { grid-column: 2 / -1; } }
+  </style>
+</head>
+<body>
+<div id="nav"></div>
+<main class="wrap">
+  <div class="page-head">
+    <div><div class="en">RANKING · 客观分搭配榜</div><h1>搭配排行榜</h1>
+    <p>只有规则引擎客观分进榜；社区点赞与投票不参与排名。</p></div>
+  </div>
+  <div style="display:flex;gap:12px;align-items:center;margin-bottom:16px">
+    <select class="input" id="rankingZone" style="max-width:220px"><option value="">全部分区</option></select>
+    <button class="chip on" data-period="all">总榜</button>
+    <button class="chip" data-period="weekly">周榜</button>
+    <span id="myRank" style="margin-left:auto;font-size:12px;color:var(--muted)"></span>
+  </div>
+  <div id="rankingList"><div class="skeleton" style="height:180px"></div></div>
+</main>
+<div id="toast"></div>
+<script src="/assets/js/api.js"></script>
+<script src="/assets/js/ui.js"></script>
+<script>
+(async function () {
+  await UI.renderNav();
+  const state = { zoneId: '', period: 'all' };
+  const listBox = document.getElementById('rankingList');
+  try {
+    const zones = await API.zones();
+    document.getElementById('rankingZone').insertAdjacentHTML('beforeend',
+      zones.map((z) => `<option value="${z.id}">${UI.esc(z.name)}</option>`).join(''));
+  } catch (e) { /* 分区不可用时仍可看全榜 */ }
+
+  function bars(dims) {
+    return Object.values(dims || {}).map((d) => `${UI.esc(d.label || '')} ${d.score}`).join(' · ');
+  }
+  async function load() {
+    try {
+      const rows = await API.ranking({ zoneId: state.zoneId, period: state.period });
+      const mineIndex = rows.findIndex((r) => r.mine);
+      document.getElementById('myRank').textContent = mineIndex >= 0 ? `我的最高排名：第 ${mineIndex + 1} 名` : '';
+      listBox.innerHTML = rows.map((r, i) => `
+        <div class="rk-row" data-outfit-id="${r.outfitId}">
+          <b>#${i + 1}</b>
+          <div class="rk-cover-wrap">${r.previewUrl ? `<img class="rk-cover" src="${UI.esc(r.previewUrl)}" alt="">` : '<div class="rk-cover"></div>'}</div>
+          <div><b>${UI.esc(r.outfitName || 'LOOK')}</b> · ${UI.esc(r.author)}<br>
+            <span data-total-score="${r.totalScore}">总分 ${r.totalScore}</span><br>
+            <span class="rk-detail-hint">点击查看这套 LOOK 的单品 →</span></div>
+          <div class="rk-bars" data-dimensions="${UI.esc(JSON.stringify(r.dimensionScores || {}))}">${bars(r.dimensionScores)}</div>
+        </div>`).join('') || '<div class="empty">还没有上榜搭配，去衣帽间保存一套并打分吧</div>';
+      bindRows();
+    } catch (e) {
+      listBox.innerHTML = `<div class="empty">加载失败：${UI.esc(e.message)}</div>`;
+    }
+  }
+  function bindRows() {
+    listBox.querySelectorAll('.rk-row').forEach((row) => {
+      row.onclick = () => toggleDetail(row);
+    });
+  }
+
+  async function toggleDetail(row) {
+    const existing = row.nextElementSibling;
+    if (existing && existing.classList.contains('rk-detail-row')) {
+      existing.remove();
+      return;
+    }
+    listBox.querySelectorAll('.rk-detail-row').forEach((x) => x.remove());
+    const outfitId = row.dataset.outfitId;
+    const detailRow = document.createElement('div');
+    detailRow.className = 'rk-detail-row';
+    detailRow.innerHTML = '<div class="rk-detail"><div class="rk-detail-hint">正在打开这套 LOOK…</div></div>';
+    row.insertAdjacentElement('afterend', detailRow);
+    try {
+      const p = await API.rankedOutfitPreview(outfitId);
+      const items = (p.items || []).map((it) => `
+        <a href="/product.html?id=${it.productId}">${UI.esc(it.name || '单品')} →</a>`).join('');
+      detailRow.innerHTML = `
+        <div class="rk-detail">
+          <div class="rk-detail-hint"><b>${UI.esc(p.outfitName || 'LOOK')}</b> · 总分 ${p.totalScore} · ${UI.esc(p.author || '')} · 规则引擎客观分</div>
+          <div class="rk-detail-items">${items || '<span class="rk-detail-hint">这套 LOOK 的单品暂无商品来源</span>'}</div>
+        </div>`;
+    } catch (e) {
+      detailRow.innerHTML = `<div class="rk-detail"><div class="rk-detail-hint">${UI.esc(e.message || '预览不可用')}</div></div>`;
+    }
+  }
+  document.getElementById('rankingZone').onchange = (e) => { state.zoneId = e.target.value; load(); };
+  document.querySelectorAll('[data-period]').forEach((b) => {
+    b.onclick = () => {
+      document.querySelectorAll('[data-period]').forEach((x) => x.classList.toggle('on', x === b));
+      state.period = b.dataset.period;
+      load();
+    };
+  });
+  await load();
+})();
+</script>
+</body>
+</html>

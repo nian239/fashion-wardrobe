@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>分区详情 · 衣橱 CLOSET</title>
+  <link rel="stylesheet" href="/assets/css/app.css">
+  <link rel="stylesheet" href="/assets/css/pages.css">
+  <style>
+    .zone-head { display: flex; align-items: flex-start; gap: 20px; }
+    .zone-head h1 { font-size: 26px; margin: 6px 0 10px; }
+    .zone-head p { color: var(--ink-soft); font-size: 13px; line-height: 1.8; margin: 0; }
+    .zone-tagline { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+    .zone-tagline span { font-size: 11px; border: 1px solid var(--line); padding: 4px 8px; }
+    .zone-tabs { display: flex; gap: 10px; margin: 24px 0 16px; }
+    .zone-grid { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 16px; }
+    .zone-product { border: 1px solid var(--line); padding: 10px; color: inherit; text-decoration: none; }
+    .zone-product img { width: 100%; aspect-ratio: 3/4; object-fit: cover; display: block; border-radius: var(--r-md); background: #f1e9e0; }
+    .zone-product b { display: block; font-size: 12px; margin-top: 8px; }
+    .zone-product small { color: var(--rose-deep); font-size: 12px; }
+    @media (max-width: 980px) { .zone-grid { grid-template-columns: repeat(3, minmax(0,1fr)); } }
+  </style>
+</head>
+<body>
+<div id="nav"></div>
+<main class="wrap" id="root">
+  <div class="skeleton" style="height:180px"></div>
+  <div class="zone-tabs" id="zoneTabs">
+    <button type="button" data-tab="products">分区商品</button>
+    <button type="button" data-tab="arrivals">上新</button>
+  </div>
+  <div id="zoneList" class="zone-grid"></div>
+  <div id="zoneMore" style="margin-top:18px"></div>
+</main>
+<div id="toast"></div>
+<script src="/assets/js/api.js"></script>
+<script src="/assets/js/ui.js"></script>
+<script>
+(async function () {
+  const session = await UI.renderNav();
+  const id = new URLSearchParams(location.search).get('id');
+  const root = document.getElementById('root');
+  const listBox = document.getElementById('zoneList');
+  if (!id) { root.innerHTML = '<div class="empty">缺少分区参数</div>'; return; }
+
+  let zone;
+  try {
+    zone = await API.zone(id);
+  } catch (e) {
+    root.innerHTML = `<div class="empty">${UI.esc(e.message)}</div>`;
+    return;
+  }
+
+  const head = document.createElement('div');
+  head.className = 'zone-head';
+  head.innerHTML = `
+    <div style="flex:1">
+      <div class="en">STYLE ZONE</div>
+      <h1 id="zoneName">${UI.esc(zone.name)}</h1>
+      <p>${UI.esc(zone.description || '')}</p>
+      <div class="zone-tagline">${(zone.tags || []).map((t) => `<span>${UI.esc(t.tagName || t.tagId)} · ${UI.esc(String(t.weight == null ? 0 : t.weight))}</span>`).join('')}</div>
+    </div>
+    <button type="button" class="btn" id="btnZoneFollow" data-followed="${zone.followed ? '1' : '0'}">${zone.followed ? '取消关注' : '关注分区'}</button>`;
+  root.insertBefore(head, root.firstChild);
+
+  const state = { tab: 'products', page: 1, size: 12, total: 0 };
+  function card(p) {
+    return `<a class="zone-product" href="/product.html?id=${p.id}">
+      ${p.coverUrl ? `<img src="${UI.esc(p.coverUrl)}" alt="${UI.esc(p.name)}">` : `<div style="aspect-ratio:3/4;background:#f1e9e0;border-radius:var(--r-md)"></div>`}
+      <b>${UI.esc(p.name)}</b><small>${UI.money(p.price)}</small>
+    </a>`;
+  }
+  async function load(reset) {
+    if (reset) { state.page = 1; listBox.innerHTML = ''; }
+    try {
+      const data = state.tab === 'products'
+        ? await API.zoneProducts(id, { page: state.page, size: state.size })
+        : await API.zoneNewArrivals(id, { page: state.page, size: state.size });
+      state.total = data.total;
+      listBox.insertAdjacentHTML('beforeend', (data.list || []).map(card).join(''));
+      document.getElementById('zoneMore').textContent =
+        listBox.children.length >= data.total ? `共 ${data.total} 件` : `已显示 ${listBox.children.length} / ${data.total} 件`;
+    } catch (e) {
+      listBox.innerHTML = `<div class="empty">加载失败：${UI.esc(e.message)}</div>`;
+    }
+  }
+  document.getElementById('zoneTabs').querySelectorAll('button').forEach((b) => {
+    b.onclick = () => { state.tab = b.dataset.tab; load(true); };
+  });
+  document.getElementById('btnZoneFollow').onclick = async () => {
+    const btn = document.getElementById('btnZoneFollow');
+    if (!session || !session.user) { UI.requireLogin('请先登录后再关注分区'); return; }
+    try {
+      const followed = btn.dataset.followed !== '1';
+      if (followed) await API.followZone(id); else await API.unfollowZone(id);
+      btn.dataset.followed = followed ? '1' : '0';
+      btn.textContent = followed ? '取消关注' : '关注分区';
+      UI.toast(followed ? '已关注分区' : '已取消关注');
+    } catch (e) { UI.handleApiError(e); }
+  };
+  await load(true);
+})();
+</script>
+</body>
+</html>

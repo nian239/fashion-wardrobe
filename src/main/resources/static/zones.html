@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>风格分区 · 衣橱 CLOSET</title>
+  <link rel="stylesheet" href="/assets/css/app.css">
+  <link rel="stylesheet" href="/assets/css/inner-skin.css">
+  <link rel="stylesheet" href="/assets/css/pages.css">
+  <style>
+    .zone-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 18px; }
+    .zone-card { border: 1px solid var(--line-soft); border-radius: var(--r-lg); box-shadow: var(--shadow-sm); padding: 22px; display: block; color: inherit; text-decoration: none; }
+    .zone-card h3 { font-size: 18px; margin: 0 0 10px; }
+    .zone-card p { font-size: 12px; color: var(--ink-soft); line-height: 1.8; margin: 0 0 16px; }
+    .zone-tags { display: flex; gap: 8px; flex-wrap: wrap; }
+    .zone-tags span { font-size: 11px; border: 1px solid var(--line); padding: 4px 8px; color: var(--ink-soft); }
+    @media (max-width: 980px) { .zone-grid { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+  </style>
+</head>
+<body>
+<div id="nav"></div>
+<main class="wrap">
+  <div class="page-head">
+    <div>
+      <div class="en">Style Zones · 风格分区</div>
+      <h1>按风格分区逛</h1>
+      <!-- 分区是标签的上层分组，由平台维护；商品仍由商家打标签。（内部规则说明，不对用户展示） -->
+    </div>
+    <div class="wl-count" id="zoneCount"></div>
+  </div>
+  <div id="zoneGrid" class="zone-grid"><div class="skeleton" style="height:160px"></div></div>
+</main>
+<div id="toast"></div>
+<script src="/assets/js/api.js"></script>
+<script src="/assets/js/ui.js"></script>
+<script>
+(async function () {
+  await UI.renderNav();
+  const grid = document.getElementById('zoneGrid');
+  try {
+    const zones = await API.zones();
+    document.getElementById('zoneCount').textContent = `共 ${zones.length} 个分区`;
+    if (!zones.length) {
+      grid.innerHTML = '<div class="empty">暂时没有可用分区</div>';
+      return;
+    }
+    grid.innerHTML = zones.map((z) => `
+      <a class="zone-card" href="/zone.html?id=${z.id}" data-zone-id="${z.id}">
+        <h3>${UI.esc(z.name)}</h3>
+        <p>${UI.esc(z.description || '')}</p>
+        <div class="zone-tags">${(z.tags || []).map((t) => `<span>${UI.esc(t.tagName || t.tagId)} · ${UI.esc(String(t.weight == null ? 0 : t.weight))}</span>`).join('')}</div>
+      </a>`).join('');
+  } catch (e) {
+    grid.innerHTML = `<div class="empty">加载失败：${UI.esc(e.message)}</div>`;
+  }
+})();
+</script>
+</body>
+</html>

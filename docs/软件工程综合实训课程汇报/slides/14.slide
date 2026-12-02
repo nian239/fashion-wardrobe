@@ -1,0 +1,61 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF', padding: 0 }}>
+  <Box style={{ width: 1280, height: 64, background: '#1E4FA8', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingLeft: 60, paddingRight: 60 }}>
+    <Text style={{ fontSize: 30, fontWeight: 'bold', color: '#FFFFFF' }}>总结：项目成果与实训收获</Text>
+    <Text style={{ fontSize: 16, color: 'rgba(255,255,255,0.82)' }}>05 · 总结与展望</Text>
+  </Box>
+  <Box style={{ width: 1280, height: 576, padding: '20px 60px 0', flexDirection: 'column' }}>
+    <Box style={{ width: 1160, background: '#E8EFF8', padding: '12px 20px', flexDirection: 'row', alignItems: 'center', gap: 18 }}>
+      <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#1E4FA8' }}>总体结论</Text>
+      <Text style={{ fontSize: 19, color: '#1A2230' }}>按软件工程全流程完成：需求 → 设计 → 实现 → 测试 → 交付，文档与代码同步</Text>
+    </Box>
+    <Box style={{ width: 1160, flexDirection: 'row', gap: 24, marginTop: 16, height: 420 }}>
+      <Box style={{ width: 600, border: '1px solid #D6DCE5', borderRadius: 4, padding: '18px 22px', flexDirection: 'column', gap: 10 }}>
+        <Text style={{ fontSize: 22, fontWeight: 'bold', color: '#1E4FA8' }}>项目成果</Text>
+        <Box style={{ flexDirection: 'column' }}>
+          <Text style={{ fontSize: 17, color: '#1A2230', lineHeight: 1.55 }}>
+            <span style={{ fontWeight: 'bold', color: '#1E4FA8' }}>功能完成度</span>：M1 用户 / M3 商品 / M4 身材档案 / M5 尺码推荐 / M7 订单 / M8 衣帽间 / M9 后台全部实现（M6 社区为预留空包）
+          </Text>
+        </Box>
+        <Box style={{ width: 556, height: 1, background: '#E5E7EB' }} />
+        <Text style={{ fontSize: 17, color: '#1A2230', lineHeight: 1.55 }}>
+          <span style={{ fontWeight: 'bold', color: '#1E4FA8' }}>核心玩法</span>：游客滑卡搭配闭环 + 三层尺码推荐引擎，两大差异化能力均经实测可用
+        </Text>
+        <Box style={{ width: 556, height: 1, background: '#E5E7EB' }} />
+        <Text style={{ fontSize: 17, color: '#1A2230', lineHeight: 1.55 }}>
+          <span style={{ fontWeight: 'bold', color: '#1E4FA8' }}>技术约束</span>：零第三方付费 API 与 Key、图片本地存储、Canvas 二维拼图、自写 JWT、模拟支付状态机，全部满足
+        </Text>
+        <Box style={{ width: 556, height: 1, background: '#E5E7EB' }} />
+        <Text style={{ fontSize: 17, color: '#1A2230', lineHeight: 1.55 }}>
+          <span style={{ fontWeight: 'bold', color: '#1E4FA8' }}>交付物</span>：源代码 + 项目综合文档 + 测试报告 + 冒烟测试脚本（26 项断言可重复执行）
+        </Text>
+      </Box>
+      <Box style={{ width: 536, border: '1px solid #D6DCE5', borderRadius: 4, padding: '18px 22px', flexDirection: 'column', gap: 10 }}>
+        <Text style={{ fontSize: 22, fontWeight: 'bold', color: '#1E4FA8' }}>实训收获</Text>
+        <Text style={{ fontSize: 17, color: '#1A2230', lineHeight: 1.55 }}>
+          <span style={{ fontWeight: 'bold', color: '#1E4FA8' }}>需求分析</span>：角色 × 功能矩阵统一四角色边界，PRD / 设计 / 代码三层判定保持一致
+        </Text>
+        <Box style={{ width: 492, height: 1, background: '#E5E7EB' }} />
+        <Text style={{ fontSize: 17, color: '#1A2230', lineHeight: 1.55 }}>
+          <span style={{ fontWeight: 'bold', color: '#1E4FA8' }}>系统设计</span>：策略模式沉淀可插拔引擎；schema.sql 幂等化降低部署与联调成本
+        </Text>
+        <Box style={{ width: 492, height: 1, background: '#E5E7EB' }} />
+        <Text style={{ fontSize: 17, color: '#1A2230', lineHeight: 1.55 }}>
+          <span style={{ fontWeight: 'bold', color: '#1E4FA8' }}>编码实现</span>：统一响应与异常出口、乐观锁扣库存、双条件越权校验等工程习惯落地
+        </Text>
+        <Box style={{ width: 492, height: 1, background: '#E5E7EB' }} />
+        <Text style={{ fontSize: 17, color: '#1A2230', lineHeight: 1.55 }}>
+          <span style={{ fontWeight: 'bold', color: '#1E4FA8' }}>软件测试</span>：等价类 / 边界值设计用例，冒烟脚本成为可持续回归的测试资产
+        </Text>
+      </Box>
+    </Box>
+    <Box style={{ width: 1160, background: '#E8EFF8', padding: '12px 20px', marginTop: 12 }}>
+      <Text style={{ fontSize: 18, color: '#1A2230' }}>
+        项目当前处于<span style={{ fontWeight: 'bold', color: '#1E4FA8' }}>可演示、可回归、可扩展</span>状态：演示账号齐备，冒烟脚本可一键验证主流程
+      </Text>
+    </Box>
+  </Box>
+  <Box style={{ position: 'absolute', top: 670, left: 60, width: 1160, flexDirection: 'row', justifyContent: 'space-between' }}>
+    <Text style={{ fontSize: 14, color: '#8B97A8' }}>女性服饰电商与智能穿搭衣帽间系统 · 课程汇报</Text>
+    <Text style={{ fontSize: 14, color: '#8B97A8' }}>14 / 16</Text>
+  </Box>
+</Slide>

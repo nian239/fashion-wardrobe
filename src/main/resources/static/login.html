@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>登录 · 衣橱 CLOSET</title>
+  <link rel="stylesheet" href="/assets/css/app.css">
+  <style>
+    /* ============ Warm Editorial · 暖调编辑感（白底版） ============ */
+    :root{
+      --ink:#29221d; --ink-soft:#57493f; --muted:#99897c;
+      --line:#e9ddd0; --line-soft:#f0e6db;
+      --cream:#ffffff; --paper:#fffdf9;
+      --rose:#c06a5c; --rose-deep:#9c483d; --rose-soft:#f7e7e2; --rose-grad:linear-gradient(135deg,#cd7261,#9c483d);
+      --sage:#6f8f74; --gold:#b98d4f;
+      --shadow-sm:0 2px 10px rgba(94,70,52,.07);
+      --shadow-md:0 14px 34px rgba(94,70,52,.12);
+      --shadow-lg:0 30px 70px rgba(94,70,52,.18);
+      --r-sm:10px; --r-md:16px; --r-lg:24px;
+      --nav-h:66px;
+      --sans:"PingFang SC","Microsoft YaHei","Hiragino Sans GB",system-ui,-apple-system,sans-serif;
+      --serif:"Songti SC","Noto Serif SC","SimSun",Georgia,serif;
+    }
+    body{background:#fff;color:var(--ink);font-family:var(--sans);}
+    h1,h2,h3,h4{font-family:var(--serif);}
+    ::selection{background:var(--rose-soft);color:var(--rose-deep);}
+
+    .nav{background:rgba(255,253,249,.9);border-bottom:1px solid var(--line-soft);padding:0 48px;height:var(--nav-h);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);}
+    .brand{font-family:var(--serif);font-weight:700;font-size:20px;letter-spacing:.1em;gap:8px;}
+    .brand small{color:var(--rose-deep);font-size:10px;letter-spacing:.2em;font-weight:400;}
+    .nav-links a{border-radius:999px;font-weight:400;font-size:14px;}
+    .nav-links a.active{background:var(--ink);color:#fff;border-radius:999px;}
+    .nav-right .linkbtn{border-radius:8px;font-weight:400;}
+
+    .auth-wrap{display:grid;grid-template-columns:1.08fr .92fr;min-height:calc(100vh - var(--nav-h));}
+
+    /* 左侧：品牌宣言渐变色块（衬线排版 + 暖调光晕） */
+    .auth-visual{background:linear-gradient(150deg,#c87061 0%,#b05a4d 48%,#9c483d 100%);color:#fff;padding:64px 60px;display:flex;flex-direction:column;justify-content:space-between;gap:40px;position:relative;overflow:hidden;}
+    .auth-visual::before{content:"";position:absolute;right:-90px;top:-90px;width:340px;height:340px;border-radius:50%;background:rgba(255,255,255,.09);}
+    .auth-visual::after{content:"";position:absolute;left:-60px;bottom:-120px;width:320px;height:320px;border-radius:50%;background:rgba(255,255,255,.06);}
+    .av-top{display:flex;justify-content:space-between;gap:16px;font-size:11px;font-weight:500;letter-spacing:.26em;opacity:.9;}
+    .av-quote{font-family:var(--serif);position:relative;z-index:1;}
+    .av-quote h2{font-size:clamp(46px,5vw,78px);font-weight:700;line-height:1.14;letter-spacing:.01em;margin:0;}
+    .av-quote h2 em{font-style:normal;color:#f7dcc9;}
+    .av-quote p{margin:28px 0 0;font-size:15px;line-height:1.8;max-width:430px;opacity:.95;}
+    .av-foot{font-size:11px;letter-spacing:.24em;font-weight:500;opacity:.85;position:relative;z-index:1;}
+
+    /* 右侧：白底表单 */
+    .auth-panel{display:flex;align-items:center;justify-content:center;padding:56px 48px;}
+    .auth-card{width:100%;max-width:420px;}
+    .auth-card>.eyebrow{color:var(--rose-deep);font-size:11px;font-weight:600;letter-spacing:.28em;margin-bottom:12px;}
+    .auth-card h1{font-family:var(--serif);font-size:42px;font-weight:700;letter-spacing:.02em;margin:0 0 36px;}
+
+    .switch{display:flex;gap:0;border-bottom:1px solid var(--line);margin-bottom:34px;background:transparent;padding:0;border-radius:0;}
+    .switch button{flex:1;padding:0 0 15px;border:none;border-bottom:2px solid transparent;background:transparent;border-radius:0;cursor:pointer;font-size:15px;font-weight:600;color:var(--muted);}
+    .switch button.on{color:var(--rose-deep);border-bottom-color:var(--rose);background:transparent;box-shadow:none;}
+
+    .auth-card .field{margin-bottom:26px;}
+    .auth-card .field label{font-size:11px;color:var(--muted);letter-spacing:.14em;font-weight:600;margin-bottom:8px;}
+    .auth-card .input{padding:13px 16px;border:1px solid var(--line);border-radius:var(--r-sm);background:#fff;font-size:15px;color:var(--ink);outline:none;transition:border-color .18s,box-shadow .18s;}
+    .auth-card .input:focus{border-color:var(--rose);box-shadow:0 0 0 4px rgba(192,106,92,.12);}
+    .auth-card .input::placeholder{color:#bdb0a4;}
+
+    #btnSubmit{border-radius:999px;background:var(--rose-grad);color:#fff;box-shadow:0 10px 26px rgba(156,72,61,.28);padding:19px;font-size:15px;font-weight:600;letter-spacing:.06em;margin-top:10px;transition:transform .18s,box-shadow .18s;}
+    #btnSubmit:hover{box-shadow:0 14px 32px rgba(156,72,61,.38);transform:translateY(-2px);}
+    #btnSubmit[disabled]{background:#d9c4ba;box-shadow:none;transform:none;}
+
+    .demo{margin-top:28px;padding-top:20px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);line-height:2;}
+    .demo code{background:var(--gold-soft);color:var(--rose-deep);padding:2px 6px;border-radius:var(--r-sm);}
+    .demo button{border:none;background:none;color:var(--rose);cursor:pointer;font-size:12px;font-weight:600;padding:0 3px;}
+    .demo button:hover{color:var(--rose-deep);text-decoration:underline;}
+
+    @media(max-width:960px){
+      .auth-wrap{grid-template-columns:1fr;}
+      .auth-visual{min-height:340px;padding:40px 32px;gap:28px;}
+      .av-quote h2{font-size:44px;}
+      .auth-panel{padding:48px 32px 70px;}
+    }
+    @media(max-width:640px){
+      .nav{padding:0 20px;}
+      .auth-visual{min-height:280px;padding:30px 24px;}
+      .auth-panel{padding:40px 24px 60px;}
+      .auth-card h1{font-size:34px;}
+    }
+  </style>
+</head>
+<body>
+<div id="nav"></div>
+<main class="wrap" style="padding:0;max-width:none">
+  <div class="auth-wrap">
+    <div class="auth-visual">
+      <div class="av-top"><span>CLOSET · SMART FITTING</span><span>EST. 2026</span></div>
+      <div class="av-quote">
+        <h2>你的衣橱，<br>只<em>属于你</em>。</h2>
+        <p>登录后，游客期间收藏的心动单品会自动合并过来。</p>
+      </div>
+      <div class="av-foot">STYLE IS PERSONAL — 2026</div>
+    </div>
+
+    <div class="auth-panel">
+      <div class="auth-card">
+        <div class="eyebrow">WELCOME / JOIN US</div>
+        <h1>进入 CLOSET</h1>
+        <div class="switch">
+          <button class="on" data-mode="login">登录</button>
+          <button data-mode="register">注册</button>
+        </div>
+
+        <form id="authForm">
+          <div class="field">
+            <label>用户名</label>
+            <input class="input" id="username" autocomplete="username" placeholder="3-20 个字符">
+          </div>
+          <div class="field">
+            <label>密码</label>
+            <input class="input" id="password" type="password" autocomplete="current-password" placeholder="至少 6 位">
+          </div>
+          <div class="field" id="nickField" style="display:none">
+            <label>昵称（可选）</label>
+            <input class="input" id="nickname" placeholder="怎么称呼你">
+          </div>
+          <div class="field" id="merchantField" style="display:none">
+            <label style="display:flex;align-items:center;gap:10px;cursor:pointer;letter-spacing:0;text-transform:none">
+              <input type="checkbox" id="wantMerchant" style="width:16px;height:16px;accent-color:var(--rose-deep)">
+              <span style="font-size:13px;color:var(--ink-soft);font-weight:400">我要开店 · 注册后申请商家入驻</span>
+            </label>
+          </div>
+          <button class="btn btn-rose btn-block" id="btnSubmit" type="submit">登录</button>
+        </form>
+
+        <div style="margin-top:22px;padding-top:18px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted);text-align:center">
+          想把设计卖给更多人？<a href="/merchant-apply.html" id="merchantEntry" style="color:var(--rose-deep);font-weight:600;text-decoration:none;cursor:pointer">申请商家入驻 →</a>
+        </div>
+
+        <div class="demo">
+          演示账号（密码均为 <code>123456</code>）：
+          <button data-fill="user1">user1 用户</button>·
+          <button data-fill="merchant1">merchant1 商家</button>·
+          <button data-fill="admin">admin 管理员</button>
+          <div style="margin-top:6px">衣帽间与订单需要登录后使用；游客期间的「收藏」会在登录后合并。</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script src="/assets/js/api.js"></script>
+<script src="/assets/js/ui.js"></script>
+<script>
+(async function () {
+  await UI.renderNav();
+  let mode = 'login';
+  const from = new URLSearchParams(location.search).get('from') || '/index.html';
+
+  document.querySelectorAll('.switch button').forEach((btn) => {
+    btn.onclick = () => {
+      mode = btn.dataset.mode;
+      document.querySelectorAll('.switch button').forEach((b) => b.classList.toggle('on', b === btn));
+      const isRegister = mode === 'register';
+      document.getElementById('nickField').style.display = isRegister ? 'block' : 'none';
+      document.getElementById('merchantField').style.display = isRegister ? 'block' : 'none';
+      document.getElementById('btnSubmit').textContent = isRegister ? '注册并登录' : '登录';
+    };
+  });
+
+  // 「申请商家入驻」：游客不要直接跳进受守卫保护的入驻页（会被弹回），
+  // 改为切到注册模式并预选开店，注册成功后由原有流程进入入驻申请。
+  document.getElementById('merchantEntry').onclick = async (e) => {
+    e.preventDefault();
+    const role = await UI.role();
+    if (role === 'USER' || role === 'MERCHANT') {
+      location.href = '/merchant-apply.html';
+      return;
+    }
+    // 游客（含 ADMIN 异常场景）：引导先注册账号
+    const regBtn = document.querySelector('.switch button[data-mode="register"]');
+    if (mode !== 'register') regBtn.click();
+    document.getElementById('wantMerchant').checked = true;
+    UI.toast('请先注册账号，注册后即可申请商家入驻');
+    document.getElementById('username').focus();
+  };
+
+  document.querySelectorAll('[data-fill]').forEach((btn) => {
+    btn.onclick = () => {
+      document.getElementById('username').value = btn.dataset.fill;
+      document.getElementById('password').value = '123456';
+    };
+  });
+
+  document.getElementById('authForm').onsubmit = async (e) => {
+    e.preventDefault();
+    const username = document.getElementById('username').value.trim();
+    const password = document.getElementById('password').value;
+    const nickname = document.getElementById('nickname').value.trim();
+    if (!username || !password) { UI.toast('请填写用户名与密码', 'error'); return; }
+
+    const btn = document.getElementById('btnSubmit');
+    btn.disabled = true;
+    const original = btn.textContent;
+    btn.textContent = '处理中…';
+    try {
+      const data = mode === 'login'
+        ? await API.login(username, password)
+        : await API.register({ username, password, nickname: nickname || null });
+
+      if (data.merged && data.merged.wishlist > 0) {
+        UI.toast(`登录成功，已把你看过的 ${data.merged.wishlist} 件商品转入收藏`);
+      } else {
+        UI.toast('登录成功');
+      }
+      UI.refreshMe();
+      const wantMerchant = mode === 'register' && document.getElementById('wantMerchant').checked;
+      setTimeout(() => {
+        if (data.user.role === 'ADMIN') location.href = '/admin.html';
+        else if (data.user.role === 'MERCHANT') location.href = '/merchant.html';
+        else if (wantMerchant) location.href = '/merchant-apply.html';
+        else location.href = from;
+      }, 600);
+    } catch (err) {
+      UI.toast(err.message, 'error');
+      btn.disabled = false;
+      btn.textContent = original;
+    }
+  };
+})();
+</script>
+</body>
+</html>

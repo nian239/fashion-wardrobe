@@ -1,0 +1,60 @@
+<Slide style={{ width: '1280px', height: '720px', padding: '60px', background: '#FAF6F1', fontFamily: 'Microsoft YaHei', display: 'flex', flexDirection: 'column' }}>
+
+    {/* 页眉 */}
+    <Box style={{ flexDirection: 'row', alignItems: 'center', height: 64, gap: 18 }}>
+        <Box style={{ width: 4, height: 44, borderRadius: 2, background: '#B05F5C' }} />
+        <Text style={{ fontFamily: 'SimSun', fontSize: 36, fontWeight: 'bold', color: '#2E2A27', flex: 1 }}>二十五张表，十九张在用，六张占位</Text>
+        <Text style={{ fontSize: 14, color: '#8A8078' }}>03 · 交易闭环与数据底座　12 / 16</Text>
+    </Box>
+    <Box style={{ height: 1, background: '#E6DAD2', marginTop: 20 }} />
+
+    {/* 主体 */}
+    <Box style={{ flexDirection: 'row', gap: 40, flex: 1, marginTop: 30 }}>
+
+        {/* 左：巨型数字 */}
+        <Box style={{ width: 280, flexDirection: 'column', justifyContent: 'center' }}>
+            <Text style={{ fontFamily: 'SimSun', fontSize: 120, fontWeight: 'bold', lineHeight: 1, color: '#7A3B39' }}>25</Text>
+            <Text style={{ fontSize: 20, color: '#2E2A27', marginTop: 8 }}>张表，全部幂等建表</Text>
+            <Box style={{ height: 1, background: '#E6DAD2', marginTop: 24, marginBottom: 20 }} />
+            <Text style={{ fontSize: 15, lineHeight: 1.8, color: '#8A8078' }}>CREATE TABLE IF NOT EXISTS 写成脚本，重复启动不报错、不清库</Text>
+        </Box>
+
+        {/* 右：分组清单 */}
+        <Box style={{ flex: 1, flexDirection: 'column', justifyContent: 'space-between' }}>
+
+            <Box style={{ flexDirection: 'row', alignItems: 'center', height: 76, borderBottom: '1px solid #E6DAD2' }}>
+                <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#2E2A27', width: 150 }}>身份与商家</Text>
+                <Text style={{ fontSize: 14, color: '#B05F5C', width: 44 }}>5 张</Text>
+                <Text style={{ fontSize: 15, lineHeight: 1.7, color: '#5A524C', flex: 1 }}>user · guest_session · user_body_profile · merchant · shop</Text>
+            </Box>
+            <Box style={{ flexDirection: 'row', alignItems: 'center', height: 76, borderBottom: '1px solid #E6DAD2' }}>
+                <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#2E2A27', width: 150 }}>商品与规格</Text>
+                <Text style={{ fontSize: 14, color: '#B05F5C', width: 44 }}>5 张</Text>
+                <Text style={{ fontSize: 15, lineHeight: 1.7, color: '#5A524C', flex: 1 }}>product · product_sku · size_spec · tag · product_tag</Text>
+            </Box>
+            <Box style={{ flexDirection: 'row', alignItems: 'center', height: 76, borderBottom: '1px solid #E6DAD2' }}>
+                <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#2E2A27', width: 150 }}>衣帽间与搭配</Text>
+                <Text style={{ fontSize: 14, color: '#B05F5C', width: 44 }}>4 张</Text>
+                <Text style={{ fontSize: 15, lineHeight: 1.7, color: '#5A524C', flex: 1 }}>wardrobe_room · wardrobe_item · wardrobe_outfit · user_wishlist</Text>
+            </Box>
+            <Box style={{ flexDirection: 'row', alignItems: 'center', height: 76, borderBottom: '1px solid #E6DAD2' }}>
+                <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#2E2A27', width: 150 }}>交易</Text>
+                <Text style={{ fontSize: 14, color: '#B05F5C', width: 44 }}>3 张</Text>
+                <Text style={{ fontSize: 15, lineHeight: 1.7, color: '#5A524C', flex: 1 }}>cart_item · orders · order_item</Text>
+            </Box>
+            <Box style={{ flexDirection: 'row', alignItems: 'center', height: 76, borderBottom: '1px solid #E6DAD2' }}>
+                <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#2E2A27', width: 150 }}>配置与算法</Text>
+                <Text style={{ fontSize: 14, color: '#B05F5C', width: 44 }}>2 张</Text>
+                <Text style={{ fontSize: 15, lineHeight: 1.7, color: '#5A524C', flex: 1 }}>color_harmony · app_config</Text>
+            </Box>
+
+            <Box style={{ border: '1px dashed #C9B8AF', borderRadius: 8, padding: '14px 18px', flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+                <Text style={{ fontSize: 15, color: '#8A8078', width: 150 }}>预留 6 张</Text>
+                <Text style={{ fontSize: 14, lineHeight: 1.7, color: '#8A8078', flex: 1 }}>order_review · notification · audit_record · outfit_post · outfit_post_product · challenge_activity</Text>
+            </Box>
+
+        </Box>
+
+    </Box>
+
+</Slide>
